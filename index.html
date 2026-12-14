@@ -512,6 +512,16 @@
       #followBar { padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
       .btn-soft.listening { background: var(--red); border-color: var(--red); color: #fff; font-weight: 900; animation: pulse-ok 1.6s ease-in-out infinite; }
       .mic-status { font-size: 14.5px; color: var(--ink-2); font-weight: 600; text-align: center; line-height: 1.8; margin: 10px 0 0; min-height: 26px; }
+      .mic-wave { display: none; align-items: center; justify-content: center; gap: 4px; height: 26px; margin: 8px 0 0; }
+      .mic-wave.on { display: flex; }
+      .mic-wave span { width: 5px; border-radius: 3px; background: linear-gradient(180deg, #e8c25a, #c9a227); animation: mic-wave-pulse 1s ease-in-out infinite; }
+      .mic-wave span:nth-child(1) { height: 10px; animation-delay: 0s; }
+      .mic-wave span:nth-child(2) { height: 20px; animation-delay: .15s; }
+      .mic-wave span:nth-child(3) { height: 26px; animation-delay: .3s; }
+      .mic-wave span:nth-child(4) { height: 20px; animation-delay: .45s; }
+      .mic-wave span:nth-child(5) { height: 10px; animation-delay: .6s; }
+      @keyframes mic-wave-pulse { 0%, 100% { transform: scaleY(.45); opacity: .65; } 50% { transform: scaleY(1); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .mic-wave span { animation: none; } }
       .follow-diag { font-size: 12.5px; color: var(--ink-2); opacity: .85; font-weight: 600; text-align: center; line-height: 1.7; margin: 4px 0 0; min-height: 20px; overflow-wrap: break-word; }
       /* ---------- v1.1.22 Madani mushaf pages (604); v1.1.23 bigger page font ----------
          The reader shows ONE real page of the printed Madani
@@ -1594,6 +1604,8 @@
 
       
 
+      <p class="dl-count" id="dlCount" data-i18n>عدد مرات تحميل التطبيق: —</p>
+
       <nav class="tabs" role="tablist" aria-label="أقسام التطبيق">
         <button class="tab-btn active" type="button" data-tab="compass" data-i18n>🏠 الرئيسية</button>
         <button class="tab-btn" type="button" data-tab="prayer" data-i18n>🕌 المواقيت</button>
@@ -1965,6 +1977,7 @@
               <button class="mode-chip" id="modeAyahBtn" type="button">⚡ سريع — آية بآية</button>
             </div>
             <p class="mic-status" id="micStatus" data-i18n>اقرأ بصوتك والتطبيق هيسمعك ويمشي معاك كلمة كلمة ويظلّل الكلمة اللي وصلتلها، ولما تخلّص الصفحة هيقلب لوحده على اللي بعدها والمتابعة تكمّل. واضغط على أي آية عشان تحفظ مكانك عندها.</p>
+            <div class="mic-wave" id="micWave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
             <p class="follow-diag" id="followDiag"></p>
             <button class="btn-soft mic-settings" id="micSettingsBtn" type="button" data-i18n>⚙️ فتح إعدادات التطبيق</button>
             <div class="consent-box" id="micConsent" style="display:none">
@@ -2299,7 +2312,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.2.4";
+        var APP_VERSION = "1.2.5";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -3106,24 +3119,40 @@
         function initDownloadCounter() {
           var el = $("dlCount"); if (!el) return;
           var foot = $("dlCountFoot");
-          var counted = !!store.get("dlCounted", false);
           var base = "https://api.counterapi.dev/v2/zad-al-mumin/zad-al-mumin-downloads";
-          var ctrl = ("AbortController" in window) ? new AbortController() : null;
-          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
-          fetch(counted ? base : base + "/up", ctrl ? { signal: ctrl.signal } : undefined)
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-              if (timer) clearTimeout(timer);
-              var n = d && d.data ? (typeof d.data.up_count === "number" ? d.data.up_count : d.data.count) : null;
-              if (typeof n === "number" && isFinite(n)) {
-                dlLastCount = Math.round(n);
-                var txt = Tf("عدد مرات تحميل التطبيق: {n}", { n: toAr(dlLastCount.toLocaleString("en-US")).replace(/,/g, LANG === "en" ? "," : "٬") });
-                el.textContent = txt;
-                if (foot) foot.textContent = txt;
-                if (!counted) store.set("dlCounted", true);
-              } else { el.style.display = "none"; if (foot) foot.style.display = "none"; } /* no usable count: hide, don't show «—» */
-            })
-            .catch(function () { if (timer) clearTimeout(timer); el.style.display = "none"; if (foot) foot.style.display = "none"; /* service down: hide the lines */ });
+          var tries = 0;
+          function attempt() {
+            var counted = !!store.get("dlCounted", false);
+            var ctrl = ("AbortController" in window) ? new AbortController() : null;
+            var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+            fetch(counted ? base : base + "/up", ctrl ? { signal: ctrl.signal } : undefined)
+              .then(function (r) { return r.json(); })
+              .then(function (d) {
+                if (timer) clearTimeout(timer);
+                var n = d && d.data ? (typeof d.data.up_count === "number" ? d.data.up_count : d.data.count) : null;
+                if (typeof n === "number" && isFinite(n)) {
+                  dlLastCount = Math.round(n);
+                  var txt = Tf("عدد مرات تحميل التطبيق: {n}", { n: toAr(dlLastCount.toLocaleString("en-US")).replace(/,/g, LANG === "en" ? "," : "٬") });
+                  el.style.display = ""; el.textContent = txt;
+                  if (foot) { foot.style.display = ""; foot.textContent = txt; }
+                  if (!counted) store.set("dlCounted", true);
+                } else retry();
+              })
+              .catch(function () { if (timer) clearTimeout(timer); retry(); });
+          }
+          /* v1.2.5: a failed first count must never be lost — retry
+             with backoff and again when the device comes back online.
+             The dlCounted flag is set ONLY after a confirmed count,
+             so each device is counted exactly once. */
+          function retry() {
+            tries++;
+            if (tries <= 3) setTimeout(attempt, tries * 15000);
+            else { el.style.display = "none"; if (foot) foot.style.display = "none"; }
+          }
+          window.addEventListener("online", function () {
+            if (!store.get("dlCounted", false)) { tries = 0; attempt(); }
+          });
+          attempt();
         }
 
         /* ================= Tabs ================= */
@@ -6436,6 +6465,14 @@
           if (!curSurah || sN !== curSurah.n) switchSurah(sN);
           setCurrentAyah(i, false);
           saveBookmark();
+          /* v1.2.5 tap-to-jump: while following, the pointer moves to
+             the tapped ayah and listening continues from there. */
+          if (listening || simulating) {
+            interimFed = [];
+            highlightWordsUpTo(curAyah, 0, true);
+            markProgress();
+            if (listening) $("micStatus").textContent = listeningStatusText();
+          }
           toast(Tf("اتحفظ مكانك: سورة {name} — الآية {a}", { name: curSurah.name, a: toAr(i + 1) }));
         }
         /* Render Madani page p (1-604) exactly: from its first ayah
@@ -6689,8 +6726,8 @@
           if (!el || readerMode !== "big") return;
           var clip = $("rdText").parentElement; if (!clip) return;
           var cr = clip.getBoundingClientRect(), er = el.getBoundingClientRect();
-          if (er.top >= cr.top + cr.height * 0.18 && er.bottom <= cr.top + cr.height * 0.78) return;
-          var target = clip.scrollTop + (er.top - cr.top) - cr.height * 0.32;
+          if (er.top >= cr.top + cr.height * 0.35 && er.bottom <= cr.top + cr.height * 0.65) return;
+          var target = clip.scrollTop + (er.top - cr.top) - (cr.height - er.height) / 2;
           try { clip.scrollTo({ top: Math.max(0, target), behavior: smooth ? "smooth" : "auto" }); }
           catch (e) { clip.scrollTop = Math.max(0, target); }
         }
@@ -6750,13 +6787,18 @@
         $("fontMinus").addEventListener("click", function () { quranSize = Math.max(20, quranSize - 2); document.documentElement.style.setProperty("--quran-size", quranSize + "px"); store.set("quranSize", quranSize); paginate(false); showChrome(); });
 
         /* ================= Voice-follow reading ================= */
-        function normAr(t) {
-          return (t || "")
-            .replace(/[ً-ٰٟـۖ-ۭ۠-ۤ]/g, "")
+        /* v1.2.5: one normaliser for ayah words AND recognized speech —
+           Uthmani diacritics/waqf marks stripped, hamzas/alefs, ta
+           marbuta and alef maksura unified, so the spoken word and the
+           printed word compare equal. */
+        function normalizeArabic(t) {
+          return String(t || "")
+            .replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, "")
             .replace(/[ٱإأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
             .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
             .replace(/[^ء-ي\s]/g, " ").replace(/\s+/g, " ").trim();
         }
+        function normAr(t) { return normalizeArabic(t); }
         var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         function ayaTokens(a) { return (a || "").split(" ").filter(function (t) { return normAr(t); }); }
         /* Consonantal skeleton (v1.1.12): drop ا/و/ي after normalisation.
@@ -6770,6 +6812,91 @@
           if (a === b) return true;
           var sa = skeleton(a), sb = skeleton(b);
           return sa.length >= 2 && sa === sb;
+        }
+        /* v1.2.5 fuzzy matching: Levenshtein similarity >= 75% absorbs
+           small recognition errors so the pointer never freezes on a
+           slightly misheard word. Short words (< 3 letters) stay
+           exact/skeleton only — they collide too easily. */
+        function levenshtein(a, b) {
+          var m = a.length, n = b.length;
+          if (!m) return n; if (!n) return m;
+          var prev = [], cur = [], i, j;
+          for (j = 0; j <= n; j++) prev[j] = j;
+          for (i = 1; i <= m; i++) {
+            cur[0] = i;
+            for (j = 1; j <= n; j++) {
+              cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+                prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            }
+            var tmp = prev; prev = cur; cur = tmp;
+          }
+          return prev[n];
+        }
+        function wordSimilarity(a, b) {
+          var max = Math.max(a.length, b.length);
+          return max ? 1 - levenshtein(a, b) / max : 1;
+        }
+        function fuzzyMatchWord(a, b) {
+          if (matchWord(a, b)) return true;
+          if (Math.min(a.length, b.length) < 3) return false;
+          return wordSimilarity(a, b) >= 0.75;
+        }
+        /* Smart search window: the next expected word plus the 3 after
+           it, crossing ayah boundaries inside the surah. */
+        function followWindow() {
+          var out = [], a = curAyah, w = curWord + 1;
+          while (out.length < 4 && normAyas[a]) {
+            if (w < normAyas[a].length) { out.push({ ayah: a, word: w, text: normAyas[a][w] }); w++; }
+            else { a++; w = 0; }
+          }
+          return out;
+        }
+        /* Move the follow pointer to a matched window position.
+           Returns "done" when the Mushaf ended, else "". */
+        function advanceFollowTo(pos) {
+          if (pos.ayah !== curAyah) setCurrentAyah(pos.ayah, false);
+          curWord = pos.word;
+          highlightWordsUpTo(curAyah, curWord);
+          markProgress();
+          saveBookmark();
+          var cur = normAyas[curAyah];
+          if (curAyah === curSurah.a.length - 1 && curWord === cur.length - 1) {
+            if (advanceToNextSurah()) return "";
+            haltListening(T("🎉 خلّصت المصحف كله — دي آخر آية في سورة الناس. مكانك محفوظ، وتقبل الله منك."));
+            return "done";
+          }
+          if (followMode === "ayah" && curWord === cur.length - 1 && cur.length >= 2 && normAyas[curAyah + 1]) {
+            setCurrentAyah(curAyah + 1, false);
+            curWord = 0;
+            highlightWordsUpTo(curAyah, curWord);
+            saveBookmark();
+            $("micStatus").textContent = Tf("🎧 سمعتك — إنت دلوقتي عند الآية {a} من سورة {name}. كمّل قراءة…", { a: toAr(curAyah + 1), name: curSurah.name });
+          }
+          return "";
+        }
+        /* v1.2.5 interim feeding: interim transcripts repeat and revise
+           themselves, so feed only the words beyond what was already
+           fed, holding the last (still-forming) word until the next
+           word or the final result confirms it. Final results are
+           de-duplicated against the interim-fed prefix. */
+        var interimFed = [];
+        function feedInterim(text) {
+          var words = normAr(text).split(" ").filter(Boolean);
+          if (words.length < interimFed.length) interimFed = [];
+          var upto = words.length - 1; /* hold the last word */
+          if (upto <= interimFed.length) return;
+          var fresh = words.slice(interimFed.length, upto);
+          interimFed = words.slice(0, upto);
+          if (fresh.length) followTranscript(fresh.join(" "));
+        }
+        function feedFinal(text) {
+          var words = normAr(text).split(" ").filter(Boolean);
+          var skip = 0;
+          while (skip < interimFed.length && skip < words.length &&
+                 matchWord(words[skip], interimFed[skip])) skip++;
+          interimFed = [];
+          var rest = words.slice(skip);
+          if (rest.length) followTranscript(rest.join(" "));
         }
         var recog = null, listening = false;
         /* ================= v1.1.15 — recognition resilience =================
@@ -7072,6 +7199,15 @@
               pendingBismillah = null; pendingBismillahIdx = 0;
               /* fall through: w is the first word of ayah 1 */
             }
+            /* v1.2.5: smart-window fuzzy match first — exact/skeleton
+               at the smallest offset, then Levenshtein >= 75%. */
+            var win = followWindow(), winHit = null, wk;
+            for (wk = 0; wk < win.length; wk++) if (matchWord(w, win[wk].text)) { winHit = win[wk]; break; }
+            if (!winHit) for (wk = 0; wk < win.length; wk++) if (fuzzyMatchWord(w, win[wk].text)) { winHit = win[wk]; break; }
+            if (winHit) {
+              if (advanceFollowTo(winHit) === "done") return;
+              continue;
+            }
             if (curWord + 1 < cur.length && matchWord(w, cur[curWord + 1])) {
               curWord++; highlightWordsUpTo(curAyah, curWord); markProgress();
               /* Last word of the last ayah consumed: flip to the next
@@ -7147,6 +7283,7 @@
           var b = $("micBtn");
           b.textContent = T(listening ? "⏹ وقّف المتابعة" : "🎙️ شغّل المتابعة بصوتي");
           b.classList.toggle("listening", listening);
+          var mw = $("micWave"); if (mw) mw.classList.toggle("on", listening);
           syncFollowBar();
         }
         /* ---- v1.1.15: live diagnostics line ----
@@ -7169,6 +7306,7 @@
         /* ---- v1.1.15: stop everything (web recog + native path) ---- */
         function haltListening(msg) {
           listening = false;
+          interimFed = [];
           clearTimeout(restartTimer); restartScheduled = false;
           stopStuckWatch();
           if (recog) { try { recog.onend = null; recog.onerror = null; recog.stop(); } catch (e) {} }
@@ -7239,7 +7377,7 @@
           if (text && String(text).trim()) {
             noteHeard(String(text), true);
             recogFails = 0;
-            followTranscript(String(text));
+            feedFinal(String(text));
           }
           /* The native recognizer stops after each final result —
              restart it so following continues. */
@@ -7247,7 +7385,7 @@
         };
         window.__onNativeSpeechPartial = function (text) {
           if (!listening || !nativeActive) return;
-          if (text) noteHeard(String(text), false);
+          if (text) { noteHeard(String(text), false); feedInterim(String(text)); }
         };
         window.__onNativeSpeechError = function (code) {
           if (!nativeActive) return;
@@ -7431,6 +7569,7 @@
           if (!curSurah) return;
           /* v1.1.15: fresh diagnostics + retry state for every session. */
           diagResults = 0; diagErrors = 0; diagLastHeard = "";
+          interimFed = [];
           recogFails = 0; nextRestartDelay = 350;
           clearTimeout(restartTimer); restartScheduled = false;
           updateFollowDiag();
@@ -7458,8 +7597,8 @@
                 if (ev.results[i].isFinal) fin += ev.results[i][0].transcript + " ";
                 else inter += ev.results[i][0].transcript + " ";
               }
-              if (inter.trim()) noteHeard(inter, false);
-              if (fin.trim()) { noteHeard(fin, true); recogFails = 0; followTranscript(fin); }
+              if (inter.trim()) { noteHeard(inter, false); feedInterim(inter); }
+              if (fin.trim()) { noteHeard(fin, true); recogFails = 0; feedFinal(fin); }
             };
             recog.onerror = function (ev) { handleRecogError(ev && ev.error ? String(ev.error) : "unknown", false); };
             recog.onstart = function () {
@@ -9550,6 +9689,7 @@
           setLocNote(true, Tf("📍 ده آخر موقع معروف — {place} (الموقع غير محدّث) — جاري تحديد موقعك الحالي تلقائيًا…", { place: locationName(state.lat, state.lon) }));
         }
         locate(false);
+        initDownloadCounter();
         /* download counter disabled on external iOS build */
         initWorshipAlarms();
         refreshQibla();

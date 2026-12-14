@@ -28,7 +28,7 @@ self.addEventListener('fetch',function(e){
    that fires at the exact prayer time after the app has been closed. */
 "use strict";
 
-var CACHE = "zad-sw-v30";
+var CACHE = "zad-sw-v31";
 var CORE = [
   /* The app page itself — resolved against the worker script URL, this
      is the index.html one level up. Without it, a page-level-scope
