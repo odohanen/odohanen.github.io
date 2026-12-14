@@ -2312,7 +2312,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.2.5";
+        var APP_VERSION = "1.2.6";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -10148,7 +10148,7 @@ window.ZAD_BI_DATA = {
 };
 
 </script>
-<!-- ZAD-BILINGUAL v1.2.4 START -->
+<!-- ZAD-BILINGUAL v1.2.6 START -->
 <style>
 .bi-set{flex-direction:column;align-items:stretch;gap:8px}
 .bi-modes{display:flex;gap:6px;flex-wrap:wrap}
@@ -10158,6 +10158,14 @@ window.ZAD_BI_DATA = {
 .bi-slider input{flex:1}
 .bi-en{font-family:Georgia,serif;line-height:1.75;text-align:left;direction:ltr;margin:8px 0 0}
 .bi-tr{font-family:Georgia,serif;font-style:italic;line-height:1.7;text-align:left;direction:ltr;opacity:.85;margin:6px 0 0}
+/* v1.2.6 separator between transliteration and translation */
+.bi-tr-label{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#c9a227);opacity:.85;margin:12px 0 0;direction:ltr;text-align:left}
+.bi-sep{display:flex;align-items:center;gap:12px;margin:16px 0 2px;direction:ltr}
+.bi-sep:before,.bi-sep:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,162,39,.75),transparent)}
+.bi-sep span{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#c9a227);white-space:nowrap}
+.bi-sep span:before{content:"✦ "}
+.bi-sep span:after{content:" ✦"}
+body[data-bi-tr="off"] .bi-tr-label{display:none}
 .bi-src{font-size:12px;font-weight:700;opacity:.75;margin:6px 0 0;direction:ltr;text-align:left}
 .bi-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .bi-btn{padding:7px 12px;border-radius:999px;border:1px solid var(--gold,#c9a227);background:transparent;color:inherit;font-weight:800;font-size:12.5px;cursor:pointer}
@@ -10349,7 +10357,7 @@ function refreshQuranPanel(){
     var tr=translitFor(x.s,x.i+1);
     return '<div class="bi-ayah" data-s="'+x.s+'" data-a="'+(x.i+1)+'"><span class="bi-ref">'+x.s+":"+(x.i+1)+'</span>'+
      ('<p class="bi-ar-txt" dir="rtl" style="font-family:Amiri,serif;line-height:2;font-size:'+arSize+'px;margin:4px 0">'+esc(x.ar)+'</p>')+
-     (tr?'<p class="bi-tr">'+esc(tr)+'</p>':"")+
+     (tr?'<div class="bi-tr-label">Transliteration</div><p class="bi-tr">'+esc(tr)+'</p><div class="bi-sep" aria-hidden="true"><span>Translation</span></div>':"")+
      '<p class="bi-en" style="font-size:'+enSize+'px">'+esc(enTxt)+'</p>'+
      '<div class="bi-tools"><button type="button" class="bi-btn bi-play">▶ '+(en?"Listen":"استمع")+'</button>'+
      '<button type="button" class="bi-btn bi-share">📤 '+(en?"Share card":"مشاركة كصورة")+'</button></div></div>';
@@ -10399,7 +10407,7 @@ function enhanceHadithCard(card,book,n,arText){
  var en=lang()==="en";
  var box=document.createElement("div");box.className="bi-hadith-en";
  box.innerHTML='<button type="button" class="bi-toggle" aria-expanded="false">🌐 '+(en?"Show translation":"إظهار الترجمة")+'</button>'+
-  '<div class="bi-translation" hidden>'+(arText?'<p class="bi-tr">'+esc(romanizeArabic(arText))+'</p>':"")+'<p class="bi-en" style="font-size:'+enSize+'px">…</p>'+
+  '<div class="bi-translation" hidden>'+(arText?'<div class="bi-tr-label">Transliteration</div><p class="bi-tr">'+esc(romanizeArabic(arText))+'</p><div class="bi-sep" aria-hidden="true"><span>Translation</span></div>':"")+'<p class="bi-en" style="font-size:'+enSize+'px">…</p>'+
   '<div class="bi-tools"><button type="button" class="bi-btn bi-share-h">📤 '+(en?"Share card":"مشاركة كصورة")+'</button></div></div>';
  card.appendChild(box);
  var enTxt="",ref="",started=false;
@@ -10453,7 +10461,7 @@ function enhanceAzkar(){
    var en=lang()==="en";
    var box=document.createElement("div");box.className="bi-azkar-en";
    box.innerHTML='<button type="button" class="bi-toggle" aria-expanded="false">🌐 '+(en?"Show translation":"إظهار الترجمة")+'</button>'+
-     '<div class="bi-translation" hidden>'+((hit&&hit.tr)?'<p class="bi-tr">'+esc(hit.tr)+'</p>':'<p class="bi-tr">…</p>')+
+     '<div class="bi-translation" hidden><div class="bi-tr-label">Transliteration</div>'+((hit&&hit.tr)?'<p class="bi-tr">'+esc(hit.tr)+'</p>':'<p class="bi-tr">…</p>')+'<div class="bi-sep" aria-hidden="true"><span>Translation</span></div>'+
      ((hit&&hit.en)?'<p class="bi-en" style="font-size:'+enSize+'px">'+esc(hit.en)+'</p>':'<p class="bi-en" style="font-size:'+enSize+'px">…</p>')+
      '<div class="bi-tools"><button type="button" class="bi-btn bi-share-z">📤 '+(en?"Share card":"مشاركة كصورة")+'</button></div></div>';
    var rep=card.querySelector(".rep");
@@ -10538,7 +10546,7 @@ var SALAH_STEPS=[
  ["Tashahhud","التَّحِيَّاتُ لِلَّهِ","At-tahiyyaatu lillaah","All compliments are for Allah. Sit and recite the Tashahhud."],
  ["Taslim","السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ","As-salaamu 'alaykum wa rahmatullaah","Peace and Allah's mercy be upon you. Turn right, then left."]];
 function stepsHtml(title,steps){return '<h3>'+title+'</h3>'+steps.map(function(x,i){
- return '<div class="explore-card"><b>'+(i+1)+'. '+esc(x[0])+'</b><p dir="rtl" style="font-family:Amiri,serif;font-size:22px;text-align:right">'+esc(x[1])+'</p><p class="bi-tr">'+esc(x[2])+'</p><p class="bi-en">'+esc(x[3])+'</p></div>'}).join("")}
+ return '<div class="explore-card"><b>'+(i+1)+'. '+esc(x[0])+'</b><p dir="rtl" style="font-family:Amiri,serif;font-size:22px;text-align:right">'+esc(x[1])+'</p><div class="bi-tr-label">Transliteration</div><p class="bi-tr">'+esc(x[2])+'</p><div class="bi-sep" aria-hidden="true"><span>Translation</span></div><p class="bi-en">'+esc(x[3])+'</p></div>'}).join("")}
 function buildExplore(){
  if(document.getElementById("page-explore"))return;
  var sec=document.createElement("section");sec.className="tab-page";sec.id="page-explore";sec.dir="ltr";
@@ -10546,7 +10554,7 @@ function buildExplore(){
  '<div class="explore-grid"><div class="explore-card"><h3>💧 Wudu & Salah Guide</h3><p>Step by step, with Arabic, transliteration and translation.</p><button type="button" class="bi-btn" id="exploreWudu">Open guide</button></div>'+
  '<div class="explore-card"><h3>؟ Islamic Glossary</h3><p>Wudu, Tahajjud, Sadaqah and more, explained simply.</p><button type="button" class="bi-btn" id="exploreGloss">Open glossary</button></div></div>'+
  '<h3>Explore by Topic</h3><div class="explore-grid">'+EXPLORE_TOPICS.map(function(x,i){
-  return '<div class="explore-card"><h3>'+esc(x.t)+'</h3><p dir="rtl" style="font-family:Amiri,serif;font-size:21px;text-align:right">'+esc(x.ar)+'</p><p class="bi-tr">'+esc(x.tr)+'</p><p class="bi-en">'+esc(x.en)+'</p><p class="bi-src">'+esc(x.ref)+'</p><button type="button" class="bi-btn explore-share" data-i="'+i+'">📤 Share card</button></div>'}).join("")+'</div>';
+  return '<div class="explore-card"><h3>'+esc(x.t)+'</h3><p dir="rtl" style="font-family:Amiri,serif;font-size:21px;text-align:right">'+esc(x.ar)+'</p><div class="bi-tr-label">Transliteration</div><p class="bi-tr">'+esc(x.tr)+'</p><div class="bi-sep" aria-hidden="true"><span>Translation</span></div><p class="bi-en">'+esc(x.en)+'</p><p class="bi-src">'+esc(x.ref)+'</p><button type="button" class="bi-btn explore-share" data-i="'+i+'">📤 Share card</button></div>'}).join("")+'</div>';
  var main=document.querySelector("main")||document.body;main.appendChild(sec);
  sec.querySelector("#exploreWudu").addEventListener("click",function(){
   openSheet(stepsHtml("Wudu Guide",WUDU_STEPS)+stepsHtml("Salah Guide",SALAH_STEPS));});
@@ -10574,7 +10582,7 @@ function buildBottomNav(){
 }
 function ayahSheet(s,a,arText){
  var w=openSheet('<h3>Surah '+s+' : '+a+'</h3><p dir="rtl" style="font-family:Amiri,serif;font-size:24px;line-height:2;text-align:right">'+esc(arText)+'</p>'+
- '<p class="bi-tr">…</p><p class="bi-en">…</p><div class="bi-tools"><button type="button" class="bi-btn" id="sheetPlay">▶ Listen</button>'+
+ '<div class="bi-tr-label">Transliteration</div><p class="bi-tr">…</p><div class="bi-sep" aria-hidden="true"><span>Translation</span></div><p class="bi-en">…</p><div class="bi-tools"><button type="button" class="bi-btn" id="sheetPlay">▶ Listen</button>'+
  '<button type="button" class="bi-btn" id="sheetShare">📤 Share card</button></div>');
  var enTxt="";
  Promise.all([fetchSurahEn(s),fetch("https://api.alquran.cloud/v1/surah/"+s+"/en.transliteration").then(function(r){return r.json()}).catch(function(){return null})])
@@ -10596,7 +10604,7 @@ function bindSheets(){
    var en=(card.querySelector(".bi-en")||{}).textContent||"";
    var ref=(card.querySelector(".bi-src")||{}).textContent||"Hadith";
    var w=openSheet('<h3>Hadith</h3><p dir="rtl" style="font-family:Amiri,serif;font-size:21px;line-height:2;text-align:right">'+esc(ar.trim())+'</p>'+
-    '<p class="bi-tr">'+esc(romanizeArabic(ar))+'</p><p class="bi-en">'+esc(en)+'</p><p class="bi-src">'+esc(ref)+'</p>'+
+    '<div class="bi-tr-label">Transliteration</div><p class="bi-tr">'+esc(romanizeArabic(ar))+'</p><div class="bi-sep" aria-hidden="true"><span>Translation</span></div><p class="bi-en">'+esc(en)+'</p><p class="bi-src">'+esc(ref)+'</p>'+
     '<div class="bi-tools"><button type="button" class="bi-btn" id="sheetShareH">📤 Share card</button></div>');
    w.querySelector("#sheetShareH").addEventListener("click",function(){shareCard(ar.trim(),en,ref)});
   }
@@ -10626,7 +10634,7 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
  getMode:function(){return mode},validSurahEn:validSurahEn,ayahCounts:AYAH_COUNTS};
 })();
 </script>
-<!-- ZAD-BILINGUAL v1.2.4 END -->
+<!-- ZAD-BILINGUAL v1.2.6 END -->
 
 </body>
 </html>
