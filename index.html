@@ -2299,7 +2299,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.2.2";
+        var APP_VERSION = "1.2.3";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -9591,6 +9591,7 @@
       })();
     </script>
   
+
 <!-- ZAD-BILINGUAL-DATA -->
 <script>
 // Zad Al-Mumin — bilingual data part (transliteration / adhkar / glossary)
@@ -10006,7 +10007,7 @@ window.ZAD_BI_DATA = {
 };
 
 </script>
-<!-- ZAD-BILINGUAL v1.2.2 START -->
+<!-- ZAD-BILINGUAL v1.2.3 START -->
 <style>
 .bi-set{flex-direction:column;align-items:stretch;gap:8px}
 .bi-modes{display:flex;gap:6px;flex-wrap:wrap}
@@ -10029,6 +10030,19 @@ body[data-bi-mode="ar"] .bi-translation:not([hidden]) .bi-en,body[data-bi-mode="
 .bi-toggle{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--gold,#c9a227);background:linear-gradient(180deg,rgba(243,217,139,.18),rgba(201,162,39,.08));color:inherit;font-weight:900;font-size:14px;cursor:pointer;text-align:center}
 .bi-toggle[aria-expanded="true"]{background:linear-gradient(180deg,#f3d98b,#d9b45c);color:#231a04}
 .bi-count{font-size:12px;font-weight:800;opacity:.8;margin-top:6px;text-align:center}
+body[data-zad-lang="ar"] .bi-panel,body[data-zad-lang="ar"] .bi-hadith-en,body[data-zad-lang="ar"] .bi-azkar-en,body[data-zad-lang="ar"] #biSetRow,body[data-zad-lang="ar"] #zadBottomNav,body[data-zad-lang="ar"] #page-explore{display:none!important}
+body[data-zad-lang="en"]{padding-top:env(safe-area-inset-top);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body[data-zad-lang="en"] .tabs{display:none!important}
+#zadBottomNav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9000;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px;border:1px solid rgba(201,162,39,.55);border-radius:20px;background:rgba(13,18,6,.94);backdrop-filter:blur(14px);box-shadow:0 10px 35px rgba(0,0,0,.35)}
+#zadBottomNav button{border:0;background:transparent;color:#f5edd2;font-weight:800;font-size:11px;padding:7px 2px;border-radius:14px;cursor:pointer}
+#zadBottomNav button.on{background:linear-gradient(180deg,#f3d98b,#d9b45c);color:#231a04}
+#zadBottomNav span{display:block;font-size:20px;line-height:1.15}
+.zad-sheet-wrap{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
+.zad-sheet{background:#101408;color:#f5edd2;width:100%;max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;border-top:2px solid #c9a227;padding:14px 18px calc(20px + env(safe-area-inset-bottom))}
+.zad-sheet:before{content:"";display:block;width:46px;height:5px;border-radius:99px;background:#c9a227;margin:0 auto 14px}
+.explore-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.explore-card{border:1px solid rgba(201,162,39,.5);border-radius:16px;padding:14px;background:rgba(201,162,39,.07)}
+.explore-card button{width:100%}
 body[data-bi-tr="off"] .bi-tr{display:none}
 .bi-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
 .bi-modal-box{background:#101408;color:#f5edd2;border:1px solid #c9a227;border-radius:18px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:18px}
@@ -10044,7 +10058,7 @@ function lang(){return LS.get("lang","ar")==="en"?"en":"ar"}
 var mode=LS.get("biMode","bi"); if(["ar","en","bi"].indexOf(mode)<0)mode="bi";
 var showTr=LS.get("biTranslit",true)!==false;
 var arSize=+LS.get("biArSize",20)||20, enSize=+LS.get("biEnSize",16)||16;
-function applyBody(){document.body.dataset.biMode=mode;document.body.dataset.biTr=showTr?"on":"off";
+function applyBody(){document.body.dataset.zadLang=lang();document.body.dataset.biMode=mode;document.body.dataset.biTr=showTr?"on":"off";
  document.documentElement.style.setProperty("--bi-ar",arSize+"px");
  document.documentElement.style.setProperty("--bi-en",enSize+"px");
  document.querySelectorAll(".bi-en").forEach(function(e){e.style.fontSize=enSize+"px"});
@@ -10067,7 +10081,8 @@ function buildSettings(){
  '<label class="bi-slider"><span>'+(en?"Arabic font":"خط العربي")+'</span><input type="range" id="biArRange" min="16" max="30" value="'+arSize+'"></label>'+
  '<label class="bi-slider"><span>English font</span><input type="range" id="biEnRange" min="13" max="24" value="'+enSize+'"></label>'+
  '<div class="bi-tools"><button type="button" class="bi-btn" id="biTrBtn"></button>'+
- '<button type="button" class="bi-btn" id="biGlossBtn">؟ '+(en?"Islamic Glossary":"دليل المصطلحات الإسلامية")+'</button></div>';
+ '<button type="button" class="bi-btn" id="biGlossBtn">؟ '+(en?"Islamic Glossary":"دليل المصطلحات الإسلامية")+'</button>'+
+ '<button type="button" class="bi-btn" id="biDownloadQuran">⬇ Download Full English Quran Offline</button></div><p class="sd" id="biDownloadStatus"></p>';
  var first=panel.querySelector(".set-row");
  if(first&&first.nextSibling)panel.insertBefore(row,first.nextSibling);else panel.appendChild(row);
  function paint(){row.querySelectorAll(".bi-mode").forEach(function(b){b.classList.toggle("on",b.dataset.m===mode)});
@@ -10077,6 +10092,7 @@ function buildSettings(){
  document.getElementById("biEnRange").addEventListener("input",function(e){enSize=+e.target.value;LS.set("biEnSize",enSize);applyBody()});
  document.getElementById("biTrBtn").addEventListener("click",function(){showTr=!showTr;LS.set("biTranslit",showTr);applyBody();paint()});
  document.getElementById("biGlossBtn").addEventListener("click",openGlossary);
+ document.getElementById("biDownloadQuran").addEventListener("click",downloadFullEnglishQuran);
  paint();
 }
 function openGlossary(){
@@ -10191,7 +10207,7 @@ function refreshQuranPanel(){
     var enTxt=enSurahCache[x.s][x.i];
     var tr=translitFor(x.s,x.i+1);
     return '<div class="bi-ayah" data-s="'+x.s+'" data-a="'+(x.i+1)+'"><span class="bi-ref">'+x.s+":"+(x.i+1)+'</span>'+
-     (mode!=="en"?'<p class="bi-ar-txt" dir="rtl" style="font-family:Amiri,serif;line-height:2;font-size:'+arSize+'px;margin:4px 0">'+esc(x.ar)+'</p>':"")+
+     ('<p class="bi-ar-txt" dir="rtl" style="font-family:Amiri,serif;line-height:2;font-size:'+arSize+'px;margin:4px 0">'+esc(x.ar)+'</p>')+
      (tr?'<p class="bi-tr">'+esc(tr)+'</p>':"")+
      '<p class="bi-en" style="font-size:'+enSize+'px">'+esc(enTxt)+'</p>'+
      '<div class="bi-tools"><button type="button" class="bi-btn bi-play">▶ '+(en?"Listen":"استمع")+'</button>'+
@@ -10242,7 +10258,7 @@ function enhanceHadithCard(card,book,n,arText){
  var en=lang()==="en";
  var box=document.createElement("div");box.className="bi-hadith-en";
  box.innerHTML='<button type="button" class="bi-toggle" aria-expanded="false">🌐 '+(en?"Show translation":"إظهار الترجمة")+'</button>'+
-  '<div class="bi-translation" hidden><p class="bi-en" style="font-size:'+enSize+'px">…</p>'+
+  '<div class="bi-translation" hidden>'+(arText?'<p class="bi-tr">'+esc(romanizeArabic(arText))+'</p>':"")+'<p class="bi-en" style="font-size:'+enSize+'px">…</p>'+
   '<div class="bi-tools"><button type="button" class="bi-btn bi-share-h">📤 '+(en?"Share card":"مشاركة كصورة")+'</button></div></div>';
  card.appendChild(box);
  var enTxt="",ref="",started=false;
@@ -10262,7 +10278,7 @@ function enhanceHadithCard(card,book,n,arText){
    var src=document.createElement("p");src.className="bi-src";src.textContent=ref+" — English: Sunnah.com wording";
    hBody.insertBefore(src,hBody.querySelector(".bi-tools"));
  }).catch(function(){started=false;box.querySelector(".bi-en").textContent=
-   en?"English text will load when online, then stay cached offline.":
+   en?"Translation is retrying from the backup source. Tap Show translation again when online; it will then stay cached offline.":
       "النص الإنجليزي هيتحمّل أول ما يكون فيه إنترنت، وبعدها يفضل محفوظ دون إنترنت."});}
  box.querySelector(".bi-share-h").addEventListener("click",function(){
    shareCard(arText,enTxt,ref||(BOOK_EN[book].src+" "+n))});
@@ -10292,27 +10308,161 @@ function enhanceAzkar(){
    var norm=normAr(dx.textContent);
    var hit=null;
    for(var i=0;i<data.length;i++){if(norm.indexOf(normAr(data[i].match))!==-1){hit=data[i];break}}
-   if(!hit)return;card.dataset.biDone="1";
+   card.dataset.biDone="1";
    var en=lang()==="en";
-   var box=document.createElement("div");
+   var box=document.createElement("div");box.className="bi-azkar-en";
    box.innerHTML='<button type="button" class="bi-toggle" aria-expanded="false">🌐 '+(en?"Show translation":"إظهار الترجمة")+'</button>'+
-     '<div class="bi-translation" hidden>'+(hit.tr?'<p class="bi-tr">'+esc(hit.tr)+'</p>':"")+
-     (hit.en?'<p class="bi-en" style="font-size:'+enSize+'px">'+esc(hit.en)+'</p>':"")+
+     '<div class="bi-translation" hidden>'+((hit&&hit.tr)?'<p class="bi-tr">'+esc(hit.tr)+'</p>':'<p class="bi-tr">…</p>')+
+     ((hit&&hit.en)?'<p class="bi-en" style="font-size:'+enSize+'px">'+esc(hit.en)+'</p>':'<p class="bi-en" style="font-size:'+enSize+'px">…</p>')+
      '<div class="bi-tools"><button type="button" class="bi-btn bi-share-z">📤 '+(en?"Share card":"مشاركة كصورة")+'</button></div></div>';
    var rep=card.querySelector(".rep");
    if(rep)card.insertBefore(box,rep);else card.appendChild(box);
    var zToggle=box.querySelector(".bi-toggle"),zBody=box.querySelector(".bi-translation");
    zToggle.addEventListener("click",function(){
      var open=zBody.hidden;zBody.hidden=!open;zToggle.setAttribute("aria-expanded",String(open));
-     zToggle.textContent='🌐 '+(open?(en?"Hide translation":"إخفاء الترجمة"):(en?"Show translation":"إظهار الترجمة"));});
+     zToggle.textContent='🌐 '+(open?(en?"Hide translation":"إخفاء الترجمة"):(en?"Show translation":"إظهار الترجمة"));
+     if(open&&!hit&&!box.dataset.loaded){box.dataset.loaded="1";fetchAdhkarBackup(dx.textContent).then(function(h){
+       if(h){hit=h;box.querySelector(".bi-tr").textContent=h.tr||romanizeArabic(dx.textContent);
+       box.querySelector(".bi-en").textContent=h.en||"";}
+       else{delete box.dataset.loaded;box.querySelector(".bi-tr").textContent=romanizeArabic(dx.textContent);
+       box.querySelector(".bi-en").textContent="Translation will load from the backup source when online, then stay cached.";}
+     });}});
    box.querySelector(".bi-share-z").addEventListener("click",function(){
-     shareCard(dx.textContent.trim(),hit.en||hit.tr||"","Hisn al-Muslim — حصن المسلم")});
+     shareCard(dx.textContent.trim(),(hit&&(hit.en||hit.tr))||box.querySelector(".bi-en").textContent||"","Hisn al-Muslim — حصن المسلم")});
  });
 }
 function enhanceAll(){try{enhanceHadith()}catch(e){}try{enhanceAzkar()}catch(e){}}
+
+/* ---------- smart AR/EN global edition ---------- */
+function romanizeArabic(t){
+ var map={"ا":"a","أ":"a","إ":"i","آ":"aa","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"'","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","ة":"h","و":"w","ي":"y","ى":"a","ؤ":"w","ئ":"y","ء":"'","ً":"an","ٌ":"un","ٍ":"in","َ":"a","ُ":"u","ِ":"i","ّ":"","ْ":"","ٰ":"a","ٱ":"a"};
+ return String(t||"").replace(/[\u064B-\u0652\u0670]/g,function(c){return map[c]||""})
+  .replace(/[ء-ي]/g,function(c){return map[c]||c}).replace(/[﴿﴾۝]/g," ").replace(/\s+/g," ").trim();
+}
+function downloadFullEnglishQuran(){
+ var st=document.getElementById("biDownloadStatus"),done=0,total=0;
+ if(st)st.textContent="Downloading Sahih International… 0/114 surahs";
+ var chain=Promise.resolve();
+ for(var n=1;n<=114;n++)(function(n){chain=chain.then(function(){return fetchSurahEn(n).then(function(a){
+   done++;total+=a.length;if(st)st.textContent="Downloading Sahih International… "+done+"/114 surahs • "+total+" ayahs";});});})(n);
+ chain.then(function(){if(st)st.textContent="✓ Full English Quran saved offline: 114 surahs • "+total+" ayahs (Sahih International).";})
+ .catch(function(){if(st)st.textContent="Download stopped at "+done+"/114 surahs. Tap again when online to continue from cache.";});
+}
+function fetchAdhkarBackup(arabic){
+ var key="enAdhkar:"+normAr(arabic).slice(0,80),cached=LS.get(key,null);
+ if(cached)return Promise.resolve(cached);
+ var q=normAr(arabic).split(" ").slice(0,6).join(" ");
+ return fetch("https://api.opendua.org/v2/search?q="+encodeURIComponent(q)).then(function(r){return r.json()})
+ .then(function(j){var item=(j.items||[])[0];if(!item)throw new Error("none");
+   return fetch("https://api.opendua.org/v2/entries/"+item.id).then(function(r){return r.json()});})
+ .then(function(e){var d=e.entry||e.dua||e;
+   var out={tr:d.transliteration||d.transliterationEn||"",en:d.translation||d.english||d.translationEn||""};
+   if(!out.en&&d.translations)out.en=(d.translations.en||{}).text||"";
+   if(!out.tr&&d.transliterations)out.tr=(d.transliterations.en||{}).text||"";
+   if(!out.en)throw new Error("shape");LS.set(key,out);return out;})
+ .catch(function(){return null});
+}
+function openSheet(html){
+ closeSheet();var w=document.createElement("div");w.className="zad-sheet-wrap";w.id="zadSheet";
+ w.innerHTML='<div class="zad-sheet" dir="ltr">'+html+'<div class="bi-tools"><button type="button" class="bi-btn" id="zadSheetClose">Close</button></div></div>';
+ w.addEventListener("click",function(e){if(e.target===w||e.target.id==="zadSheetClose")closeSheet()});
+ document.body.appendChild(w);return w;
+}
+function closeSheet(){var w=document.getElementById("zadSheet");if(w)w.remove()}
+function goTab(tab){var b=document.querySelector('.tab-btn[data-tab="'+tab+'"]');if(b)b.click();paintBottomNav(tab)}
+function paintBottomNav(tab){document.querySelectorAll("#zadBottomNav button").forEach(function(b){
+ b.classList.toggle("on",b.dataset.go===tab||(b.dataset.go==="adhkar-hadith"&&["azkar","hadith","sahih"].indexOf(tab)>-1))})}
+var EXPLORE_TOPICS=[
+ {t:"Patience",ar:"إِنَّ اللَّهَ مَعَ الصَّابِرِينَ",tr:"Innallaaha ma'as-saabireen",en:"Indeed, Allah is with the patient.",ref:"Quran 2:153 — Sahih International"},
+ {t:"Gratitude",ar:"لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ",tr:"La'in shakartum la-azeedannakum",en:"If you are grateful, I will surely increase you [in favor].",ref:"Quran 14:7 — Sahih International"},
+ {t:"Forgiveness",ar:"وَلْيَعْفُوا وَلْيَصْفَحُوا ۗ أَلَا تُحِبُّونَ أَن يَغْفِرَ اللَّهُ لَكُمْ",tr:"Walyafuu walyasfahoo",en:"And let them pardon and overlook. Would you not like that Allah should forgive you?",ref:"Quran 24:22 — Sahih International"},
+ {t:"Anxiety & Relief",ar:"أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",tr:"Alaa bi-dhikrillaahi tatma'innul-quloob",en:"Unquestionably, by the remembrance of Allah hearts are assured.",ref:"Quran 13:28 — Sahih International"},
+ {t:"Parents",ar:"وَقُل رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",tr:"Wa qul Rabbi-rhamhumaa kamaa rabbayaanee sagheeraa",en:"And say, My Lord, have mercy upon them as they brought me up [when I was] small.",ref:"Quran 17:24 — Sahih International"},
+ {t:"Daily Sunnahs",ar:"مَنْ غَدَا إِلَى الْمَسْجِدِ أَوْ رَاحَ أَعَدَّ اللَّهُ لَهُ فِي الْجَنَّةِ نُزُلًا",tr:"Man ghadaa ilal-masjidi aw raaha",en:"Whoever goes to the mosque in the morning or evening, Allah prepares for him a place in Paradise.",ref:"Sahih al-Bukhari 662 | Grade: Sahih"}];
+var WUDU_STEPS=[
+ ["Intention & Bismillah","بِسْمِ اللَّهِ","Bismillaah","In the name of Allah. Begin with the intention in your heart."],
+ ["Wash the hands","اغسل يديك ثلاثًا","Ighsil yadayka thalaathan","Wash both hands three times."],
+ ["Rinse mouth & nose","المضمضة والاستنشاق","Al-madmada wal-istinshaaq","Rinse the mouth and nose three times."],
+ ["Wash the face","اغسل وجهك ثلاثًا","Ighsil wajhaka thalaathan","Wash the whole face three times."],
+ ["Wash the arms","إلى المرافق","Ilal-maraafiq","Wash each arm up to and including the elbow, three times."],
+ ["Wipe the head & ears","امسح رأسك وأذنيك","Imsah ra'saka wa udhunayk","Wipe the head once, then the ears."],
+ ["Wash the feet","إلى الكعبين","Ilal-ka'bayn","Wash each foot up to and including the ankle, three times."]];
+var SALAH_STEPS=[
+ ["Takbir","اللَّهُ أَكْبَرُ","Allaahu Akbar","Allah is the Greatest. Raise your hands and begin."],
+ ["Al-Fatiha","الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ","Alhamdu lillaahi Rabbil-'aalameen","All praise is due to Allah, Lord of the worlds. Recite Al-Fatiha in every rak'ah."],
+ ["Ruku'","سُبْحَانَ رَبِّيَ الْعَظِيمِ","Subhaana Rabbiyal-'Azeem","Glory be to my Lord, the Most Great. Bow with a straight back."],
+ ["Standing","سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ","Sami'allaahu liman hamidah","Allah hears the one who praises Him."],
+ ["Sujud","سُبْحَانَ رَبِّيَ الْأَعْلَى","Subhaana Rabbiyal-A'laa","Glory be to my Lord, the Most High. Prostrate on seven bones."],
+ ["Tashahhud","التَّحِيَّاتُ لِلَّهِ","At-tahiyyaatu lillaah","All compliments are for Allah. Sit and recite the Tashahhud."],
+ ["Taslim","السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ","As-salaamu 'alaykum wa rahmatullaah","Peace and Allah's mercy be upon you. Turn right, then left."]];
+function stepsHtml(title,steps){return '<h3>'+title+'</h3>'+steps.map(function(x,i){
+ return '<div class="explore-card"><b>'+(i+1)+'. '+esc(x[0])+'</b><p dir="rtl" style="font-family:Amiri,serif;font-size:22px;text-align:right">'+esc(x[1])+'</p><p class="bi-tr">'+esc(x[2])+'</p><p class="bi-en">'+esc(x[3])+'</p></div>'}).join("")}
+function buildExplore(){
+ if(document.getElementById("page-explore"))return;
+ var sec=document.createElement("section");sec.className="tab-page";sec.id="page-explore";sec.dir="ltr";
+ sec.innerHTML='<h2 class="sec-title">Explore</h2><p class="sec-sub">Guides for new Muslims, topics from the Quran and Sunnah, and an Islamic glossary.</p>'+
+ '<div class="explore-grid"><div class="explore-card"><h3>💧 Wudu & Salah Guide</h3><p>Step by step, with Arabic, transliteration and translation.</p><button type="button" class="bi-btn" id="exploreWudu">Open guide</button></div>'+
+ '<div class="explore-card"><h3>؟ Islamic Glossary</h3><p>Wudu, Tahajjud, Sadaqah and more, explained simply.</p><button type="button" class="bi-btn" id="exploreGloss">Open glossary</button></div></div>'+
+ '<h3>Explore by Topic</h3><div class="explore-grid">'+EXPLORE_TOPICS.map(function(x,i){
+  return '<div class="explore-card"><h3>'+esc(x.t)+'</h3><p dir="rtl" style="font-family:Amiri,serif;font-size:21px;text-align:right">'+esc(x.ar)+'</p><p class="bi-tr">'+esc(x.tr)+'</p><p class="bi-en">'+esc(x.en)+'</p><p class="bi-src">'+esc(x.ref)+'</p><button type="button" class="bi-btn explore-share" data-i="'+i+'">📤 Share card</button></div>'}).join("")+'</div>';
+ var main=document.querySelector("main")||document.body;main.appendChild(sec);
+ sec.querySelector("#exploreWudu").addEventListener("click",function(){
+  openSheet(stepsHtml("Wudu Guide",WUDU_STEPS)+stepsHtml("Salah Guide",SALAH_STEPS));});
+ sec.querySelector("#exploreGloss").addEventListener("click",openGlossary);
+ sec.querySelectorAll(".explore-share").forEach(function(b){b.addEventListener("click",function(){
+  var x=EXPLORE_TOPICS[+b.dataset.i];shareCard(x.ar,x.en,x.ref);});});
+}
+function buildBottomNav(){
+ if(document.getElementById("zadBottomNav"))return;
+ var nav=document.createElement("nav");nav.id="zadBottomNav";nav.setAttribute("aria-label","Main");
+ nav.innerHTML=[["compass","🏠","Home"],["quran","📖","Quran"],["adhkar-hadith","📿","Adhkar & Hadith"],["explore","🧭","Explore"]]
+ .map(function(x){return '<button type="button" data-go="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("");
+ document.body.appendChild(nav);
+ nav.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
+  var go=b.dataset.go;
+  if(go==="explore"){buildExplore();document.querySelectorAll(".tab-page").forEach(function(x){x.classList.remove("active")});
+   document.getElementById("page-explore").classList.add("active");paintBottomNav("explore");window.scrollTo(0,0);return}
+  if(go==="adhkar-hadith"){openSheet('<h3>Adhkar & Hadith</h3><div class="explore-grid">'+
+   [["azkar","📿 Adhkar"],["hadith","📜 Hadith"],["sahih","✅ Authentic Series"]].map(function(x){
+    return '<button type="button" class="bi-btn sheet-go" data-go="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>');
+   document.querySelectorAll(".sheet-go").forEach(function(x){x.addEventListener("click",function(){closeSheet();goTab(x.dataset.go)})});return}
+  goTab(go);
+ });});
+ paintBottomNav("compass");
+}
+function ayahSheet(s,a,arText){
+ var w=openSheet('<h3>Surah '+s+' : '+a+'</h3><p dir="rtl" style="font-family:Amiri,serif;font-size:24px;line-height:2;text-align:right">'+esc(arText)+'</p>'+
+ '<p class="bi-tr">…</p><p class="bi-en">…</p><div class="bi-tools"><button type="button" class="bi-btn" id="sheetPlay">▶ Listen</button>'+
+ '<button type="button" class="bi-btn" id="sheetShare">📤 Share card</button></div>');
+ var enTxt="";
+ Promise.all([fetchSurahEn(s),fetch("https://api.alquran.cloud/v1/surah/"+s+"/en.transliteration").then(function(r){return r.json()}).catch(function(){return null})])
+ .then(function(res){enTxt=(res[0]||[])[a-1]||"";
+  var tr=res[1]&&res[1].data&&res[1].data.ayahs[a-1]?res[1].data.ayahs[a-1].text:translitFor(s,a);
+  w.querySelector(".bi-tr").textContent=tr||romanizeArabic(arText);
+  w.querySelector(".bi-en").textContent=enTxt;});
+ w.querySelector("#sheetPlay").addEventListener("click",function(){playAyah(s,a,this)});
+ w.querySelector("#sheetShare").addEventListener("click",function(){shareCard(arText,enTxt,"Surah "+s+" : "+a+" — Sahih International")});
+}
+function bindSheets(){
+ document.addEventListener("click",function(e){
+  if(lang()!=="en")return;
+  var aya=e.target.closest?e.target.closest(".aya"):null;
+  if(aya){ayahSheet(+aya.dataset.s,+aya.dataset.i+1,aya.textContent.replace(/﴿[^﴾]*﴾/g,"").trim());return}
+  var card=e.target.closest?e.target.closest(".hadith-card,.sahih-card"):null;
+  if(card&&!e.target.closest("button,select,input,a")){
+   var ar=(card.querySelector(".hx,.sh-t")||{}).textContent||"";
+   var en=(card.querySelector(".bi-en")||{}).textContent||"";
+   var ref=(card.querySelector(".bi-src")||{}).textContent||"Hadith";
+   var w=openSheet('<h3>Hadith</h3><p dir="rtl" style="font-family:Amiri,serif;font-size:21px;line-height:2;text-align:right">'+esc(ar.trim())+'</p>'+
+    '<p class="bi-tr">'+esc(romanizeArabic(ar))+'</p><p class="bi-en">'+esc(en)+'</p><p class="bi-src">'+esc(ref)+'</p>'+
+    '<div class="bi-tools"><button type="button" class="bi-btn" id="sheetShareH">📤 Share card</button></div>');
+   w.querySelector("#sheetShareH").addEventListener("click",function(){shareCard(ar.trim(),en,ref)});
+  }
+ });
+}
 /* ---------- boot + observers ---------- */
 function boot(){
- buildSettings();applyBody();refreshQuranPanel();enhanceAll();
+ buildSettings();applyBody();buildExplore();buildBottomNav();bindSheets();refreshQuranPanel();enhanceAll();
  var rd=document.getElementById("rdText");
  if(rd)new MutationObserver(function(){refreshQuranPanel()}).observe(rd,{childList:true});
  ["hadithList","sahihGroups","azkarList","azkarChips"].forEach(function(id){
@@ -10325,7 +10475,7 @@ function boot(){
    document.querySelectorAll("[data-bi-done]").forEach(function(c){delete c.dataset.biDone;
      c.querySelectorAll(".bi-hadith-en").forEach(function(b){b.remove()})});
    var p=document.getElementById("biQuranPanel");if(p)p.remove();
-   buildSettings();applyBody();refreshQuranPanel();enhanceAll();
+   buildSettings();applyBody();buildExplore();buildBottomNav();refreshQuranPanel();enhanceAll();
  },50)});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
@@ -10334,7 +10484,7 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
  getMode:function(){return mode},validSurahEn:validSurahEn,ayahCounts:AYAH_COUNTS};
 })();
 </script>
-<!-- ZAD-BILINGUAL v1.2.2 END -->
+<!-- ZAD-BILINGUAL v1.2.3 END -->
 
 </body>
 </html>
