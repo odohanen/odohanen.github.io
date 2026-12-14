@@ -2299,7 +2299,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.2.3";
+        var APP_VERSION = "1.2.4";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -9592,6 +9592,7 @@
     </script>
   
 
+
 <!-- ZAD-BILINGUAL-DATA -->
 <script>
 // Zad Al-Mumin — bilingual data part (transliteration / adhkar / glossary)
@@ -10007,7 +10008,7 @@ window.ZAD_BI_DATA = {
 };
 
 </script>
-<!-- ZAD-BILINGUAL v1.2.3 START -->
+<!-- ZAD-BILINGUAL v1.2.4 START -->
 <style>
 .bi-set{flex-direction:column;align-items:stretch;gap:8px}
 .bi-modes{display:flex;gap:6px;flex-wrap:wrap}
@@ -10356,6 +10357,7 @@ function fetchAdhkarBackup(arabic){
  .then(function(j){var item=(j.items||[])[0];if(!item)throw new Error("none");
    return fetch("https://api.opendua.org/v2/entries/"+item.id).then(function(r){return r.json()});})
  .then(function(e){var d=e.entry||e.dua||e;
+   try{var dua=e.variations[0].steps[0].items[0].dua;if(dua)d=dua}catch(x){}
    var out={tr:d.transliteration||d.transliterationEn||"",en:d.translation||d.english||d.translationEn||""};
    if(!out.en&&d.translations)out.en=(d.translations.en||{}).text||"";
    if(!out.tr&&d.transliterations)out.tr=(d.transliterations.en||{}).text||"";
@@ -10484,7 +10486,7 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
  getMode:function(){return mode},validSurahEn:validSurahEn,ayahCounts:AYAH_COUNTS};
 })();
 </script>
-<!-- ZAD-BILINGUAL v1.2.3 END -->
+<!-- ZAD-BILINGUAL v1.2.4 END -->
 
 </body>
 </html>
