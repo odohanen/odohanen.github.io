@@ -3,39 +3,14 @@
 const __mime={mp3:'audio/mpeg',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',woff2:'font/woff2'};
 self.addEventListener('fetch',function(e){
   const u=new URL(e.request.url);
-  if(u.origin!==self.location.origin) return;
-  if(/\/(bukhari|muslim)-data\.js$/.test(u.pathname)){
-    e.respondWith((async()=>{
-      const cache=await caches.open('zad-bin-v1');
-      const hit=await cache.match(e.request); if(hit) return hit;
-      let txt='';
-      for(let i=1;i<=20;i++){
-        const r=await fetch(u.pathname+'.part'+i);
-        if(!r.ok) break;
-        txt+=await r.text();
-      }
-      if(!txt) return new Response('',{status:404});
-      const resp=new Response(txt,{headers:{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'public, max-age=86400'}});
-      cache.put(e.request,resp.clone()); return resp;
-    })());
-    return;
-  }
   const m=u.pathname.match(/\.(mp3|png|jpg|jpeg|webp|woff2)$/i);
-  if(!m) return;
+  if(!m||u.origin!==self.location.origin) return;
   e.respondWith((async()=>{
     const cache=await caches.open('zad-bin-v1');
     const hit=await cache.match(e.request); if(hit) return hit;
-    let r=await fetch(u.pathname+'.b64');
-    let txt='';
-    if(r.ok){ txt=(await r.text()).trim(); }
-    else{
-      for(let i=1;i<=20;i++){
-        const pr=await fetch(u.pathname+'.b64.part'+i);
-        if(!pr.ok) break;
-        txt+=(await pr.text()).trim();
-      }
-      if(!txt) return r;
-    }
+    const r=await fetch(u.pathname+'.b64');
+    if(!r.ok) return r;
+    const txt=(await r.text()).trim();
     const bin=atob(txt); const bytes=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
     const resp=new Response(bytes,{headers:{'Content-Type':__mime[m[1].toLowerCase()],'Cache-Control':'public, max-age=86400'}});
@@ -53,7 +28,7 @@ self.addEventListener('fetch',function(e){
    that fires at the exact prayer time after the app has been closed. */
 "use strict";
 
-var CACHE = "zad-sw-v25";
+var CACHE = "zad-sw-v28";
 var CORE = [
   /* The app page itself — resolved against the worker script URL, this
      is the index.html one level up. Without it, a page-level-scope
@@ -78,16 +53,8 @@ var CORE = [
   "assets/sahih-series-data.js",
   "assets/nawawi-data.js",
   "assets/sharh-data.js",
-  "assets/bukhari-data.js.part1",
-  "assets/bukhari-data.js.part2",
-  "assets/bukhari-data.js.part3",
-  "assets/bukhari-data.js.part4",
-  "assets/bukhari-data.js.part5",
-  "assets/muslim-data.js.part1",
-  "assets/muslim-data.js.part2",
-  "assets/muslim-data.js.part3",
-  "assets/muslim-data.js.part4",
-  "assets/muslim-data.js.part5"
+  "assets/bukhari-data.js",
+  "assets/muslim-data.js"
 ];
 
 self.addEventListener("install", function (e) {
