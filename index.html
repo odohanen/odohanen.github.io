@@ -2299,7 +2299,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.1.37";
+        var APP_VERSION = "1.2.0";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -9590,5 +9590,699 @@
         setTimeout(function () { if (activeTabName() === "compass") startGuidance(true); }, 600);
       })();
     </script>
-  </body>
+  <!-- ZAD-BILINGUAL-DATA -->
+<script>
+// Zad Al-Mumin — bilingual data part (transliteration / adhkar / glossary)
+// translitSurahs: verse-by-verse Latin transliteration for Al-Fatiha (1),
+// the short surahs 93-114, and Ayat al-Kursi under key "2:255" (single verse).
+// adhkar[].match: distinctive Arabic words WITHOUT diacritics, meant to be
+// matched against dhikr text after stripping tashkeel. Entries are ordered
+// most-specific first, so a first-substring-match search resolves correctly
+// (e.g. "Subhanallahi wa bihamdihi 'adada khalqihi" before the short form).
+// adhkar[].en / glossary explanations: original wording, not quoted from a source.
+window.ZAD_BI_DATA = {
+  translitSurahs: {
+    "1": [
+      "Bismillaahir-Rahmaanir-Raheem",
+      "Alhamdu lillaahi Rabbil-'aalameen",
+      "Ar-Rahmaanir-Raheem",
+      "Maaliki yawmid-deen",
+      "Iyyaaka na'budu wa iyyaaka nasta'een",
+      "Ihdinas-siraatal-mustaqeem",
+      "Siraatal-ladheena an'amta 'alayhim, ghayril-maghdubi 'alayhim wa lad-daalleen"
+    ],
+    "2:255": [
+      "Allaahu laa ilaaha illaa huwal-hayyul-qayyoom, laa ta'khudhuhu sinatun wa laa nawm, lahu maa fis-samaawaati wa maa fil-ard, man dhal-ladhee yashfa'u 'indahu illaa bi-idhnih, ya'lamu maa bayna aydeehim wa maa khalfahum, wa laa yuheetoona bi-shay'in min 'ilmihi illaa bi-maa shaa'a, wasi'a kursiyyuhus-samaawaati wal-ard, wa laa ya'ooduhu hifzuhumaa, wa huwal-'aliyyul-'azeem"
+    ],
+    "93": [
+      "Wad-duhaa",
+      "Wal-layli idhaa sajaa",
+      "Maa wadda'aka Rabbuka wa maa qalaa",
+      "Wa lal-aakhiratu khayrun laka minal-oolaa",
+      "Wa la-sawfa yu'teeka Rabbuka fa-tardaa",
+      "Alam yajidka yateeman fa-aawaa",
+      "Wa wajadaka daallan fa-hadaa",
+      "Wa wajadaka 'aa'ilan fa-aghnaa",
+      "Fa-ammal-yateema fa-laa taqhar",
+      "Wa ammas-saa'ila fa-laa tanhar",
+      "Wa ammaa bi-ni'mati Rabbika fa-haddith"
+    ],
+    "94": [
+      "Alam nashrah laka sadrak",
+      "Wa wada'naa 'anka wizrak",
+      "Alladhee anqada zahrak",
+      "Wa rafa'naa laka dhikrak",
+      "Fa-inna ma'al-'usri yusraa",
+      "Inna ma'al-'usri yusraa",
+      "Fa-idhaa faraghta fansab",
+      "Wa ilaa Rabbika farghab"
+    ],
+    "95": [
+      "Wat-teeni waz-zaytoon",
+      "Wa toori seeneen",
+      "Wa haadhal-baladil-ameen",
+      "Laqad khalaqnal-insaana fee ahsani taqweem",
+      "Thumma radadnaahu asfala saafileen",
+      "Illal-ladheena aamanoo wa 'amilus-saalihaati fa-lahum ajrun ghayru mamnoon",
+      "Fa-maa yukadhdhibuka ba'du bid-deen",
+      "Alaysallaahu bi-ahkamil-haakimeen"
+    ],
+    "96": [
+      "Iqra' bismi Rabbikal-ladhee khalaq",
+      "Khalaqal-insaana min 'alaq",
+      "Iqra' wa Rabbukal-akram",
+      "Alladhee 'allama bil-qalam",
+      "'Allamal-insaana maa lam ya'lam",
+      "Kallaa innal-insaana la-yatghaa",
+      "An ra'aahus-taghnaa",
+      "Inna ilaa Rabbikar-ruj'aa",
+      "Ara'aytal-ladhee yanhaa",
+      "'Abdan idhaa sallaa",
+      "Ara'ayta in kaana 'alal-hudaa",
+      "Aw amara bit-taqwaa",
+      "Ara'ayta in kadhdhaba wa tawallaa",
+      "Alam ya'lam bi-annallaaha yaraa",
+      "Kallaa la'in lam yantahi la-nasfa'an bin-naasiyah",
+      "Naasiyatin kaadhibatin khaati'ah",
+      "Fal-yad'u naadiyah",
+      "Sa-nad'uz-zabaaniyah",
+      "Kallaa laa tuti'hu wasjud waqtarib"
+    ],
+    "97": [
+      "Innaa anzalnaahu fee laylatil-qadr",
+      "Wa maa adraaka maa laylatul-qadr",
+      "Laylatul-qadri khayrun min alfi shahr",
+      "Tanazzalul-malaa'ikatu war-roohu feehaa bi-idhni Rabbihim min kulli amr",
+      "Salaamun hiya hattaa matla'il-fajr"
+    ],
+    "98": [
+      "Lam yakunil-ladheena kafaroo min ahlil-kitaabi wal-mushrikeena munfakkeena hattaa ta'tiyahumul-bayyinah",
+      "Rasoolun minallaahi yatloo suhufan mutahharah",
+      "Feehaa kutubun qayyimah",
+      "Wa maa tafarraqal-ladheena ootul-kitaaba illaa min ba'di maa jaa'at-humul-bayyinah",
+      "Wa maa umiroo illaa li-ya'budullaaha mukhliseena lahud-deena hunafaa'a wa yuqeemus-salaata wa yu'tuz-zakaata wa dhaalika deenul-qayyimah",
+      "Innal-ladheena kafaroo min ahlil-kitaabi wal-mushrikeena fee naari jahannama khaalideena feehaa, ulaa'ika hum sharrul-bariyyah",
+      "Innal-ladheena aamanoo wa 'amilus-saalihaati ulaa'ika hum khayrul-bariyyah",
+      "Jazaa'uhum 'inda Rabbihim jannaatu 'adnin tajree min tahtihal-anhaaru khaalideena feehaa abadaa, radiyallaahu 'anhum wa radoo 'anh, dhaalika liman khashiya Rabbah"
+    ],
+    "99": [
+      "Idhaa zulzilatil-ardu zilzaalahaa",
+      "Wa akhrajatil-ardu athqaalahaa",
+      "Wa qaalal-insaanu maa lahaa",
+      "Yawma'idhin tuhaddithu akhbaarahaa",
+      "Bi-anna Rabbaka awhaa lahaa",
+      "Yawma'idhin yasdurun-naasu ashtaatan li-yuraw a'maalahum",
+      "Fa-man ya'mal mithqaala dharratin khayran yarah",
+      "Wa man ya'mal mithqaala dharratin sharran yarah"
+    ],
+    "100": [
+      "Wal-'aadiyaati dabhaa",
+      "Fal-mooriyaati qadhaa",
+      "Fal-mugheeraati subhaa",
+      "Fa-atharna bihi naq'aa",
+      "Fa-wasatna bihi jam'aa",
+      "Innal-insaana li-Rabbihi la-kanood",
+      "Wa innahu 'alaa dhaalika la-shaheed",
+      "Wa innahu li-hubbil-khayri la-shadeed",
+      "Afalaa ya'lamu idhaa bu'thira maa fil-quboor",
+      "Wa hussila maa fis-sudoor",
+      "Inna Rabbahum bihim yawma'idhin la-khabeer"
+    ],
+    "101": [
+      "Al-qaari'ah",
+      "Mal-qaari'ah",
+      "Wa maa adraaka mal-qaari'ah",
+      "Yawma yakoonun-naasu kal-faraashil-mabthooth",
+      "Wa takoonul-jibaalu kal-'ihnil-manfoosh",
+      "Fa-ammaa man thaqulat mawaazeenuh",
+      "Fa-huwa fee 'eeshatin raadiyah",
+      "Wa ammaa man khaffat mawaazeenuh",
+      "Fa-ummuhu haawiyah",
+      "Wa maa adraaka maa hiyah",
+      "Naarun haamiyah"
+    ],
+    "102": [
+      "Alhaakumut-takaathur",
+      "Hattaa zurtumul-maqaabir",
+      "Kallaa sawfa ta'lamoon",
+      "Thumma kallaa sawfa ta'lamoon",
+      "Kallaa law ta'lamoona 'ilmal-yaqeen",
+      "La-tarawunnal-jaheem",
+      "Thumma la-tarawunnahaa 'aynal-yaqeen",
+      "Thumma la-tus'alunna yawma'idhin 'anin-na'eem"
+    ],
+    "103": [
+      "Wal-'asr",
+      "Innal-insaana la-fee khusr",
+      "Illal-ladheena aamanoo wa 'amilus-saalihaati wa tawaasaw bil-haqqi wa tawaasaw bis-sabr"
+    ],
+    "104": [
+      "Waylun li-kulli humazatin lumazah",
+      "Alladhee jama'a maalan wa 'addadah",
+      "Yahsabu anna maalahu akhladah",
+      "Kallaa la-yunbadhanna fil-hutamah",
+      "Wa maa adraaka mal-hutamah",
+      "Naarullaahil-mooqadah",
+      "Allatee tattali'u 'alal-af'idah",
+      "Innahaa 'alayhim mu'sadah",
+      "Fee 'amadin mumaddadah"
+    ],
+    "105": [
+      "Alam tara kayfa fa'ala Rabbuka bi-as-haabil-feel",
+      "Alam yaj'al kaydahum fee tadleel",
+      "Wa arsala 'alayhim tayran abaabeel",
+      "Tarmeehim bi-hijaaratin min sijjeel",
+      "Fa-ja'alahum ka-'asfin ma'kool"
+    ],
+    "106": [
+      "Li-eelaafi Quraysh",
+      "Eelaafihim rihlatash-shitaa'i was-sayf",
+      "Fal-ya'budoo Rabba haadhal-bayt",
+      "Alladhee at'amahum min joo'in wa aamanahum min khawf"
+    ],
+    "107": [
+      "Ara'aytal-ladhee yukadhdhibu bid-deen",
+      "Fa-dhaalikal-ladhee yadu''ul-yateem",
+      "Wa laa yahuddu 'alaa ta'aamil-miskeen",
+      "Fa-waylun lil-musalleen",
+      "Alladheena hum 'an salaatihim saahoon",
+      "Alladheena hum yuraa'oon",
+      "Wa yamna'oonal-maa'oon"
+    ],
+    "108": [
+      "Innaa a'taynaakal-kawthar",
+      "Fa-salli li-Rabbika wanhar",
+      "Inna shaani'aka huwal-abtar"
+    ],
+    "109": [
+      "Qul yaa ayyuhal-kaafiroon",
+      "Laa a'budu maa ta'budoon",
+      "Wa laa antum 'aabidoona maa a'bud",
+      "Wa laa ana 'aabidun maa 'abadtum",
+      "Wa laa antum 'aabidoona maa a'bud",
+      "Lakum deenukum wa liya deen"
+    ],
+    "110": [
+      "Idhaa jaa'a nasrullaahi wal-fath",
+      "Wa ra'aytan-naasa yadkhuloona fee deenillaahi afwaajaa",
+      "Fa-sabbih bi-hamdi Rabbika wastaghfirh, innahu kaana tawwaabaa"
+    ],
+    "111": [
+      "Tabbat yadaa Abee Lahabin wa tabb",
+      "Maa aghnaa 'anhu maaluhu wa maa kasab",
+      "Sa-yaslaa naaran dhaata lahab",
+      "Wamra'atuhu hammaalatal-hatab",
+      "Fee jeedihaa hablun min masad"
+    ],
+    "112": [
+      "Qul huwallaahu ahad",
+      "Allaahus-samad",
+      "Lam yalid wa lam yoolad",
+      "Wa lam yakul-lahu kufuwan ahad"
+    ],
+    "113": [
+      "Qul a'oodhu bi-Rabbil-falaq",
+      "Min sharri maa khalaq",
+      "Wa min sharri ghaasiqin idhaa waqab",
+      "Wa min sharrin-naffaathaati fil-'uqad",
+      "Wa min sharri haasidin idhaa hasad"
+    ],
+    "114": [
+      "Qul a'oodhu bi-Rabbin-naas",
+      "Malikin-naas",
+      "Ilaahin-naas",
+      "Min sharril-waswaasil-khannaas",
+      "Alladhee yuwaswisu fee sudoorin-naas",
+      "Minal-jinnati wan-naas"
+    ]
+  },
+
+  adhkar: [
+    { match: "اللهم أنت ربي لا إله إلا أنت خلقتني",
+      tr: "Allaahumma anta Rabbee, laa ilaaha illaa anta, khalaqtanee wa ana 'abduk, wa ana 'alaa 'ahdika wa wa'dika mas-tata't, a'oodhu bika min sharri maa sana't, aboo'u laka bi-ni'matika 'alayya, wa aboo'u bi-dhanbee, faghfir lee, fa-innahu laa yaghfirudh-dhunooba illaa ant",
+      en: "O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, holding to Your covenant and promise as much as I can. I seek refuge in You from the evil of what I have done; I acknowledge Your blessing upon me and I acknowledge my sin, so forgive me — for no one forgives sins but You. (The chief prayer for seeking forgiveness.)" },
+    { match: "أستغفر الله الذي لا إله إلا هو الحي القيوم",
+      tr: "Astaghfirullaahal-ladhee laa ilaaha illaa huwal-hayyul-qayyoomu wa atoobu ilayh",
+      en: "I seek the forgiveness of Allah, besides Whom there is no god, the Ever-Living, the Sustainer of all, and I repent to Him." },
+    { match: "اللهم إني أعوذ بك من الهم والحزن",
+      tr: "Allaahumma innee a'oodhu bika minal-hammi wal-hazan, wal-'ajzi wal-kasal, wal-bukhli wal-jubn, wa dala'id-dayni wa ghalabatir-rijaal",
+      en: "O Allah, I seek refuge in You from anxiety and sorrow, from incapacity and laziness, from miserliness and cowardice, and from being crushed by debt and overpowered by men." },
+    { match: "سبحان الله وبحمده عدد خلقه",
+      tr: "Subhaanallaahi wa bi-hamdihi, 'adada khalqihi, wa ridaa nafsihi, wa zinata 'arshihi, wa midaada kalimaatih",
+      en: "Glory and praise be to Allah, as many times as the number of His creation, as much as pleases Him, as heavy as His Throne, and as much as the ink of His words." },
+    { match: "أصبحنا وأصبح الملك لله",
+      tr: "Asbahnaa wa asbahal-mulku lillaah, wal-hamdu lillaah, laa ilaaha illallaahu wahdahu laa shareeka lah, lahul-mulku wa lahul-hamd, wa huwa 'alaa kulli shay'in qadeer",
+      en: "We have entered the morning and the whole kingdom belongs to Allah; all praise is Allah's. There is no god but Allah alone, with no partner; His is the dominion and His is the praise, and He has power over all things." },
+    { match: "الحمد لله الذي أحيانا بعد ما أماتنا",
+      tr: "Alhamdu lillaahil-ladhee ahyaanaa ba'da maa amaatanaa wa ilayhin-nushoor",
+      en: "All praise is for Allah, Who gave us life after causing us to die (in sleep), and to Him is the resurrection." },
+    { match: "بسم الله الذي لا يضر مع اسمه شيء",
+      tr: "Bismillaahil-ladhee laa yadurru ma'a-smihi shay'un fil-ardi wa laa fis-samaa'i wa huwas-samee'ul-'aleem",
+      en: "In the name of Allah, with Whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing." },
+    { match: "رضيت بالله ربا وبالإسلام دينا",
+      tr: "Radeetu billaahi Rabbaa, wa bil-islaami deenaa, wa bi-Muhammadin sallallaahu 'alayhi wa sallama nabiyyaa",
+      en: "I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad (peace and blessings of Allah be upon him) as my Prophet." },
+    { match: "اللهم إني أسألك العفو والعافية",
+      tr: "Allaahumma innee as'alukal-'afwa wal-'aafiyata fid-dunyaa wal-aakhirah",
+      en: "O Allah, I ask You for pardon and well-being in this world and in the Hereafter." },
+    { match: "يا حي يا قيوم برحمتك أستغيث",
+      tr: "Yaa hayyu yaa qayyoom, bi-rahmatika astagheeth, aslih lee sha'nee kullah, wa laa takilnee ilaa nafsee tarfata 'ayn",
+      en: "O Ever-Living, O Sustainer of all, by Your mercy I seek help: set right all of my affairs, and do not leave me to myself even for the blink of an eye." },
+    { match: "حسبي الله لا إله إلا هو عليه توكلت",
+      tr: "Hasbiyallaahu laa ilaaha illaa hoo, 'alayhi tawakkaltu wa huwa Rabbul-'arshil-'azeem",
+      en: "Allah is sufficient for me; there is no god but Him. In Him I put my trust, and He is the Lord of the Mighty Throne." },
+    { match: "الله لا إله إلا هو الحي القيوم",
+      tr: "Allaahu laa ilaaha illaa huwal-hayyul-qayyoom, laa ta'khudhuhu sinatun wa laa nawm, lahu maa fis-samaawaati wa maa fil-ard, man dhal-ladhee yashfa'u 'indahu illaa bi-idhnih, ya'lamu maa bayna aydeehim wa maa khalfahum, wa laa yuheetoona bi-shay'in min 'ilmihi illaa bi-maa shaa'a, wasi'a kursiyyuhus-samaawaati wal-ard, wa laa ya'ooduhu hifzuhumaa, wa huwal-'aliyyul-'azeem",
+      en: "Allah — there is no god but He, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs whatever is in the heavens and whatever is on earth. Who can intercede with Him except by His permission? He knows what is before them and what is behind them, and they encompass nothing of His knowledge except what He wills. His Kursi extends over the heavens and the earth, and preserving them does not tire Him. He is the Most High, the Most Great. (Ayat al-Kursi, 2:255.)" },
+    { match: "اللهم عافني في بدني",
+      tr: "Allaahumma 'aafinee fee badanee, Allaahumma 'aafinee fee sam'ee, Allaahumma 'aafinee fee basaree, laa ilaaha illaa ant",
+      en: "O Allah, grant me health in my body; O Allah, grant me health in my hearing; O Allah, grant me health in my sight. There is no god but You." },
+    { match: "اللهم بك أصبحنا وبك أمسينا",
+      tr: "Allaahumma bika asbahnaa, wa bika amsaynaa, wa bika nahyaa, wa bika namoot, wa ilaykan-nushoor",
+      en: "O Allah, by You we enter the morning and by You we enter the evening; by You we live and by You we die, and to You is the resurrection." },
+    { match: "أعوذ بكلمات الله التامات من شر ما خلق",
+      tr: "A'oodhu bi-kalimaatillaahit-taammaati min sharri maa khalaq",
+      en: "I seek refuge in the perfect words of Allah from the evil of what He has created." },
+    { match: "بسم الله توكلت على الله",
+      tr: "Bismillaah, tawakkaltu 'alallaah, wa laa hawla wa laa quwwata illaa billaah",
+      en: "In the name of Allah; I put my trust in Allah, and there is no might and no power except through Allah." },
+    { match: "اللهم قني عذابك يوم تبعث عبادك",
+      tr: "Allaahumma qinee 'adhaabaka yawma tab'athu 'ibaadak",
+      en: "O Allah, shield me from Your punishment on the Day You resurrect Your servants." },
+    { match: "يا مقلب القلوب ثبت قلبي",
+      tr: "Yaa muqallibal-quloob, thabbit qalbee 'alaa deenik",
+      en: "O Turner of hearts, keep my heart firm upon Your religion." },
+    { match: "لا إله إلا الله وحده لا شريك له",
+      tr: "Laa ilaaha illallaahu wahdahu laa shareeka lah, lahul-mulku wa lahul-hamd, wa huwa 'alaa kulli shay'in qadeer",
+      en: "There is no god but Allah alone, with no partner; His is the dominion and His is the praise, and He has power over all things." },
+    { match: "اللهم صل على محمد",
+      tr: "Allaahumma salli 'alaa Muhammadin wa 'alaa aali Muhammad, kamaa sallayta 'alaa Ibraaheema wa 'alaa aali Ibraaheem, innaka hameedun majeed",
+      en: "O Allah, send blessings upon Muhammad and upon the family of Muhammad, as You sent blessings upon Ibrahim and upon the family of Ibrahim; You are Praiseworthy, Glorious." },
+    { match: "باسمك اللهم أموت وأحيا",
+      tr: "Bismikallaahumma amootu wa ahyaa",
+      en: "In Your name, O Allah, I die and I live." },
+    { match: "قل أعوذ برب",
+      tr: "Qul a'oodhu bi-Rabbil-falaq ... / Qul a'oodhu bi-Rabbin-naas ...",
+      en: "Say: I seek refuge in the Lord of the daybreak ... / Say: I seek refuge in the Lord of mankind ... (Al-Mu'awwidhatayn — Surah Al-Falaq 113 and Surah An-Nas 114, seeking Allah's protection from every evil.)" },
+    { match: "قل هو الله أحد",
+      tr: "Qul huwallaahu ahad, Allaahus-samad, lam yalid wa lam yoolad, wa lam yakul-lahu kufuwan ahad",
+      en: "Say: He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is He begotten, and there is nothing like Him. (Surah Al-Ikhlas, 112.)" },
+    { match: "لا حول ولا قوة إلا بالله",
+      tr: "Laa hawla wa laa quwwata illaa billaah",
+      en: "There is no might and no power except through Allah." },
+    { match: "سبحان الله وبحمده",
+      tr: "Subhaanallaahi wa bi-hamdih",
+      en: "Glory and praise be to Allah." },
+    { match: "سبحان الله العظيم",
+      tr: "Subhaanallaahil-'azeem",
+      en: "Glory be to Allah, the Most Great." },
+    { match: "لا إله إلا الله",
+      tr: "Laa ilaaha illallaah",
+      en: "There is no god but Allah." },
+    { match: "أستغفر الله",
+      tr: "Astaghfirullaah",
+      en: "I seek Allah's forgiveness." },
+    { match: "الحمد لله",
+      tr: "Alhamdu lillaah",
+      en: "All praise is for Allah." },
+    { match: "الله أكبر",
+      tr: "Allaahu akbar",
+      en: "Allah is the Greatest." }
+  ],
+
+  glossary: [
+    { term: "Wudu", ar: "الوضوء",
+      en: "The ritual washing before prayer: hands, mouth, nose, face, arms, head, ears and feet.\nIt purifies the Muslim and is required for a valid prayer.",
+      arEx: "غسل أعضاء مخصوصة بالماء بنية الطهارة قبل الصلاة.\nوهو شرط لصحة الصلاة وقراءة المصحف عند جمهور العلماء." },
+    { term: "Ghusl", ar: "الغسل",
+      en: "A full-body ritual bath that removes major impurity.\nIt is required after marital relations, and at the end of menstruation or postnatal bleeding.",
+      arEx: "تعميم الجسد كله بالماء بنية رفع الحدث الأكبر.\nويجب بعد الجنابة وبعد انتهاء الحيض والنفاس." },
+    { term: "Tayammum", ar: "التيمم",
+      en: "Dry ablution with clean earth when water is unavailable or harmful to use.\nIt stands in place of wudu or ghusl until water can be used.",
+      arEx: "مسح الوجه واليدين بالصعيد الطيب عند فقد الماء أو العجز عن استعماله.\nويقوم مقام الوضوء أو الغسل حتى يتوفر الماء." },
+    { term: "Tahajjud", ar: "التهجد",
+      en: "Voluntary night prayer prayed after sleeping, in the last part of the night.\nIt is among the most beloved voluntary prayers to Allah.",
+      arEx: "صلاة تطوع في الليل بعد النوم، وأفضلها في الثلث الأخير.\nوهي من أحب النوافل وأعظمها أجرًا." },
+    { term: "Qiyam al-Layl", ar: "قيام الليل",
+      en: "Standing in prayer during the night, whether before or after sleep.\nTahajjud is its most specific form, prayed after waking from sleep.",
+      arEx: "الصلاة في الليل قبل النوم أو بعده تطوعًا لله.\nوالتهجد أخصّ صوره، وهو ما كان بعد نوم." },
+    { term: "Sunnah Mu'akkadah", ar: "السنة المؤكدة",
+      en: "A strongly emphasised voluntary act that the Prophet ﷺ kept doing regularly.\nLeaving it is not a sin, but keeping it brings great reward.",
+      arEx: "ما واظب عليه النبي ﷺ ولم يتركه إلا نادرًا، كركعتي الفجر.\nتركها لا إثم فيه، والمحافظة عليها أجرها عظيم." },
+    { term: "Fard", ar: "الفرض",
+      en: "An obligatory act commanded by Allah, such as the five daily prayers.\nDoing it is rewarded and deliberately leaving it is sinful.",
+      arEx: "ما أمر الله به على سبيل الإلزام، كالصلوات الخمس.\nفعله مثاب عليه وتركه عمدًا إثم." },
+    { term: "Witr", ar: "الوتر",
+      en: "An odd number of rak'ahs prayed at night, closing the night prayers.\nIt is a strongly emphasised sunnah, at minimum one rak'ah.",
+      arEx: "صلاة ليلية بعدد فردي تختم بها صلاة الليل.\nوهي سنة مؤكدة، وأقلها ركعة واحدة." },
+    { term: "Sadaqah", ar: "الصدقة",
+      en: "Voluntary charity given for Allah's sake, in money or any good deed.\nEven a smile or a kind word counts as sadaqah.",
+      arEx: "ما يُعطى تطوعًا لوجه الله من مال أو معروف.\nوحتى الكلمة الطيبة والتبسم في وجه أخيك صدقة." },
+    { term: "Zakat", ar: "الزكاة",
+      en: "The obligatory yearly charity on qualifying wealth above a set threshold.\nIt purifies wealth and is given to the categories Allah specified.",
+      arEx: "حق واجب في المال إذا بلغ النصاب وحال عليه الحول.\nتطهّر المال وتُصرف في المصارف التي حددها الله." },
+    { term: "Istighfar", ar: "الاستغفار",
+      en: "Seeking Allah's forgiveness, such as saying 'Astaghfirullah'.\nIt erases sins and opens the doors of provision and relief.",
+      arEx: "طلب المغفرة من الله، كقول: أستغفر الله.\nيمحو الذنوب ويفتح أبواب الرزق والفرج." },
+    { term: "Tawbah", ar: "التوبة",
+      en: "Repentance: stopping the sin, regretting it, and resolving never to return.\nIf the sin involved another person's right, it must also be restored.",
+      arEx: "الإقلاع عن الذنب والندم عليه والعزم على عدم العودة.\nوإن تعلق بحق آدمي وجب رده إلى صاحبه." },
+    { term: "Qibla", ar: "القبلة",
+      en: "The direction faced in prayer, toward the Kaaba in Makkah.\nFacing it is a condition for the validity of prayer.",
+      arEx: "الجهة التي يُستقبل بها في الصلاة، وهي الكعبة بمكة.\nواستقبالها شرط لصحة الصلاة." },
+    { term: "Adhan", ar: "الأذان",
+      en: "The call announcing that the time for prayer has entered.\nIt is raised from the mosque before each of the five daily prayers.",
+      arEx: "النداء المعلن بدخول وقت الصلاة.\nيُرفع من المسجد قبل كل صلاة من الصلوات الخمس." },
+    { term: "Iqamah", ar: "الإقامة",
+      en: "The shorter second call made just before the congregational prayer begins.\nIt signals the worshippers to stand and straighten the rows.",
+      arEx: "النداء الثاني الأقصر الذي يُقال عند الشروع في صلاة الجماعة.\nوبه يقوم المصلون وتُسوّى الصفوف." },
+    { term: "Dhikr", ar: "الذكر",
+      en: "Remembrance of Allah with the tongue and heart, like tasbih and istighfar.\nIt brings tranquillity: 'Verily, in the remembrance of Allah do hearts find rest.'",
+      arEx: "ذكر الله باللسان والقلب، كالتسبيح والاستغفار.\nوبه تطمئن القلوب: ﴿ألا بذكر الله تطمئن القلوب﴾." },
+    { term: "Dua", ar: "الدعاء",
+      en: "Supplication: calling upon Allah and asking Him for one's needs.\nIt is itself an act of worship and the essence of turning to Allah.",
+      arEx: "مناجاة الله وسؤاله الحاجات مع التذلل والافتقار.\nوهو عبادة في نفسه ولبّ التوجه إلى الله." },
+    { term: "Sawm", ar: "الصوم",
+      en: "Fasting: abstaining from food, drink and marital relations from dawn to sunset.\nFasting Ramadan is one of the five pillars of Islam.",
+      arEx: "الإمساك عن الطعام والشراب والجماع من الفجر إلى المغرب.\nوصوم رمضان ركن من أركان الإسلام الخمسة." },
+    { term: "Iftar", ar: "الإفطار",
+      en: "Breaking the fast at sunset, traditionally with dates and water.\nFeeding a fasting person earns a reward like theirs.",
+      arEx: "تناول الطعام عند غروب الشمس بعد يوم الصوم، ويُسن بالتمر والماء.\nومن فطّر صائمًا كان له مثل أجره." },
+    { term: "Suhoor", ar: "السحور",
+      en: "The pre-dawn meal eaten before the fast begins.\nThe Prophet ﷺ said there is blessing in it, so it should not be skipped.",
+      arEx: "وجبة ما قبل الفجر التي يتناولها الصائم قبل بدء الصوم.\nوفيه بركة كما أخبر النبي ﷺ فلا يُترك." },
+    { term: "Taraweeh", ar: "التراويح",
+      en: "The special congregational night prayers prayed in Ramadan after Isha.\nPraying them with the imam until he finishes earns the reward of a full night.",
+      arEx: "صلاة الليل جماعة في رمضان بعد صلاة العشاء.\nومن قام مع الإمام حتى ينصرف كُتب له قيام ليلة." },
+    { term: "I'tikaf", ar: "الاعتكاف",
+      en: "Secluding oneself in the mosque for worship, especially in Ramadan's last ten nights.\nThe person stays in the mosque devoted to prayer, Quran and dua.",
+      arEx: "لزوم المسجد للعبادة، خاصة في العشر الأواخر من رمضان.\nينقطع فيه المعتكف للصلاة والقرآن والدعاء." },
+    { term: "Hajj", ar: "الحج",
+      en: "The pilgrimage to Makkah in the month of Dhul-Hijjah, once in a lifetime for whoever is able.\nIt is one of the five pillars of Islam.",
+      arEx: "قصد مكة لأداء المناسك في شهر ذي الحجة مرة في العمر لمن استطاع.\nوهو ركن من أركان الإسلام الخمسة." },
+    { term: "Umrah", ar: "العمرة",
+      en: "The lesser pilgrimage to Makkah, performable at any time of year.\nIt consists of ihram, tawaf around the Kaaba, sa'i, and cutting the hair.",
+      arEx: "زيارة مكة لأداء مناسك مخصوصة في أي وقت من السنة.\nوتشمل الإحرام والطواف والسعي والحلق أو التقصير." },
+    { term: "Jumu'ah", ar: "الجمعة",
+      en: "The Friday congregational prayer that replaces Dhuhr for men who attend.\nIt begins with a sermon (khutbah) and is prayed as two rak'ahs.",
+      arEx: "صلاة جماعة يوم الجمعة تغني عن الظهر لمن حضرها.\nتُفتتح بخطبة وتُصلى ركعتين." },
+    { term: "Janazah", ar: "الجنازة",
+      en: "The funeral prayer performed standing, without bowing or prostration.\nAttending it and following the burial carry a great reward.",
+      arEx: "صلاة على الميت قيامًا بلا ركوع ولا سجود.\nوحضورها واتباعها حتى الدفن أجره عظيم." },
+    { term: "Barakah", ar: "البركة",
+      en: "Blessing: Allah placing goodness, increase and benefit in something.\nA little with barakah can outweigh much without it.",
+      arEx: "ثبوت الخير الإلهي في الشيء ونماؤه وزيادته.\nفالقليل المبارك قد يفوق الكثير بلا بركة." },
+    { term: "Taqwa", ar: "التقوى",
+      en: "God-consciousness: obeying Allah and avoiding what He forbade, aware that He sees you.\nIt is the best provision for the Hereafter.",
+      arEx: "أن تجعل بينك وبين عذاب الله وقاية بفعل أوامره وترك نواهيه.\nوهي خير زاد للآخرة." },
+    { term: "Iman", ar: "الإيمان",
+      en: "Faith: belief in Allah, His angels, books, messengers, the Last Day, and divine decree.\nIt increases with obedience and decreases with sin.",
+      arEx: "التصديق بالله وملائكته وكتبه ورسله واليوم الآخر والقدر خيره وشره.\nويزيد بالطاعة وينقص بالمعصية." },
+    { term: "Ihsan", ar: "الإحسان",
+      en: "Excellence in worship: to worship Allah as though you see Him.\nFor though you do not see Him, He certainly sees you.",
+      arEx: "أن تعبد الله كأنك تراه.\nفإن لم تكن تراه فإنه يراك." }
+  ]
+};
+
+</script>
+<!-- ZAD-BILINGUAL v1.2.0 START -->
+<style>
+.bi-set{flex-direction:column;align-items:stretch;gap:8px}
+.bi-modes{display:flex;gap:6px;flex-wrap:wrap}
+.bi-mode{flex:1;min-width:96px;padding:10px 6px;border-radius:12px;border:1px solid var(--gold,#c9a227);background:transparent;color:inherit;font-weight:800;cursor:pointer}
+.bi-mode.on{background:linear-gradient(180deg,#f3d98b,#d9b45c);color:#231a04}
+.bi-slider{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+.bi-slider input{flex:1}
+.bi-en{font-family:Georgia,serif;line-height:1.75;text-align:left;direction:ltr;margin:8px 0 0}
+.bi-tr{font-family:Georgia,serif;font-style:italic;line-height:1.7;text-align:left;direction:ltr;opacity:.85;margin:6px 0 0}
+.bi-src{font-size:12px;font-weight:700;opacity:.75;margin:6px 0 0;direction:ltr;text-align:left}
+.bi-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.bi-btn{padding:7px 12px;border-radius:999px;border:1px solid var(--gold,#c9a227);background:transparent;color:inherit;font-weight:800;font-size:12.5px;cursor:pointer}
+.bi-panel{margin:12px 0;padding:12px;border:1px solid var(--gold,#c9a227);border-radius:16px}
+.bi-ayah{padding:10px 0;border-bottom:1px dashed rgba(201,162,39,.4)}
+.bi-ayah:last-child{border-bottom:none}
+.bi-ref{font-size:12px;font-weight:900;color:var(--gold,#c9a227)}
+body[data-bi-mode="en"] .hadith-card .hx,body[data-bi-mode="en"] .sahih-card .sh-t,body[data-bi-mode="en"] .dhikr-card .dx{display:none}
+body[data-bi-mode="ar"] .bi-en,body[data-bi-mode="ar"] .bi-src{display:none}
+body[data-bi-tr="off"] .bi-tr{display:none}
+.bi-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+.bi-modal-box{background:#101408;color:#f5edd2;border:1px solid #c9a227;border-radius:18px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:18px}
+.bi-gloss{padding:10px 0;border-bottom:1px dashed rgba(201,162,39,.4)}
+.bi-gloss b{color:#e8c766}
+</style>
+<script>
+(function(){
+"use strict";
+var LS={get:function(k,d){try{var v=localStorage.getItem("lbwsl."+k);return v?JSON.parse(v):d}catch(e){return d}},
+set:function(k,v){try{localStorage.setItem("lbwsl."+k,JSON.stringify(v))}catch(e){}}};
+function lang(){return LS.get("lang","ar")==="en"?"en":"ar"}
+var mode=LS.get("biMode","bi"); if(["ar","en","bi"].indexOf(mode)<0)mode="bi";
+var showTr=LS.get("biTranslit",true)!==false;
+var arSize=+LS.get("biArSize",20)||20, enSize=+LS.get("biEnSize",16)||16;
+function applyBody(){document.body.dataset.biMode=mode;document.body.dataset.biTr=showTr?"on":"off";
+ document.documentElement.style.setProperty("--bi-ar",arSize+"px");
+ document.documentElement.style.setProperty("--bi-en",enSize+"px");
+ document.querySelectorAll(".bi-en").forEach(function(e){e.style.fontSize=enSize+"px"});
+ document.querySelectorAll(".bi-ar-txt").forEach(function(e){e.style.fontSize=arSize+"px"});}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function arDigits(s){var m={"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9};return String(s).replace(/[٠-٩]/g,function(c){return m[c]})}
+function normAr(s){return String(s||"").replace(/[\u064B-\u0652\u0670\u0640]/g,"").replace(/[إأآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim()}
+/* ---------- settings UI ---------- */
+function buildSettings(){
+ var panel=document.getElementById("settingsPanel"); if(!panel||document.getElementById("biSetRow"))return;
+ var en=lang()==="en";
+ var row=document.createElement("div"); row.className="set-row bi-set"; row.id="biSetRow";
+ row.innerHTML='<div><p class="st">🌍 '+(en?"Bilingual reading":"القراءة ثنائية اللغة")+'</p>'+
+ '<p class="sd">'+(en?"Quran translation: Sahih International. Hadith English: Sunnah.com wording (via the open hadith dataset). Downloaded texts are cached for offline reading.":
+ "ترجمة القرآن: Sahih International. وإنجليزية الأحاديث بصياغة Sunnah.com (عبر مجموعة الأحاديث المفتوحة). النصوص المحمّلة تُحفظ للقراءة دون إنترنت.")+'</p></div>'+
+ '<div class="bi-modes" role="group">'+
+ '<button type="button" class="bi-mode" data-m="ar">'+(en?"Arabic only":"عربي فقط")+'</button>'+
+ '<button type="button" class="bi-mode" data-m="en">English only</button>'+
+ '<button type="button" class="bi-mode" data-m="bi">'+(en?"Bilingual AR + EN":"مزدوج عربي + إنجليزي")+'</button></div>'+
+ '<label class="bi-slider"><span>'+(en?"Arabic font":"خط العربي")+'</span><input type="range" id="biArRange" min="16" max="30" value="'+arSize+'"></label>'+
+ '<label class="bi-slider"><span>English font</span><input type="range" id="biEnRange" min="13" max="24" value="'+enSize+'"></label>'+
+ '<div class="bi-tools"><button type="button" class="bi-btn" id="biTrBtn"></button>'+
+ '<button type="button" class="bi-btn" id="biGlossBtn">؟ '+(en?"Islamic Glossary":"دليل المصطلحات الإسلامية")+'</button></div>';
+ var first=panel.querySelector(".set-row");
+ if(first&&first.nextSibling)panel.insertBefore(row,first.nextSibling);else panel.appendChild(row);
+ function paint(){row.querySelectorAll(".bi-mode").forEach(function(b){b.classList.toggle("on",b.dataset.m===mode)});
+  document.getElementById("biTrBtn").textContent=(showTr?"✓ ":"")+ (lang()==="en"?"Transliteration":"النطق بالحروف اللاتينية");}
+ row.querySelectorAll(".bi-mode").forEach(function(b){b.addEventListener("click",function(){mode=b.dataset.m;LS.set("biMode",mode);applyBody();paint();refreshQuranPanel();enhanceAll();})});
+ document.getElementById("biArRange").addEventListener("input",function(e){arSize=+e.target.value;LS.set("biArSize",arSize);applyBody()});
+ document.getElementById("biEnRange").addEventListener("input",function(e){enSize=+e.target.value;LS.set("biEnSize",enSize);applyBody()});
+ document.getElementById("biTrBtn").addEventListener("click",function(){showTr=!showTr;LS.set("biTranslit",showTr);applyBody();paint()});
+ document.getElementById("biGlossBtn").addEventListener("click",openGlossary);
+ paint();
+}
+function openGlossary(){
+ var data=(window.ZAD_BI_DATA&&window.ZAD_BI_DATA.glossary)||[];
+ var en=lang()==="en";
+ var m=document.createElement("div");m.className="bi-modal";
+ m.innerHTML='<div class="bi-modal-box" dir="'+(en?"ltr":"rtl")+'"><h3 style="margin:0 0 6px">؟ '+(en?"Islamic Glossary":"دليل المصطلحات الإسلامية")+'</h3>'+
+ data.map(function(g){return '<div class="bi-gloss"><b>'+esc(g.term)+'</b> — '+esc(g.ar)+'<div>'+esc(en?g.en:g.arEx)+'</div>'+(en?"":'<div dir="ltr" style="text-align:left;opacity:.85">'+esc(g.en)+'</div>')+'</div>'}).join("")+
+ '<button type="button" class="bi-btn" style="margin-top:12px">'+(en?"Close":"إغلاق")+'</button></div>';
+ m.addEventListener("click",function(e){if(e.target===m||e.target.tagName==="BUTTON")m.remove()});
+ document.body.appendChild(m);
+}
+/* ---------- share card PNG ---------- */
+function wrap(ctx,text,x,y,maxW,lh){var words=String(text).split(/\s+/),line="",yy=y;
+ for(var i=0;i<words.length;i++){var t=line?line+" "+words[i]:words[i];
+  if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,yy);yy+=lh;line=words[i]}else line=t}
+ if(line){ctx.fillText(line,x,yy);yy+=lh}return yy}
+function shareCard(arText,enText,ref){
+ var c=document.createElement("canvas");c.width=1080;c.height=1350;var x=c.getContext("2d");
+ x.fillStyle="#0d1206";x.fillRect(0,0,1080,1350);
+ x.strokeStyle="#c9a227";x.lineWidth=6;x.strokeRect(36,36,1008,1278);
+ x.textAlign="center";x.fillStyle="#e8c766";x.font="900 44px Amiri,serif";
+ x.fillText("زاد المؤمن — Zad Al-Mumin",540,130);
+ var y=250;
+ if(arText){x.fillStyle="#f7efce";x.font="54px Amiri,serif";y=wrap(x,arText,540,y,920,92)+30}
+ if(enText){x.fillStyle="#e9e2c8";x.font="38px Georgia,serif";y=wrap(x,enText,540,y,920,58)+20}
+ x.fillStyle="#c9a227";x.font="800 34px Georgia,serif";wrap(x,ref||"",540,Math.min(y+30,1180),920,48);
+ x.font="30px Georgia,serif";x.fillText("https://odohanen.github.io/",540,1260);
+ c.toBlob(function(blob){
+  var text=(arText||"")+"\n"+(enText||"")+"\n"+(ref||"")+"\n— زاد المؤمن Zad Al-Mumin\nhttps://odohanen.github.io/";
+  function fallback(){try{navigator.clipboard.writeText(text)}catch(e){}}
+  if(blob&&window.Android&&typeof window.Android.shareRisala==="function"){
+    var r=new FileReader();r.onload=function(){try{window.Android.shareRisala(text,String(r.result).split(",")[1])}catch(e){fallback()}};r.readAsDataURL(blob);return}
+  if(blob&&navigator.share){var f=new File([blob],"zad-al-mumin.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:text}).catch(fallback);return}}
+  if(blob){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="zad-al-mumin.png";a.click()}
+  fallback();
+ },"image/png");
+}
+/* ---------- ayah audio (Alafasy per-ayah CDN) + repeat ---------- */
+var AYAH_COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+function globalAyah(s,a){var g=0;for(var i=0;i<s-1;i++)g+=AYAH_COUNTS[i];return g+a}
+var ayahAudio=new Audio(),ayahRepeat=1,ayahLeft=0,ayahKey="";
+ayahAudio.addEventListener("ended",function(){if(--ayahLeft>0){ayahAudio.currentTime=0;ayahAudio.play().catch(function(){})}});
+function playAyah(s,a,btn){
+ var key=s+":"+a;
+ if(ayahKey===key&&!ayahAudio.paused){ayahAudio.pause();ayahLeft=0;if(btn)btn.textContent="▶ "+(lang()==="en"?"Listen":"استمع");return}
+ ayahKey=key;ayahLeft=ayahRepeat;
+ ayahAudio.src="https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+globalAyah(s,a)+".mp3";
+ ayahAudio.play().catch(function(){});
+ if(btn)btn.textContent="⏸ "+(lang()==="en"?"Stop":"إيقاف");
+}
+/* ---------- Quran translation panel ---------- */
+var enSurahCache={};
+function fetchSurahEn(n){
+ if(enSurahCache[n])return Promise.resolve(enSurahCache[n]);
+ var cached=LS.get("enSahih:"+n,null);
+ if(cached){enSurahCache[n]=cached;return Promise.resolve(cached)}
+ return fetch("https://api.alquran.cloud/v1/surah/"+n+"/en.sahih").then(function(r){return r.json()})
+ .then(function(j){var ayahs=(j.data.ayahs||[]).map(function(a){return a.text});
+   enSurahCache[n]=ayahs;LS.set("enSahih:"+n,ayahs);return ayahs});
+}
+function translitFor(s,a){
+ var d=window.ZAD_BI_DATA;if(!d)return "";
+ if(s===2&&a===255){var k=d.translitSurahs["2:255"];return Array.isArray(k)?(k[0]||""):(k||"")}
+ var arr=d.translitSurahs[String(s)];return arr?(arr[a-1]||""):"";
+}
+var panelBusy=false;
+function refreshQuranPanel(){
+ var rd=document.getElementById("rdText");if(!rd)return;
+ var host=document.getElementById("biQuranPanel");
+ if(mode==="ar"){if(host)host.remove();return}
+ var ayas=rd.querySelectorAll(".aya");if(!ayas.length)return;
+ if(!host){host=document.createElement("div");host.id="biQuranPanel";host.className="bi-panel";
+  var pos=document.getElementById("posLine");
+  if(pos&&pos.parentNode)pos.parentNode.insertBefore(host,pos.nextSibling);
+  else rd.parentNode.appendChild(host);}
+ var items=[];ayas.forEach(function(el){items.push({s:+el.dataset.s,i:+el.dataset.i,
+   ar:el.textContent.replace(/﴿[^﴾]*﴾/g,"").trim()})});
+ var sig=items.map(function(x){return x.s+":"+x.i}).join(",");
+ if(host.dataset.sig===sig&&host.dataset.mode===mode)return;
+ host.dataset.sig=sig;host.dataset.mode=mode;
+ var en=lang()==="en";
+ host.innerHTML='<div class="bi-ref">'+(en?"Sahih International translation":"ترجمة Sahih International")+
+  ' <label style="float:inline-end">'+(en?"Repeat":"تكرار")+' <select id="biRepeat"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></label></div><div class="bi-list">…</div>';
+ var rep=host.querySelector("#biRepeat");rep.value=String(ayahRepeat);
+ rep.addEventListener("change",function(){ayahRepeat=+rep.value});
+ var surahs={};items.forEach(function(x){surahs[x.s]=1});
+ Promise.all(Object.keys(surahs).map(function(n){return fetchSurahEn(+n).catch(function(){return null})}))
+ .then(function(){
+  if(host.dataset.sig!==sig)return;
+  var html=items.map(function(x){
+   var enTxt=(enSurahCache[x.s]||[])[x.i]||"";
+   var tr=translitFor(x.s,x.i+1);
+   return '<div class="bi-ayah" data-s="'+x.s+'" data-a="'+(x.i+1)+'"><span class="bi-ref">'+x.s+":"+(x.i+1)+'</span>'+
+    (mode!=="en"?'<p class="bi-ar-txt" dir="rtl" style="font-family:Amiri,serif;line-height:2;font-size:'+arSize+'px;margin:4px 0">'+esc(x.ar)+'</p>':"")+
+    (tr?'<p class="bi-tr">'+esc(tr)+'</p>':"")+
+    (enTxt?'<p class="bi-en" style="font-size:'+enSize+'px">'+esc(enTxt)+'</p>':'<p class="bi-en">…</p>')+
+    '<div class="bi-tools"><button type="button" class="bi-btn bi-play">▶ '+(en?"Listen":"استمع")+'</button>'+
+    '<button type="button" class="bi-btn bi-share">📤 '+(en?"Share card":"مشاركة كصورة")+'</button></div></div>';
+  }).join("");
+  host.querySelector(".bi-list").innerHTML=html;
+  host.querySelectorAll(".bi-ayah").forEach(function(row){
+   var s=+row.dataset.s,a=+row.dataset.a;
+   var arTxt=(items.filter(function(x){return x.s===s&&x.i===a-1})[0]||{}).ar||"";
+   var enTxt=(enSurahCache[s]||[])[a-1]||"";
+   row.querySelector(".bi-play").addEventListener("click",function(){playAyah(s,a,this)});
+   row.querySelector(".bi-share").addEventListener("click",function(){
+     shareCard(arTxt,enTxt,"Surah "+s+" : "+a+" — Sahih International")});
+  });
+ });
+}
+/* ---------- hadith English ---------- */
+var BOOK_EN={bukhari:{ed:"eng-bukhari",src:"Sahih al-Bukhari",grade:"Sahih"},
+ muslim:{ed:"eng-muslim",src:"Sahih Muslim",grade:"Sahih"},
+ nawawi:{ed:"eng-nawawi",src:"The Forty Nawawi",grade:""}};
+function fetchHadithEn(book,n){
+ var key="enHadith:"+book+":"+n,cached=LS.get(key,null);
+ if(cached)return Promise.resolve(cached);
+ return fetch("https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/"+BOOK_EN[book].ed+"/"+n+".json")
+ .then(function(r){return r.json()}).then(function(j){
+   var h=(j.hadiths||[])[0];if(!h)throw new Error("none");
+   var out={text:h.text,grades:h.grades||[]};LS.set(key,out);return out});
+}
+function enhanceHadithCard(card,book,n,arText){
+ if(card.dataset.biDone||mode==="ar"&&card.querySelector(".bi-share-h"))return;
+ if(card.dataset.biDone)return;card.dataset.biDone="1";
+ var en=lang()==="en";
+ var box=document.createElement("div");box.className="bi-hadith-en";
+ box.innerHTML='<p class="bi-en" style="font-size:'+enSize+'px">…</p>'+
+  '<div class="bi-tools"><button type="button" class="bi-btn bi-share-h">📤 '+(en?"Share card":"مشاركة كصورة")+'</button></div>';
+ card.appendChild(box);
+ var enTxt="",ref="";
+ fetchHadithEn(book,n).then(function(h){
+   enTxt=h.text;
+   var narrator="";var m=/^Narrated\s+([^:]+):/.exec(enTxt);if(m)narrator=m[1];
+   var grade=BOOK_EN[book].grade;
+   if(!grade&&h.grades.length)grade=h.grades.map(function(g){return g.grade}).join(", ");
+   ref=(narrator?"Narrated by "+narrator+" | ":"")+"Source: "+BOOK_EN[book].src+" "+n+(grade?" | Grade: "+grade:"");
+   box.querySelector(".bi-en").textContent=enTxt;
+   var src=document.createElement("p");src.className="bi-src";src.textContent=ref+" — English: Sunnah.com wording";
+   box.insertBefore(src,box.querySelector(".bi-tools"));
+ }).catch(function(){box.querySelector(".bi-en").textContent=
+   en?"English text will load when online, then stay cached offline.":
+      "النص الإنجليزي هيتحمّل أول ما يكون فيه إنترنت، وبعدها يفضل محفوظ دون إنترنت."});
+ box.querySelector(".bi-share-h").addEventListener("click",function(){
+   shareCard(arText,enTxt,ref||(BOOK_EN[book].src+" "+n))});
+}
+function enhanceHadith(){
+ var chip=document.querySelector("#bookChips .chip.active");
+ var book=chip?chip.dataset.book:"nawawi";
+ document.querySelectorAll(".hadith-card").forEach(function(card){
+   var hn=card.querySelector(".hn");if(!hn)return;
+   var n=parseInt(arDigits(hn.textContent).replace(/\D/g,""),10);if(!n)return;
+   var hx=card.querySelector(".hx");
+   enhanceHadithCard(card,book,n,hx?hx.textContent.trim():"");
+ });
+ document.querySelectorAll(".sahih-card").forEach(function(card){
+   var meta=card.querySelector(".sh-meta");if(!meta)return;
+   var nums=arDigits(meta.textContent).match(/\d+/g);if(!nums||!nums.length)return;
+   var t=card.querySelector(".sh-t");
+   enhanceHadithCard(card,"bukhari",+nums[0],t?t.textContent.trim():"");
+ });
+}
+/* ---------- adhkar transliteration + meaning ---------- */
+function enhanceAzkar(){
+ var data=(window.ZAD_BI_DATA&&window.ZAD_BI_DATA.adhkar)||[];
+ document.querySelectorAll(".dhikr-card").forEach(function(card){
+   if(card.dataset.biDone)return;
+   var dx=card.querySelector(".dx");if(!dx)return;
+   var norm=normAr(dx.textContent);
+   var hit=null;
+   for(var i=0;i<data.length;i++){if(norm.indexOf(normAr(data[i].match))!==-1){hit=data[i];break}}
+   if(!hit)return;card.dataset.biDone="1";
+   var en=lang()==="en";
+   var box=document.createElement("div");
+   box.innerHTML=(hit.tr?'<p class="bi-tr">'+esc(hit.tr)+'</p>':"")+
+     (hit.en?'<p class="bi-en" style="font-size:'+enSize+'px">'+esc(hit.en)+'</p>':"")+
+     '<div class="bi-tools"><button type="button" class="bi-btn">📤 '+(en?"Share card":"مشاركة كصورة")+'</button></div>';
+   var rep=card.querySelector(".rep");
+   if(rep)card.insertBefore(box,rep);else card.appendChild(box);
+   box.querySelector(".bi-btn").addEventListener("click",function(){
+     shareCard(dx.textContent.trim(),hit.en||hit.tr||"","Hisn al-Muslim — حصن المسلم")});
+ });
+}
+function enhanceAll(){try{enhanceHadith()}catch(e){}try{enhanceAzkar()}catch(e){}}
+/* ---------- boot + observers ---------- */
+function boot(){
+ buildSettings();applyBody();refreshQuranPanel();enhanceAll();
+ var rd=document.getElementById("rdText");
+ if(rd)new MutationObserver(function(){refreshQuranPanel()}).observe(rd,{childList:true});
+ ["hadithList","sahihGroups","azkarList","azkarChips"].forEach(function(id){
+   var el=document.getElementById(id);
+   if(el)new MutationObserver(function(){enhanceAll()}).observe(el,{childList:true,subtree:true});
+ });
+ var lb=document.getElementById("langBtn");
+ if(lb)lb.addEventListener("click",function(){setTimeout(function(){
+   var old=document.getElementById("biSetRow");if(old)old.remove();
+   document.querySelectorAll("[data-bi-done]").forEach(function(c){delete c.dataset.biDone;
+     c.querySelectorAll(".bi-hadith-en").forEach(function(b){b.remove()})});
+   var p=document.getElementById("biQuranPanel");if(p)p.remove();
+   buildSettings();applyBody();refreshQuranPanel();enhanceAll();
+ },50)});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
+ fetchHadithEn:fetchHadithEn,globalAyah:globalAyah,refreshQuranPanel:refreshQuranPanel,
+ getMode:function(){return mode}};
+})();
+</script>
+<!-- ZAD-BILINGUAL v1.2.0 END -->
+
+</body>
 </html>
