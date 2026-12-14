@@ -3090,7 +3090,7 @@
            must never pretend to work. To re-enable, point `base` at a
            working endpoint that returns the total as JSON and remove
            the hide-on-failure below. */
-        function initDownloadCounter() {
+        function initDownloadCounter() { return; /* external iOS build: no download counter */
           var el = $("dlCount"); if (!el) return;
           var foot = $("dlCountFoot");
           var counted = !!store.get("dlCounted", false);
