@@ -1,3 +1,4 @@
+/* Copyright © 2026 Zad Al-Mumin — Tamer Elghamrawi. All rights reserved. */
 
 /* GitHub Pages binary transport: .mp3/.png/.jpg/.webp/.woff2 stored as .b64 text */
 const __mime={mp3:'audio/mpeg',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',woff2:'font/woff2'};
@@ -28,7 +29,7 @@ self.addEventListener('fetch',function(e){
    that fires at the exact prayer time after the app has been closed. */
 "use strict";
 
-var CACHE = "zad-sw-v32";
+var CACHE = "zad-sw-v33";
 var CORE = [
   /* The app page itself — resolved against the worker script URL, this
      is the index.html one level up. Without it, a page-level-scope
@@ -50,6 +51,7 @@ var CORE = [
   "assets/manifest.webmanifest",
   "assets/quran-data.js",
   "assets/azkar-data.js",
+  "assets/hisn-full-data.js",
   "assets/sahih-series-data.js",
   "assets/nawawi-data.js",
   "assets/sharh-data.js",
