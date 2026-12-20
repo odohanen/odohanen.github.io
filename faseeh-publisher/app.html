@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faseeh Publisher — Post to TikTok</title>
+<meta name="description" content="Internal publishing tool for Tamer Elghamrawy's own channels. Posts operator-reviewed videos to the owner's TikTok account via Login Kit and Content Posting API Direct Post, with manual privacy selection and truthful disclosures.">
+<style>
+  :root{--bg:#0f1115;--card:#171b22;--line:#2a303b;--text:#eef1f6;--muted:#9aa6b5;--accent:#fe2c55;--accent2:#25f4ee;--ok:#2ecc71;--warn:#ffb020;--radius:14px}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--text)}
+  header{padding:20px 16px 8px;max-width:880px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 4px} .sub{color:var(--muted);font-size:14px;margin:0}
+  main{max-width:880px;margin:0 auto;padding:16px;display:grid;gap:16px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  h2{font-size:16px;margin:0 0 12px} label{display:block;font-size:14px;margin:10px 0 6px}
+  input[type=text],input[type=url],textarea{width:100%;background:#0d1015;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font:inherit}
+  textarea{min-height:84px;resize:vertical} .hint{color:var(--muted);font-size:12px;margin-top:4px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;font-weight:600}
+  #loginBtn{background:var(--accent);color:#fff} #publishBtn{background:var(--accent);color:#fff;width:100%;font-size:16px}
+  button:disabled{opacity:.38;cursor:not-allowed}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  .account{display:none;align-items:center;gap:12px;background:#0d1015;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#111;overflow:hidden;flex:0 0 auto}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--warn);color:#111;vertical-align:middle}
+  .badge.live{background:var(--ok)}
+  .choices{display:grid;gap:8px} .choice{display:flex;gap:10px;align-items:flex-start;background:#0d1015;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+  .choice small{color:var(--muted);display:block}
+  .switchrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .switchrow:first-of-type{border-top:0} .switchrow small{color:var(--muted);display:block}
+  input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto}
+  #videoPreview{display:none;width:100%;max-height:420px;background:#000;border-radius:12px;margin-top:10px}
+  #status{display:none;border-radius:12px;padding:14px;background:#0d1015;border:1px solid var(--line);font-size:14px;white-space:pre-line}
+  #status.ok{border-color:var(--ok)} #status.err{border-color:var(--accent)}
+  details{font-size:13px;color:var(--muted)} summary{cursor:pointer;color:var(--text)}
+  footer{max-width:880px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:13px}
+  footer a{color:var(--accent2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Faseeh Publisher</h1>
+  <p class="sub">Post an operator-reviewed video to the channel owner's own TikTok account. Privacy is always chosen manually — nothing is pre-selected.</p>
+</header>
+<main>
+
+  <!-- 1) Connect account (Login Kit) -->
+  <section aria-labelledby="h-connect">
+    <h2 id="h-connect">1. TikTok account</h2>
+    <div class="account" id="accountBox">
+      <div class="avatar" id="avatarBox">?</div>
+      <div>
+        <div><strong id="creatorName">—</strong> <span class="badge" id="modeBadge">SIMULATION</span></div>
+        <div class="hint" id="creatorHandle">Posting to this account</div>
+      </div>
+    </div>
+    <p class="hint" id="connectHint">Not connected yet. Sign in with TikTok so you can verify exactly which account will receive the video.</p>
+    <div class="row">
+      <button id="loginBtn" type="button">Login with TikTok</button>
+      <button id="simulateBtn" class="ghost" type="button">Preview posting screen (simulation)</button>
+    </div>
+    <details>
+      <summary>Connection settings (no secrets — the client secret never belongs in this page)</summary>
+      <label for="clientKey">Client key</label>
+      <input type="text" id="clientKey" autocomplete="off" placeholder="Paste the app client key from TikTok for Developers">
+      <label for="redirectUri">Redirect URI (must match Login Kit settings exactly)</label>
+      <input type="url" id="redirectUri" value="https://odohanen.github.io/faseeh-publisher/callback.html">
+      <label for="backendUrl">Backend endpoint (token exchange + creator_info + publish)</label>
+      <input type="url" id="backendUrl" placeholder="https://your-backend.example/tiktok">
+      <p class="hint">Scopes requested: <code>user.info.basic, video.publish, video.upload</code>. Settings are kept only in this browser (localStorage). Without a backend endpoint the page runs in clearly-labelled simulation mode and nothing is posted.</p>
+    </details>
+  </section>
+
+  <!-- 2) Video + caption -->
+  <section aria-labelledby="h-video">
+    <h2 id="h-video">2. Video and caption</h2>
+    <label for="videoFile">Video file</label>
+    <input type="file" id="videoFile" accept="video/mp4,video/quicktime,video/*">
+    <video id="videoPreview" controls playsinline></video>
+    <p class="hint" id="videoMeta"></p>
+    <label for="caption">Caption</label>
+    <textarea id="caption" maxlength="2200" placeholder="Write the caption exactly as it should appear on TikTok…"></textarea>
+    <p class="hint"><span id="captionCount">0</span> / 2200</p>
+  </section>
+
+  <!-- 3) Privacy: manual, no default (TikTok Content Sharing Guidelines) -->
+  <section aria-labelledby="h-privacy">
+    <h2 id="h-privacy">3. Who can watch this video?</h2>
+    <p class="hint">Choose one — no option is pre-selected. In the live flow these options come from TikTok's <code>creator_info</code> response (<code>privacy_level_options</code>).</p>
+    <div class="choices" role="radiogroup" aria-label="Privacy level">
+      <label class="choice"><input type="radio" name="privacy" value="PUBLIC_TO_EVERYONE"><span><strong>Public</strong><small>Everyone can watch this video.</small></span></label>
+      <label class="choice"><input type="radio" name="privacy" value="MUTUAL_FOLLOW_FRIENDS"><span><strong>Friends</strong><small>Followers you follow back can watch this video.</small></span></label>
+      <label class="choice"><input type="radio" name="privacy" value="SELF_ONLY"><span><strong>Private</strong><small>Only you can watch this video. (Unaudited apps can only post privately.)</small></span></label>
+    </div>
+    <div class="switchrow"><span>Allow comments</span><input type="checkbox" id="allowComment"></div>
+    <div class="switchrow"><span>Allow Duet</span><input type="checkbox" id="allowDuet"></div>
+    <div class="switchrow"><span>Allow Stitch</span><input type="checkbox" id="allowStitch"></div>
+  </section>
+
+  <!-- 4) Disclosures -->
+  <section aria-labelledby="h-disclose">
+    <h2 id="h-disclose">4. Disclosures</h2>
+    <div class="switchrow">
+      <span><strong>Commercial content</strong><small>Turn on if this video promotes a brand, product or service.</small></span>
+      <input type="checkbox" id="commercialToggle">
+    </div>
+    <div id="commercialOptions" hidden>
+      <div class="switchrow"><span>Your Brand<small>You are promoting your own brand, product or service.</small></span><input type="checkbox" id="yourBrand"></div>
+      <div class="switchrow"><span>Branded Content<small>You are promoting another brand or a third party.</small></span><input type="checkbox" id="brandedContent"></div>
+      <p class="hint" id="commercialHint">Select at least one of Your Brand / Branded Content.</p>
+    </div>
+    <div class="switchrow">
+      <span><strong>AI-generated content</strong><small>Turn on if the video was generated or significantly edited with AI.</small></span>
+      <input type="checkbox" id="aiToggle">
+    </div>
+    <div class="switchrow">
+      <span><strong>Music usage consent</strong><small>I confirm I have the right to use any music/audio in this video, and I agree to TikTok's Music Usage Confirmation.</small></span>
+      <input type="checkbox" id="musicConsent">
+    </div>
+  </section>
+
+  <!-- 5) Publish + status -->
+  <section aria-labelledby="h-publish">
+    <h2 id="h-publish">5. Publish</h2>
+    <p class="hint" id="missingHint"></p>
+    <button id="publishBtn" type="button" disabled>Publish to TikTok</button>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+</main>
+<footer>
+  Faseeh Publisher is an internal tool for the channel owner's own accounts.
+  <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a> · <a href="index.html">About</a>
+</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const SCOPES = "user.info.basic,video.publish,video.upload";
+let connected = false, simulated = false, videoFile = null;
+
+// --- persist non-secret settings locally ---
+for (const id of ["clientKey","redirectUri","backendUrl"]) {
+  const saved = localStorage.getItem("faseeh." + id);
+  if (saved) $(id).value = saved;
+  $(id).addEventListener("input", () => { localStorage.setItem("faseeh." + id, $(id).value.trim()); refresh(); });
+}
+// Allow ?client_key=&redirect_uri=&backend= overrides (configurable, no secrets)
+const q = new URLSearchParams(location.search);
+if (q.get("client_key")) $("clientKey").value = q.get("client_key");
+if (q.get("redirect_uri")) $("redirectUri").value = q.get("redirect_uri");
+if (q.get("backend")) $("backendUrl").value = q.get("backend");
+
+// --- Login Kit authorization link ---
+$("loginBtn").addEventListener("click", () => {
+  const key = $("clientKey").value.trim();
+  if (!key) { showStatus("Enter the app client key first (Connection settings above). It comes from TikTok for Developers → your app → Basic information.", "err"); return; }
+  const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  sessionStorage.setItem("faseeh.oauth_state", state);
+  const url = "https://www.tiktok.com/v2/auth/authorize/?" + new URLSearchParams({
+    client_key: key,
+    scope: SCOPES,
+    response_type: "code",
+    redirect_uri: $("redirectUri").value.trim(),
+    state
+  });
+  location.href = url;
+});
+
+// --- after return: ?code=... -> backend exchanges it; no backend = simulation ---
+async function handleReturn() {
+  const code = q.get("code");
+  if (!code) return;
+  const backend = $("backendUrl").value.trim();
+  if (!backend) {
+    connectSimulated("Authorization code received, but no backend endpoint is configured, so the code was NOT exchanged and no token exists. Showing the posting screen in simulation mode.");
+    return;
+  }
+  try {
+    showStatus("Exchanging authorization code via backend…");
+    const r = await fetch(backend.replace(/\/$/,"") + "/exchange", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({code, redirect_uri: $("redirectUri").value.trim()})
+    });
+    if (!r.ok) throw new Error("Backend exchange failed: HTTP " + r.status);
+    const data = await r.json(); // expected: {creator_info:{creator_nickname, creator_username, creator_avatar_url, privacy_level_options}}
+    connectLive(data.creator_info || {});
+  } catch (e) { showStatus(String(e.message || e), "err"); }
+}
+
+function connectLive(info) {
+  connected = true; simulated = false;
+  $("accountBox").style.display = "flex";
+  $("creatorName").textContent = info.creator_nickname || "TikTok creator";
+  $("creatorHandle").textContent = info.creator_username ? "@" + info.creator_username : "Posting to this account";
+  $("modeBadge").textContent = "LIVE"; $("modeBadge").classList.add("live");
+  if (info.creator_avatar_url) $("avatarBox").innerHTML = '<img alt="" src="' + info.creator_avatar_url + '">';
+  else $("avatarBox").textContent = (info.creator_nickname || "T").slice(0,1).toUpperCase();
+  $("connectHint").textContent = "Connected via Login Kit. Verify this is the account that should receive the video.";
+  refresh();
+}
+function connectSimulated(note) {
+  connected = true; simulated = true;
+  $("accountBox").style.display = "flex";
+  $("creatorName").textContent = "Dalil El Aghza (simulation)";
+  $("creatorHandle").textContent = "@dalilelaghzaeg — simulated creator_info, no real token";
+  $("modeBadge").textContent = "SIMULATION"; $("modeBadge").classList.remove("live");
+  $("avatarBox").textContent = "D";
+  $("connectHint").textContent = note || "Simulation mode: no TikTok account is connected and nothing will be posted.";
+  refresh();
+}
+$("simulateBtn").addEventListener("click", () => connectSimulated());
+
+// --- video + caption ---
+$("videoFile").addEventListener("change", e => {
+  videoFile = e.target.files[0] || null;
+  if (videoFile) {
+    $("videoPreview").src = URL.createObjectURL(videoFile);
+    $("videoPreview").style.display = "block";
+    $("videoMeta").textContent = videoFile.name + " · " + (videoFile.size/1048576).toFixed(1) + " MB";
+  } else { $("videoPreview").style.display = "none"; $("videoMeta").textContent = ""; }
+  refresh();
+});
+$("caption").addEventListener("input", () => { $("captionCount").textContent = $("caption").value.length; refresh(); });
+
+// --- disclosures ---
+$("commercialToggle").addEventListener("change", () => { $("commercialOptions").hidden = !$("commercialToggle").checked; refresh(); });
+for (const id of ["yourBrand","brandedContent","aiToggle","musicConsent","allowComment","allowDuet","allowStitch"])
+  $(id).addEventListener("change", refresh);
+document.querySelectorAll('input[name=privacy]').forEach(r => r.addEventListener("change", refresh));
+
+// --- publish gate: everything chosen first ---
+function missing() {
+  const m = [];
+  if (!connected) m.push("connect the TikTok account");
+  if (!videoFile) m.push("choose a video");
+  if (!$("caption").value.trim()) m.push("write a caption");
+  if (!document.querySelector('input[name=privacy]:checked')) m.push("choose who can watch (privacy)");
+  if ($("commercialToggle").checked && !$("yourBrand").checked && !$("brandedContent").checked)
+    m.push("select Your Brand and/or Branded Content");
+  if (!$("musicConsent").checked) m.push("confirm music usage consent");
+  return m;
+}
+function refresh() {
+  const m = missing();
+  $("publishBtn").disabled = m.length > 0;
+  $("missingHint").textContent = m.length ? "Still needed: " + m.join(" · ") : "Ready. Review the account, caption, privacy and disclosures, then publish.";
+}
+function showStatus(text, cls) {
+  const s = $("status"); s.style.display = "block"; s.textContent = text;
+  s.className = cls || ""; s.id = "status";
+}
+
+$("publishBtn").addEventListener("click", async () => {
+  const payload = {
+    title: $("caption").value.trim(),
+    privacy_level: document.querySelector('input[name=privacy]:checked').value,
+    disable_comment: !$("allowComment").checked,
+    disable_duet: !$("allowDuet").checked,
+    disable_stitch: !$("allowStitch").checked,
+    brand_content_toggle: $("brandedContent").checked,
+    brand_organic_toggle: $("yourBrand").checked,
+    is_aigc: $("aiToggle").checked,
+    music_usage_confirmed: $("musicConsent").checked
+  };
+  const backend = $("backendUrl").value.trim();
+  $("publishBtn").disabled = true;
+  if (simulated || !backend) {
+    // Simulation: walk the same status steps the live flow polls, post nothing.
+    const steps = ["SIMULATION — nothing is being posted to TikTok.",
+      "Initializing Direct Post (video.publish)…",
+      "Uploading video…", "Processing…",
+      "Publish status: PUBLISH_COMPLETE (simulated)\nPrivacy: " + payload.privacy_level +
+      " · Commercial: " + (payload.brand_organic_toggle ? "Your Brand " : "") + (payload.brand_content_toggle ? "Branded Content" : "none") +
+      " · AI-generated: " + (payload.is_aigc ? "yes" : "no")];
+    let i = 0; showStatus(steps[0]);
+    const t = setInterval(() => { i++; if (i < steps.length) showStatus(steps.slice(0,i+1).join("\n"), i === steps.length-1 ? "ok" : ""); else { clearInterval(t); refresh(); } }, 900);
+    return;
+  }
+  try {
+    showStatus("Initializing Direct Post via backend…");
+    const form = new FormData();
+    form.append("video", videoFile);
+    form.append("post_info", JSON.stringify(payload));
+    const r = await fetch(backend.replace(/\/$/,"") + "/publish", {method:"POST", body:form});
+    if (!r.ok) throw new Error("Publish failed: HTTP " + r.status);
+    const data = await r.json(); // expected: {publish_id, status}
+    showStatus("Upload accepted. Publish ID: " + (data.publish_id || "—") + "\nStatus: " + (data.status || "PROCESSING") +
+      "\nThe backend polls TikTok's publish-status endpoint until PUBLISH_COMPLETE or FAILED.", "ok");
+  } catch (e) { showStatus(String(e.message || e), "err"); }
+  refresh();
+});
+
+refresh();
+handleReturn();
+</script>
+</body>
+</html>
