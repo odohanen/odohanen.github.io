@@ -1,0 +1,26 @@
+{
+  "app": "إقرار برو",
+  "version": "1.0.1",
+  "versionCode": 2,
+  "date": "2026-12-23",
+  "notes": "فصل إقرار برو في مستودع مستقل eqrar-pro بنفس بنية زاد المؤمن: رابط ثابت، أيقونة رسمية، تحديث من داخل التطبيق بزر «حدّث التطبيق» دون فقدان البيانات.",
+  "downloadPage": "https://odohanen.github.io/eqrar-pro/",
+  "appUrl": "https://odohanen.github.io/eqrar-pro/app/",
+  "apkFileName": "ekrar-pro.apk",
+  "apkB64Url": "https://odohanen.github.io/eqrar-pro/ekrar-pro.apk.b64",
+  "apkSize": 1477413,
+  "apkSha256": "4c73210ef5081505a77b7de77cd1aeea0ff611d3bf4b8919f105e41b5dd7f20f",
+  "packageName": "com.ekrar.pro",
+  "windows": {
+    "fileName": "ekrar-pro-windows.zip",
+    "b64Url": "https://odohanen.github.io/eqrar-pro/ekrar-pro-windows.zip.b64",
+    "size": 1734733,
+    "sha256": "d3d53a03b8246ddbf562cb05d0a95052f3e26b725433c475413a91fb975010d3",
+    "type": "PWA Desktop Shortcut + single-file app, desktop and Start Menu icon"
+  },
+  "phone": {
+    "androidApkB64Url": "https://odohanen.github.io/eqrar-pro/ekrar-pro.apk.b64",
+    "iosPwaUrl": "https://odohanen.github.io/eqrar-pro/app/",
+    "packageName": "com.ekrar.pro"
+  }
+}
