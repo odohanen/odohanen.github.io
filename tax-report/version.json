@@ -1,8 +1,8 @@
 {
-  "versionName": "1.5.22",
-  "versionCode": 1522,
-  "size": 4507920,
-  "sha256": "06ff0f2a1bbbbc9e11ca4766369b90f87b0fb993a45f9eedb74a58175a7a2f74",
+  "versionName": "1.5.23",
+  "versionCode": 1523,
+  "size": 4510826,
+  "sha256": "281ce65edb15458ad552123afd0e3517db2e3098fd5d30161929cefb719838d0",
   "appUrl": "https://odohanen.github.io/tax-report/",
-  "notes": "أيقونة فاخرة مجسمة 3D جديدة"
+  "notes": "الأيقونة تتحمل مع اللينك (manifest) + إصلاح شاشة النسخة الاحتياطية"
 }

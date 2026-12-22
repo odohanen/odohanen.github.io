@@ -4,7 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/svg+xml" sizes="192x192" href="icon-192.svg" />
+<link rel="icon" type="image/svg+xml" sizes="512x512" href="icon-512.svg" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.svg" />
     <meta name="theme-color" content="#052e22" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1052,7 +1055,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة موحدة · إصدار 1.5.22</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة موحدة · إصدار 1.5.23</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -9506,7 +9509,7 @@ window.__portalInside=function(){
 <script>
 /* ===== تحديث التطبيق مثل زاد المؤمن: فحص فوري عند الفتح/Refresh ===== */
 (function(){
-  var APP_VERSION="1.5.22";
+  var APP_VERSION="1.5.23";
   var UPDATE_BASE="https://odohanen.github.io/tax-report/";
   function cmp(a,b){var x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
     for(var i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)>(y[i]||0))return 1;if((x[i]||0)<(y[i]||0))return -1;}return 0;}
@@ -9781,5 +9784,52 @@ window.__portalInside=function(){
 })();
 </script>
 
+<style id="backup1523-style">
+#backupCard1523{margin:0 0 16px;padding:18px;border-radius:18px;border:1px solid rgba(52,211,153,.5);
+ background:linear-gradient(150deg,rgba(6,95,70,.65),rgba(5,46,34,.9));box-shadow:0 16px 32px -14px rgba(2,32,22,.7)}
+#backupCard1523 h3{margin:0 0 6px;font-size:20px}
+#backupCard1523 p{margin:0 0 14px;line-height:1.9;opacity:.92}
+#backupCard1523 .bk-row{display:flex;gap:10px;flex-wrap:wrap}
+#backupCard1523 button{flex:1 1 220px;min-height:56px;border-radius:14px;border:0;cursor:pointer;
+ font-size:17px;font-weight:900;padding:12px 18px}
+#btnBackupTop{background:linear-gradient(135deg,#059669,#10b981);color:#fff}
+#btnImportTop{background:#f59e0b;color:#1c1005}
+</style>
+<script id="backup1523-script">
+(function(){
+  "use strict";
+  function build(){
+    if(document.getElementById("backupCard1523")) return;
+    var bar=document.getElementById("pageBar");
+    var actions=document.querySelector(".actions");
+    var card=document.createElement("section");
+    card.id="backupCard1523";
+    card.setAttribute("data-page","reports");
+    card.className="page-hidden";
+    card.innerHTML='<h3>💾 النسخة الاحتياطية</h3>'+
+      '<p>نزّل نسخة احتياطية من كل بياناتك، أو استورد نسخة سابقة لاسترجاعها. '+
+      'الاستيراد يستبدل البيانات الحالية، فخد نسخة الأول لو محتاج ترجع.</p>'+
+      '<div class="bk-row">'+
+      '<button type="button" id="btnBackupTop">⬇️ تنزيل نسخة احتياطية</button>'+
+      '<button type="button" id="btnImportTop">⬆️ استيراد نسخة</button></div>';
+    if(bar&&bar.parentNode) bar.after(card);
+    else if(actions&&actions.parentNode) actions.parentNode.insertBefore(card,actions);
+    else document.body.appendChild(card);
+    document.getElementById("btnBackupTop").addEventListener("click",function(){
+      var b=document.getElementById("btnBackup"); if(b) b.click();});
+    document.getElementById("btnImportTop").addEventListener("click",function(){
+      var f=document.getElementById("importFile"); if(f) f.click();});
+    /* لو الشاشة الحالية هي التقارير، اظهر البطاقة والأزرار فورًا */
+    var title=document.getElementById("pageTitle");
+    if(title&&title.textContent.indexOf("التقارير")>=0){
+      card.classList.remove("page-hidden");
+      if(actions){actions.setAttribute("data-page","reports");
+        actions.classList.remove("page-hidden");}
+    }
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",build);
+  else build();
+})();
+</script>
 </body>
 </html>
