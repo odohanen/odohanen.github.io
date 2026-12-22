@@ -1,0 +1,36 @@
+{
+ "version": "1.0.1",
+ "zipUrl": "https://muse.ai/files/1554659077724520/1049588020774507/c97nb22w8k9sj8njbb3kbr77/tax-report-desktop-windows.zip",
+ "files": [
+  {
+   "path": "main.js",
+   "url": "https://odohanen.github.io/tax-report/desktop-shell/main.js",
+   "sha256": "3ae3dff73fb5661b5182b37f424e84b56330529860ad211274af9b6f1c3799fa"
+  },
+  {
+   "path": "preload-eta.js",
+   "url": "https://odohanen.github.io/tax-report/desktop-shell/preload-eta.js",
+   "sha256": "b7f45cdc4969baaad29ed9efdfe5eadc75df86712d8fb3cd9ce1d6251e6db2ad"
+  },
+  {
+   "path": "preload-toolbar.js",
+   "url": "https://odohanen.github.io/tax-report/desktop-shell/preload-toolbar.js",
+   "sha256": "6fbaea802d61d9cea4e4a39592447ea512f32c9f2a244946aa9e7a9f4a0a1be0"
+  },
+  {
+   "path": "toolbar.html",
+   "url": "https://odohanen.github.io/tax-report/desktop-shell/toolbar.html",
+   "sha256": "c279435d47a90a9c3bd4768771eb6a7f965027a90442d832aa8d957c2b366a13"
+  },
+  {
+   "path": "assets/hook.js",
+   "url": "https://odohanen.github.io/tax-report/desktop-shell/assets/hook.js",
+   "sha256": "6472ba84959a96eda2198cd006dd603245d050400cdd5c4752245378805494cf"
+  },
+  {
+   "path": "assets/content.js",
+   "url": "https://odohanen.github.io/tax-report/desktop-shell/assets/content.js",
+   "sha256": "4a89077357f2e88731c1c63bf1f9dbf3d224f4d9d654c10b3c439b4f2f7287fe"
+  }
+ ]
+}
