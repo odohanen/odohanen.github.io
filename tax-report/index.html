@@ -1046,7 +1046,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.36</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.37</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -6176,10 +6176,40 @@ input[type="checkbox"]:checked{background:#10b981 url("data:image/svg+xml,%3Csvg
 </script>
 
 <script id="portal-inside-script">
+/* خطوة 6: المنظومة جوه التطبيق دائمًا ولا تفتح بره أبدًا.
+   جوه تطبيق الكمبيوتر: التطبيق يعترض الفتح ويعرض المنظومة في نفس
+   النافذة (window.open بيرجع null لأنه اتعترض). في متصفح عادي:
+   أي نافذة خارجية تتقفل فورًا ونوجّه لتطبيق الكمبيوتر، وممنوع
+   تنقيل صفحة البرنامج نفسها للمنظومة. */
 window.__portalInside=function(){
-  /* فتح مباشر من غير نافذة شرح تعيق: المنظومة تفتح على طول */
-  var w=window.open('https://invoicing.eta.gov.eg/documents','etaPortal','width=1400,height=950');
-  if(!w){window.location.href='https://invoicing.eta.gov.eg/documents';}
+  var url='https://invoicing.eta.gov.eg/documents';
+  function guide(){
+    var old=document.getElementById('etaInsideGuide');
+    if(old) old.remove();
+    var o=document.createElement('div');
+    o.id='etaInsideGuide';
+    o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(2,20,14,.82);display:flex;align-items:center;justify-content:center;padding:20px';
+    o.innerHTML='<div style="max-width:520px;width:100%;background:#0a3527;border:2px solid #c9a227;border-radius:22px;padding:28px 24px;text-align:center;color:#fff;font-family:inherit">'
+      +'<div style="font-size:26px;font-weight:900;line-height:1.6">المنظومة بتفتح جوه التطبيق بس</div>'
+      +'<p style="font-size:18px;line-height:1.9;color:#d9f2e4">انت فاتح البرنامج من المتصفح، فالمنظومة مش هتفتح بره. اقفل الصفحة دي وافتح أيقونة «الإقرار الضريبي» على سطح المكتب، ودوس زر فتح المنظومة — هتفتح جوه التطبيق بالتشيك ومن غير اكستنشن.</p>'
+      +'<a href="download.html" style="display:block;background:#16a34a;color:#fff;text-decoration:none;font-size:21px;font-weight:bold;padding:17px 14px;border-radius:15px;margin:18px 0 10px;border:2px solid #bbf7d0">⬇️ نزّل تطبيق الكمبيوتر</a>'
+      +'<button type="button" id="etaInsideGuideClose" style="background:transparent;color:#f5d76e;border:1px solid #c9a227;font-size:17px;font-weight:bold;padding:12px 22px;border-radius:13px;cursor:pointer">تمام، فهمت</button>'
+      +'</div>';
+    document.body.appendChild(o);
+    document.getElementById('etaInsideGuideClose').onclick=function(){ o.remove(); };
+    o.addEventListener('click',function(ev){ if(ev.target===o) o.remove(); });
+  }
+  if(window.__taxDesktopApp){ window.open(url,'etaPortal'); return; }
+  var w=null;
+  try{ w=window.open(url,'etaPortal','width=1400,height=950'); }catch(e){}
+  if(w){
+    /* متصفح عادي فتحها بره: اقفلها في نفس اللحظة ووجّه للتطبيق */
+    try{ w.close(); }catch(e){}
+    guide();
+    return;
+  }
+  /* w فاضي: تطبيق الكمبيوتر اعترض الفتح وعرضها جوه نافذته.
+     لا fallback بتنقيل الصفحة، عشان ما تخرجش بره أبدًا. */
 };
 </script>
 
