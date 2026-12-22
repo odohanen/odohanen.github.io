@@ -1,8 +1,8 @@
 {
-  "versionName": "1.5.23",
-  "versionCode": 1523,
-  "size": 4510826,
-  "sha256": "281ce65edb15458ad552123afd0e3517db2e3098fd5d30161929cefb719838d0",
+  "versionName": "1.5.24",
+  "versionCode": 1524,
+  "size": 4511566,
+  "sha256": "7fba4f93885f13af53d583ef665b2365facc1a8ded0b8b71ecfda6b9bed47f65",
   "appUrl": "https://odohanen.github.io/tax-report/",
-  "notes": "الأيقونة تتحمل مع اللينك (manifest) + إصلاح شاشة النسخة الاحتياطية"
+  "notes": "ضبط خانة العنوان في بطاقة الشركة: صف كامل واسع بأسطر مرتبة"
 }

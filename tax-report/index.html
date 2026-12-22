@@ -973,6 +973,12 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 16px -8px rgba(0,0,0,.5)}
 .company3d .co-f .k{font-size:11.5px;opacity:.8;margin-bottom:3px}
 .company3d .co-f .v{font-size:15px;font-weight:800;color:#fff;word-break:break-word}
+.company3d .co-f.co-addr{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px 16px}
+.company3d .co-f.co-addr .k{flex:0 0 auto;font-size:12.5px;font-weight:700;opacity:.9;margin:0;padding-inline-end:14px;border-inline-end:1px solid rgba(52,211,153,.35)}
+.company3d .co-f.co-addr .v{flex:1 1 auto;font-size:15.5px;line-height:1.9;letter-spacing:.1px;overflow-wrap:break-word;word-break:normal;text-wrap:balance}
+@media (max-width:560px){.company3d .co-f.co-addr{flex-direction:column;align-items:stretch;gap:4px;padding:11px 13px}
+.company3d .co-f.co-addr .k{padding:0;border:0}
+.company3d .co-f.co-addr .v{font-size:15px;line-height:1.85}}
 .company3d .co-edit{position:relative;margin-top:12px}
 @media (prefers-reduced-motion:reduce){.company3d .co-box{transition:none;transform:none}}
 @media print{.company3d{display:none}}
@@ -1055,7 +1061,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة موحدة · إصدار 1.5.23</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة موحدة · إصدار 1.5.24</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -1806,7 +1812,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
           f("المأمورية", st.taxOffice) +
           f("تاريخ بدء النشاط", st.activityStart) +
           f("انتهاء البطاقة الضريبية", st.taxCardExpiry) +
-          (st.address ? f("العنوان", st.address) : "") +
+          (st.address ? '<div class="co-f co-addr"><div class="k">📍 العنوان</div><div class="v">'+esc(st.address)+'</div></div>' : "") +
           '</div>' +
           '<div class="co-edit"><button class="btn sm" type="button" id="btnCompanyEdit">⚙️ تعديل بيانات الشركة</button></div>' +
           '</div>';
@@ -9509,7 +9515,7 @@ window.__portalInside=function(){
 <script>
 /* ===== تحديث التطبيق مثل زاد المؤمن: فحص فوري عند الفتح/Refresh ===== */
 (function(){
-  var APP_VERSION="1.5.23";
+  var APP_VERSION="1.5.24";
   var UPDATE_BASE="https://odohanen.github.io/tax-report/";
   function cmp(a,b){var x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
     for(var i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)>(y[i]||0))return 1;if((x[i]||0)<(y[i]||0))return -1;}return 0;}
