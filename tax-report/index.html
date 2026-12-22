@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-title" content="الإقرار الضريبي" />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" type="image/svg+xml" href="icon.svg" />
-    <link rel="apple-touch-icon" href="icon-192.svg" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <script>window.__deferredInstall=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredInstall=e;});</script>
     <title>الإقرار الضريبي الشهري</title>
     <style>
@@ -6692,9 +6692,9 @@ window.__portalInside=function(){
   /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
      وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
      بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
-  var APP_VERSION='1.5.45';
+  var APP_VERSION='1.5.46';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});
   }
   function newer(a,b){
     var pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);
