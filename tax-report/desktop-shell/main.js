@@ -11,7 +11,7 @@ const crypto = require('crypto');
 // ولو في نسخة أحدث ينزّل ملفاته على نفسه أوتوماتيك ويطلب إعادة فتح
 // واحدة للتثبيت. برنامج الإقرار نفسه بيتحمّل من الرابط الدائم فبيتحدث
 // لوحده، والتحديث ده لهيكل التطبيق (المنظومة جوه/التشيك).
-const SHELL_VERSION = '1.0.8';
+const SHELL_VERSION = '1.0.9';
 const UPDATE_MANIFEST = 'https://odohanen.github.io/tax-report/desktop-shell.json';
 
 function verNewer(a, b) {
@@ -38,10 +38,29 @@ function applyStagedUpdate() {
 }
 
 let updateChecking=false;
-// خطوة 15 (إضافة): رسالة التحديث كانت بتطلع كل شوية (فحص كل
-// 30 دقيقة + كل فتح + نسخ قديمة متراكمة). الإصلاح: الرسالة
-// تظهر مرة واحدة بس لكل إصدار في الجلسة، ولو دوس «بعدين»
-// التحديث يفضل جاهز وينزل أوتوماتيك أول فتح جاي من غير إزعاج.
+// خطوة 17 (23 ديسمبر 01:38): تامر قال «عماله تطلع لوحدها» رغم
+// خطوة 15. السبب: ذاكرة «ظهرت مرة» في خطوة 15 كانت داخل الجلسة
+// بس (متغير في الذاكرة)، فكل فتح جديد يصفّرها وتطلع الرسالة تاني،
+// خصوصًا مع نسخ قديمة متعددة في التنزيلات كل نسخة تحدّث نفسها
+// وحدها والاختصار يتنقل بينها. الإصلاح النهائي:
+// 1) حالة الرسالة محفوظة على الجهاز (update-state.json في userData)
+//    وتتكتب قبل عرض الرسالة: كل إصدار يظهر مرة واحدة فقط في العمر،
+//    ولو دوس «بعدين» أو قفلها ما تظهرش تاني أبدًا لنفس الإصدار —
+//    التحديث الجاهز يتثبت صامتًا أول فتح جاي.
+// 2) نسخة أقدم ما تسرقش الاختصار من نسخة أحدث مسجلة، ولو فتح
+//    نسخة قديمة وفي نسخة أحدث معروفة مكانها، تفتح الأحدث وتقفل.
+function updateStatePath() { return path.join(app.getPath('userData'), 'update-state.json'); }
+function readUpdateState() {
+  try { return JSON.parse(fs.readFileSync(updateStatePath(), 'utf8')) || {}; } catch (_) { return {}; }
+}
+function writeUpdateState(patch) {
+  try {
+    const st = Object.assign(readUpdateState(), patch);
+    fs.mkdirSync(path.dirname(updateStatePath()), { recursive: true });
+    fs.writeFileSync(updateStatePath(), JSON.stringify(st));
+    return st;
+  } catch (_) { return readUpdateState(); }
+}
 let shownUpdateVersion='';
 async function checkForUpdate() {
   if (updateChecking) return; updateChecking=true;
@@ -64,8 +83,14 @@ async function checkForUpdate() {
     }
     fs.writeFileSync(path.join(stagedDir(), 'staged.json'),
       JSON.stringify({ version: man.version, files: man.files.map(f => ({ path: f.path })) }));
-    if (shownUpdateVersion === man.version) return;
+    // خطوة 17: مرة واحدة فقط في العمر لكل إصدار — الحالة محفوظة
+    // على الجهاز وتتكتب قبل العرض، فلا إعادة عند كل فتح ولا كل
+    // 30 دقيقة ولا من نسخة قديمة تانية على نفس الجهاز.
+    const st = readUpdateState();
+    if (shownUpdateVersion === man.version || st.shownVersion === man.version ||
+        st.dismissedVersion === man.version) return;
     shownUpdateVersion = man.version;
+    writeUpdateState({ shownVersion: man.version, shownAt: new Date().toISOString() });
     const choice = await dialog.showMessageBox(win, {
       type: 'info', title: 'تحديث الإقرار الضريبي',
       message: 'في تحديث جديد للتطبيق (إصدار ' + man.version + ')',
@@ -73,6 +98,7 @@ async function checkForUpdate() {
       buttons: ['🔄 تحديث التطبيق', 'بعدين'], defaultId: 0, cancelId: 1
     });
     if (choice.response === 0) { try{app.releaseSingleInstanceLock();}catch(_){} app.relaunch(); app.exit(0); }
+    else writeUpdateState({ dismissedVersion: man.version });
   } catch (_) {} finally { updateChecking=false; }
 }
 
@@ -318,6 +344,13 @@ app.disableHardwareAcceleration();
 function ensureDesktopIcon() {
   if (process.platform !== 'win32') return;
   const exe = process.execPath;
+  // خطوة 17: نسخة أقدم ما تسرقش الاختصار من نسخة أحدث مسجلة على
+  // الجهاز — ده كان بيخلي الاختصار يتنقل بين نسخ التنزيلات القديمة
+  // وكل نسخة تطلع رسالة التحديث من جديد.
+  const cst = readUpdateState();
+  if (cst.canonicalVersion && verNewer(cst.canonicalVersion, SHELL_VERSION) &&
+      cst.canonicalExe && cst.canonicalExe.toLowerCase() !== exe.toLowerCase()) return;
+  writeUpdateState({ canonicalVersion: SHELL_VERSION, canonicalExe: exe });
   if (!app.isPackaged && !/TaxReport\.exe$/i.test(exe)) return;
   const log = [];
   try {
@@ -405,6 +438,21 @@ if (!app.requestSingleInstanceLock()) {
   });
 }
 app.whenReady().then(() => {
+  // خطوة 17: لو دي نسخة قديمة وفي نسخة أحدث معروفة مكانها على
+  // الجهاز، افتح الأحدث واقفل القديمة صامتًا — بلا رسالة تحديث.
+  try {
+    const st = readUpdateState();
+    if (process.platform === 'win32' && st.canonicalVersion &&
+        verNewer(st.canonicalVersion, SHELL_VERSION) && st.canonicalExe &&
+        st.canonicalExe.toLowerCase() !== process.execPath.toLowerCase() &&
+        fs.existsSync(st.canonicalExe)) {
+      require('child_process').spawn(st.canonicalExe, [], { detached: true, stdio: 'ignore' }).unref();
+      app.exit(0); return;
+    }
+    if (!st.canonicalVersion || !verNewer(st.canonicalVersion, SHELL_VERSION)) {
+      writeUpdateState({ canonicalVersion: SHELL_VERSION, canonicalExe: process.execPath });
+    }
+  } catch (_) {}
   if (applyStagedUpdate()) { try{app.releaseSingleInstanceLock();}catch(_){} app.relaunch(); app.exit(0); return; }
   ensureDesktopIcon();
   createWindow();
