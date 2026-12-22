@@ -11,7 +11,7 @@ const crypto = require('crypto');
 // ولو في نسخة أحدث ينزّل ملفاته على نفسه أوتوماتيك ويطلب إعادة فتح
 // واحدة للتثبيت. برنامج الإقرار نفسه بيتحمّل من الرابط الدائم فبيتحدث
 // لوحده، والتحديث ده لهيكل التطبيق (المنظومة جوه/التشيك).
-const SHELL_VERSION = '1.0.5';
+const SHELL_VERSION = '1.0.6';
 const UPDATE_MANIFEST = 'https://odohanen.github.io/tax-report/desktop-shell.json';
 
 function verNewer(a, b) {
@@ -37,7 +37,9 @@ function applyStagedUpdate() {
   } catch (_) { return false; }
 }
 
+let updateChecking=false;
 async function checkForUpdate() {
+  if (updateChecking) return; updateChecking=true;
   try {
     const res = await net.fetch(UPDATE_MANIFEST + '?t=' + Date.now());
     if (!res.ok) return;
@@ -63,8 +65,8 @@ async function checkForUpdate() {
       detail: 'دوس زر «تحديث التطبيق» وهيتحدث في مكانه ويفتح على طول، من غير تحميل ولا فك ضغط، وبياناتك والأيقونة زي ما هي.',
       buttons: ['🔄 تحديث التطبيق', 'بعدين'], defaultId: 0, cancelId: 1
     });
-    if (choice.response === 0) { app.relaunch(); app.exit(0); }
-  } catch (_) {}
+    if (choice.response === 0) { try{app.releaseSingleInstanceLock();}catch(_){} app.relaunch(); app.exit(0); }
+  } catch (_) {} finally { updateChecking=false; }
 }
 
 const APP_URL = 'https://odohanen.github.io/tax-report/';
@@ -113,17 +115,27 @@ function createWindow() {
     maximizable: true,
     minimizable: true,
     closable: true,
-    show: false,
+    // خطوة 14 (23 ديسمبر 00:44): تامر قال «مش عايزه تفتح» بعد تحديث
+    // 1.0.5. السبب: النافذة كانت show:false وتنتظر ready-to-show،
+    // لكن النافذة نفسها لا تحمّل صفحة (المحتوى عروض WebContentsView
+    // مدمجة) فالحدث قد لا يصل أبدًا — التطبيق يعمل ورسالة التحديث
+    // تظهر لكن النافذة مخفية. الإصلاح: إظهار فوري + إظهار احتياطي.
+    show: true,
     title: 'الإقرار الضريبي الشهري',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false }
   });
-  win.once('ready-to-show', () => {
+  const showWin = () => {
+    if (!win || win.isDestroyed()) return;
     if (win.isFullScreen()) win.setFullScreen(false);
     if (win.isMaximized()) win.unmaximize();
     win.center();
     win.show();
-  });
+    win.focus();
+  };
+  win.once('ready-to-show', showWin);
+  setTimeout(showWin, 600);
+  setTimeout(showWin, 2500);
 
   const ses = session.fromPartition('persist:tax-report');
 
@@ -288,22 +300,36 @@ function ensureDesktopIcon() {
       addDir(path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'));
     } catch (_) {}
 
+    // خطوة 14: تامر قال «وبرضو الايقونه مش بتنزل». تقوية الإنشاء:
+    // إنشاء المجلد لو مش موجود بدل تخطيه، واسم عربي واضح على سطح
+    // المكتب (بواجهة ويندوز الأصلية، لا PowerShell فلا مشكلة ترميز)،
+    // ولو فشلت الكتابة بالأيقونة نعيدها من غير أيقونة بدل ما تضيع.
     let created = 0;
     for (const dir of dirs) {
       try {
-        if (!fs.existsSync(dir)) continue;
-        const lnk = path.join(dir, 'Tax Report.lnk');
-        const ok = shell.writeShortcutLink(lnk, 'replace', {
-          target: exe,
-          cwd: path.dirname(exe),
-          icon: ico,
-          iconIndex: 0,
-          description: 'الإقرار الضريبي الشهري',
-          appUserModelId: 'com.tamer.taxreport'
-        });
-        const exists = fs.existsSync(lnk);
-        log.push(dir + ' -> write=' + ok + ' exists=' + exists);
-        if (ok && exists) created++;
+        fs.mkdirSync(dir, { recursive: true });
+        const isStartMenu = /Start Menu/i.test(dir);
+        const names = isStartMenu ? ['Tax Report.lnk'] : ['الإقرار الضريبي.lnk', 'Tax Report.lnk'];
+        for (const name of names) {
+          const lnk = path.join(dir, name);
+          let ok = shell.writeShortcutLink(lnk, 'replace', {
+            target: exe,
+            cwd: path.dirname(exe),
+            icon: ico,
+            iconIndex: 0,
+            description: 'الإقرار الضريبي الشهري',
+            appUserModelId: 'com.tamer.taxreport'
+          });
+          if (!ok || !fs.existsSync(lnk)) {
+            ok = shell.writeShortcutLink(lnk, 'replace', {
+              target: exe, cwd: path.dirname(exe),
+              description: 'الإقرار الضريبي الشهري'
+            });
+          }
+          const exists = fs.existsSync(lnk);
+          log.push(dir + '\\' + name + ' -> write=' + ok + ' exists=' + exists);
+          if (ok && exists) created++;
+        }
       } catch (e) {
         log.push(dir + ' -> ERROR ' + (e && e.message));
       }
@@ -323,12 +349,34 @@ function writeIconLog(lines) {
 }
 
 if (process.platform === 'win32') app.setAppUserModelId('com.tamer.taxreport');
+// خطوة 14: نسخة واحدة فقط — الضغط المتكرر على TaxReport.exe كان
+// يفتح نسخًا مخفية متراكمة. أي فتح جديد يُظهر النافذة الموجودة.
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (win && !win.isDestroyed()) {
+      if (win.isMinimized()) win.restore();
+      win.show(); win.focus();
+    }
+  });
+}
 app.whenReady().then(() => {
-  if (applyStagedUpdate()) { app.relaunch(); app.exit(0); return; }
+  if (applyStagedUpdate()) { try{app.releaseSingleInstanceLock();}catch(_){} app.relaunch(); app.exit(0); return; }
   ensureDesktopIcon();
   createWindow();
   setTimeout(ensureDesktopIcon, 3000);
+  setTimeout(ensureDesktopIcon, 10000);
   setTimeout(checkForUpdate, 4000);
+  // خطوة 14: سجل تشخيص ظهور النافذة (يفيد لو اتكررت المشكلة)
+  setTimeout(() => {
+    try {
+      fs.writeFileSync(path.join(app.getPath('userData'), 'window-state.log'),
+        new Date().toISOString() + ' shell=' + SHELL_VERSION +
+        ' visible=' + (win && !win.isDestroyed() ? win.isVisible() : 'no-window') +
+        ' minimized=' + (win && !win.isDestroyed() ? win.isMinimized() : '-') + '\n');
+    } catch (_) {}
+  }, 3000);
   // خطوة 11: أي تعديل ينزل والتطبيق مفتوح يظهر زر «تحديث التطبيق»
   setInterval(checkForUpdate, 30 * 60 * 1000);
 });
