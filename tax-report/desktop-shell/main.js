@@ -11,7 +11,7 @@ const crypto = require('crypto');
 // ولو في نسخة أحدث ينزّل ملفاته على نفسه أوتوماتيك ويطلب إعادة فتح
 // واحدة للتثبيت. برنامج الإقرار نفسه بيتحمّل من الرابط الدائم فبيتحدث
 // لوحده، والتحديث ده لهيكل التطبيق (المنظومة جوه/التشيك).
-const SHELL_VERSION = '1.0.2';
+const SHELL_VERSION = '1.0.3';
 const UPDATE_MANIFEST = 'https://odohanen.github.io/tax-report/desktop-shell.json';
 
 function verNewer(a, b) {
@@ -228,14 +228,16 @@ ipcMain.on('toolbar', (e, action) => {
 
 // خطوة 2.5: منع بياض العرض بسبب تسريع الرسوميات على بعض الأجهزة
 app.disableHardwareAcceleration();
-// خطوة 4 + خطوة 7: أيقونة سطح المكتب تظهر فعلًا عند تشغيل التطبيق.
-// خطوة 4 كانت تعتمد على PowerShell وWScript.Shell وتتجاهل أي خطأ
-// بصمت، فعند تامر لم تظهر الأيقونة أبدًا. خطوة 7: إنشاء الاختصار
-// بواجهة ويندوز الأصلية في Electron (shell.writeShortcutLink) بلا
-// PowerShell، على كل مسارات سطح المكتب المحتملة (المسار الرسمي،
-// ومجلد المستخدم، وسطح مكتب OneDrive المُعاد توجيهه) + قائمة ابدأ،
-// مع استبدال أي اختصار قديم/مكسور والتحقق من وجود الملف بعد الكتابة،
-// وPowerShell احتياطي أخير فقط لو فشلت الطريقة الأصلية كلها.
+// خطوة 4 + خطوة 7 + خطوة 8: أيقونة سطح المكتب تظهر فعلًا عند
+// تشغيل التطبيق، بلا PowerShell نهائيًا. خطوة 8 (23 ديسمبر 00:04):
+// تثبيت الحزمة القديمة فشل عند تامر لأن install.ps1 كان فيه مسارات
+// عربية فظهرت ?????? وFileNotFoundException. الإصلاح: لا install.ps1
+// ولا أي PowerShell ولا مسارات عربية في أي سكربت؛ إنشاء الاختصار
+// بواجهة ويندوز الأصلية في Electron (shell.writeShortcutLink) فقط،
+// على كل مسارات سطح المكتب المحتملة (المسار الرسمي، ومجلد المستخدم،
+// وسطح مكتب OneDrive المُعاد توجيهه) + قائمة ابدأ، مع استبدال أي
+// اختصار قديم/مكسور والتحقق من وجود الملف بعد الكتابة. اسم ملف
+// الاختصار ASCII (Tax Report.lnk) فلا يعتمد على ترميز العربية أصلًا.
 function ensureDesktopIcon() {
   if (process.platform !== 'win32') return;
   const exe = process.execPath;
@@ -268,7 +270,7 @@ function ensureDesktopIcon() {
     for (const dir of dirs) {
       try {
         if (!fs.existsSync(dir)) continue;
-        const lnk = path.join(dir, 'الإقرار الضريبي.lnk');
+        const lnk = path.join(dir, 'Tax Report.lnk');
         const ok = shell.writeShortcutLink(lnk, 'replace', {
           target: exe,
           cwd: path.dirname(exe),
@@ -285,19 +287,7 @@ function ensureDesktopIcon() {
       }
     }
 
-    if (created === 0) {
-      // احتياطي أخير: PowerShell بمسار سطح المكتب الرسمي من ويندوز نفسه
-      const ps = "$d=[Environment]::GetFolderPath('Desktop');" +
-        "$s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $d 'الإقرار الضريبي.lnk'));" +
-        "$s.TargetPath='" + exe.replace(/'/g, "''") + "';" +
-        "$s.WorkingDirectory='" + path.dirname(exe).replace(/'/g, "''") + "';" +
-        "$s.IconLocation='" + ico.replace(/'/g, "''") + "';$s.Save()";
-      const enc = Buffer.from(ps, 'utf16le').toString('base64');
-      require('child_process').execFile('powershell.exe',
-        ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc],
-        (err) => { log.push('powershell fallback err=' + (err && err.message)); writeIconLog(log); });
-      log.push('native shortcut failed everywhere, powershell fallback started');
-    }
+    log.push('native shortcuts created=' + created + ' (no PowerShell, step 8)');
   } catch (e) {
     log.push('FATAL ' + (e && e.message));
   }

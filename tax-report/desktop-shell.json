@@ -1,12 +1,12 @@
 {
- "version": "1.0.2",
+ "version": "1.0.3",
  "zipUrl": "https://odohanen.github.io/tax-report/download.html",
- "notes": "خطوة 7: إصلاح أيقونة سطح المكتب — إنشاء الاختصار بواجهة ويندوز الأصلية على كل مسارات سطح المكتب (بما فيها OneDrive) بدل PowerShell",
+ "notes": "خطوة 8: إصلاح التثبيت/الأيقونة بلا PowerShell ولا مسارات عربية — الاختصار Tax Report.lnk بواجهة ويندوز الأصلية فقط",
  "files": [
   {
    "path": "main.js",
    "url": "https://odohanen.github.io/tax-report/desktop-shell/main.js",
-   "sha256": "96732ea26026e9b478c9d1d2d1650f2bbb5e46d0c8a0858eb979ba3fd2a22a95"
+   "sha256": "81b530fa621e2ae15e9e684390aa4183913b800bbdca4fdb602db775db9638c2"
   },
   {
    "path": "preload-eta.js",
