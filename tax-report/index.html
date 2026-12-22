@@ -1061,7 +1061,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة موحدة · إصدار 1.5.25</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة موحدة · إصدار 1.5.26</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -9515,7 +9515,7 @@ window.__portalInside=function(){
 <script>
 /* ===== تحديث التطبيق مثل زاد المؤمن: فحص فوري عند الفتح/Refresh ===== */
 (function(){
-  var APP_VERSION="1.5.25";
+  var APP_VERSION="1.5.26";
   var UPDATE_BASE="https://odohanen.github.io/tax-report/";
   function cmp(a,b){var x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
     for(var i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)>(y[i]||0))return 1;if((x[i]||0)<(y[i]||0))return -1;}return 0;}
@@ -9837,7 +9837,7 @@ window.__portalInside=function(){
   else build();
 })();
 </script>
-<!-- زر تثبيت داخل التطبيق: يُلصق قبل </body> في index.html (نسخة 1.5.25) -->
+<!-- زر تثبيت داخل التطبيق: يُلصق قبل </body> في index.html (نسخة 1.5.26) -->
 <button id="faseehInstallBtn" type="button" hidden
   style="position:fixed;inset-inline-start:16px;bottom:76px;z-index:99999;background:linear-gradient(135deg,#0b6b4f,#052e22);color:#fff;border:1px solid #d4af37;border-radius:999px;padding:12px 20px;font:700 16px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer">
   ⬇️ ثبّت التطبيق على سطح المكتب
@@ -9875,5 +9875,6 @@ window.__portalInside=function(){
   });
 })();
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 {
-  "versionName": "1.5.25",
-  "versionCode": 1525,
-  "size": 4513552,
-  "sha256": "2126fe9fba4b163b38463e1d3edd9b2c5518d0e48c432e5ea9c91c56f24d70ad",
+  "versionName": "1.5.26",
+  "versionCode": 1526,
+  "size": 4513750,
+  "sha256": "16c2c7a4d45fd57b50ea07c396cdbe3724e15f0c05b89e7433d6b1f3f567f150",
   "appUrl": "https://odohanen.github.io/tax-report/",
-  "notes": "زر تثبيت التطبيق على سطح المكتب داخل التطبيق"
+  "notes": "إصلاح التثبيت: service worker + زر التثبيت"
 }
