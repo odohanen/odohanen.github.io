@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تحميل إقرار برو — نسخة الكمبيوتر</title>
-<meta name="description" content="إقرار برو لنسخة الكمبيوتر (ويندوز): إدارة الإقرارات والعملاء والشيكات والتحصيل والتقارير، يعمل دون اتصال.">
-<meta property="og:title" content="إقرار برو — نسخة الكمبيوتر">
-<meta property="og:description" content="حمّل نسخة الكمبيوتر من إقرار برو من الرابط الدائم.">
+<title>تحميل إقرار برو — الهاتف والكمبيوتر</title>
+<meta name="description" content="إقرار برو للهاتف (أندرويد) والكمبيوتر (ويندوز): إدارة الإقرارات والعملاء والشيكات والتحصيل والتقارير، يعمل دون اتصال.">
+<meta property="og:title" content="إقرار برو — الهاتف والكمبيوتر">
+<meta property="og:description" content="حمّل إقرار برو للهاتف أو الكمبيوتر من الرابط الدائم.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;color:#fff;min-height:100vh;background:linear-gradient(180deg,#052e2b 0%,#065f46 45%,#0f766e 75%,#134e4a 100%)}
 main{position:relative;max-width:560px;margin:0 auto;padding:42px 20px 60px;text-align:center}
@@ -25,15 +25,20 @@ button:disabled{opacity:.65;cursor:wait}
 </head>
 <body>
 <main>
-<h1>إقرار برو — نسخة الكمبيوتر</h1>
-<p class="sub">إدارة الإقرارات والعملاء والشيكات والتحصيل والمطالبات والتقارير،<br>يعمل على ويندوز دون اتصال بالإنترنت.</p>
+<h1>إقرار برو</h1>
+<p class="sub">إدارة الإقرارات والعملاء والشيكات والتحصيل والمطالبات والتقارير،<br>يعمل على الهاتف والكمبيوتر دون اتصال بالإنترنت.</p>
 <div class="card">
 <div id="ver">أحدث إصدار…</div>
 <div id="notes"></div>
-<button id="dl">⬇️ نزّل إقرار برو للكمبيوتر دلوقتي</button>
+<button id="dlApk">📱 نزّل إقرار برو للهاتف (APK)</button>
+<button id="dl">💻 نزّل إقرار برو للكمبيوتر</button>
 <div class="small" id="meta"></div>
 </div>
 <div class="steps">
+<b>التثبيت على الهاتف:</b><br>
+١) دوس زر «نزّل إقرار برو للهاتف» وانتظر نزول ملف <b>ekrar-pro-v1.0-repaired.apk</b>.<br>
+٢) افتحه من مجلد التنزيلات وثبّته، واسمح بالتثبيت من هذا المصدر لو طلب الهاتف.<br>
+٣) لو نسخة قديمة متثبتة ورفض التحديث، شيلها الأول وبعدين ثبّت دي.<br><br>
 <b>التشغيل على ويندوز:</b><br>
 ١) دوس زر التنزيل، وبعد ما ينزل ملف <b>ekrar-pro-pc.zip</b> فك ضغطه.<br>
 ٢) افتح مجلد <b>ekrar-pro-pc</b> ودوس مرتين على <b>START_APP.bat</b>.<br>
@@ -44,32 +49,32 @@ button:disabled{opacity:.65;cursor:wait}
 <p class="small">نسخة معاينة ببيانات عينة فقط. بياناتك بتتخزن محليًا على جهازك.<br>© تامر الغمراوي 2026</p>
 </main>
 <script>
-var info={versionName:"1.0"};
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
-  info=j;
   document.getElementById("ver").textContent="أحدث إصدار: "+j.versionName;
   document.getElementById("notes").textContent=j.notes||"";
-  document.getElementById("meta").textContent="الحجم: "+(Math.round((j.size||0)/1024/102.4)/10)+" MB — ويندوز";
+  document.getElementById("meta").textContent="الهاتف APK: "+(Math.round((j.apkSize||0)/1024/102.4)/10)+" MB — الكمبيوتر: "+(Math.round((j.size||0)/1024/102.4)/10)+" MB";
 }).catch(function(){document.getElementById("ver").textContent="أحدث إصدار: 1.0";});
 
-document.getElementById("dl").addEventListener("click",function(){
-  var btn=this;btn.disabled=true;btn.textContent="بنجهّز ملف التحميل…";
-  fetch("ekrar-pro-pc.zip.b64?t="+Date.now(),{cache:"no-store"})
+function downloadB64(url, filename, mime, btn, label){
+  btn.disabled=true;btn.textContent="بنجهّز ملف التحميل…";
+  fetch(url+"?t="+Date.now(),{cache:"no-store"})
   .then(function(r){if(!r.ok)throw new Error(r.status);return r.text()})
   .then(function(b64){
     var bin=atob(b64.replace(/\s/g,""));var bytes=new Uint8Array(bin.length);
     for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    var blob=new Blob([bytes],{type:"application/zip"});
+    var blob=new Blob([bytes],{type:mime});
     var a=document.createElement("a");
-    a.href=URL.createObjectURL(blob);
-    a.download="ekrar-pro-pc.zip";
+    a.href=URL.createObjectURL(blob);a.download=filename;
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
-    btn.disabled=false;btn.textContent="⬇️ نزّل إقرار برو للكمبيوتر دلوقتي";
-  })
-  .catch(function(){
-    btn.disabled=false;btn.textContent="حصلت مشكلة — حاول تاني";
-  });
+    btn.disabled=false;btn.textContent=label;
+  }).catch(function(){btn.disabled=false;btn.textContent="حصلت مشكلة — حاول تاني";});
+}
+document.getElementById("dlApk").addEventListener("click",function(){
+  downloadB64("ekrar-pro-v1.0-repaired.apk.b64","ekrar-pro-v1.0-repaired.apk","application/vnd.android.package-archive",this,"📱 نزّل إقرار برو للهاتف (APK)");
+});
+document.getElementById("dl").addEventListener("click",function(){
+  downloadB64("ekrar-pro-pc.zip.b64","ekrar-pro-pc.zip","application/zip",this,"💻 نزّل إقرار برو للكمبيوتر");
 });
 </script>
 </body>
