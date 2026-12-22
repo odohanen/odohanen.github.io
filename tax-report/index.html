@@ -1052,7 +1052,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة موحدة · إصدار 1.5.20</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة موحدة · إصدار 1.5.21</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -9506,7 +9506,7 @@ window.__portalInside=function(){
 <script>
 /* ===== تحديث التطبيق مثل زاد المؤمن: فحص فوري عند الفتح/Refresh ===== */
 (function(){
-  var APP_VERSION="1.5.20";
+  var APP_VERSION="1.5.21";
   var UPDATE_BASE="https://odohanen.github.io/tax-report/";
   function cmp(a,b){var x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
     for(var i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)>(y[i]||0))return 1;if((x[i]||0)<(y[i]||0))return -1;}return 0;}
@@ -9576,6 +9576,208 @@ window.__portalInside=function(){
     document.body.appendChild(f);
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",foot);else foot();
+})();
+</script>
+
+
+<script>
+/* ===== زر «تراجع» في كل شاشة: لقطة حالة قبل أي عملية مغيرّة للبيانات ===== */
+(function(){
+  var UNDO_KEY="tax-undo-stack-v1", REDO_KEY="tax-redo-stack-v1", BACKUP_KEY="tax-undo-backup";
+  var LS_KEY="tax-declaration-standalone-v1", PROFILES_KEY="tax-declaration-profiles-v1";
+  var EXCLUDE={}; EXCLUDE[UNDO_KEY]=1; EXCLUDE[REDO_KEY]=1; EXCLUDE[BACKUP_KEY]=1; EXCLUDE["tax-update-backup"]=1;
+  var IGNORE_TRIGGER={"tax-sidebar-collapsed":1,"eta-folder-seen":1};
+  var MAX_STEPS=10, MAX_BYTES=2500000, BURST_MS=2500;
+  var origSet=Storage.prototype.setItem, origRemove=Storage.prototype.removeItem, origClear=Storage.prototype.clear;
+  var restoring=false, lastMut=0;
+
+  function loadStack(key){
+    try{ var v=JSON.parse(localStorage.getItem(key)||"[]"); return Array.isArray(v)?v:[]; }
+    catch(e){ return []; }
+  }
+  var undoStack=loadStack(UNDO_KEY), redoStack=loadStack(REDO_KEY);
+
+  function snapshot(){
+    var data={}, hasProfiles=false;
+    try{ hasProfiles=localStorage.getItem(PROFILES_KEY)!=null; }catch(e){}
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(!k||EXCLUDE[k]) continue;
+        if(k===LS_KEY&&hasProfiles) continue; /* مكررة داخل ملفات الشركات — توفير مساحة */
+        data[k]=localStorage.getItem(k);
+      }
+    }catch(e){}
+    return data;
+  }
+  function trim(stack){
+    while(stack.length>MAX_STEPS) stack.shift();
+    while(stack.length>1 && JSON.stringify(stack).length>MAX_BYTES) stack.shift();
+  }
+  function persistStacks(){
+    /* حفظ المكدسين بأفضل جهد: عند امتلاء المساحة نحذف الأقدم ولا نكسر حفظ التطبيق */
+    for(var attempt=0;attempt<12;attempt++){
+      try{
+        origSet.call(localStorage,UNDO_KEY,JSON.stringify(undoStack));
+        origSet.call(localStorage,REDO_KEY,JSON.stringify(redoStack));
+        return;
+      }catch(e){
+        if(undoStack.length>1) undoStack.shift();
+        else if(redoStack.length>1) redoStack.shift();
+        else if(undoStack.length===1){ undoStack=[]; }
+        else return;
+      }
+    }
+  }
+  var lastAction={label:"",at:0};
+  function noteAction(text){
+    var t=String(text||"");
+    var label="";
+    if(/حذف/.test(t)) label="حذف قيد/فاتورة";
+    else if(/اعتماد|إقفال|اقفال|فتح الشهر/.test(t)) label="اعتماد/إقفال أو إعادة فتح شهر";
+    else if(/ترحيل|رفع|استيراد|إضافة فواتير|اضافة فواتير/.test(t)) label="رفع/استيراد/ترحيل فواتير";
+    else if(/نسخة احتياطية|استرجاع/.test(t)) label="استيراد نسخة احتياطية";
+    else if(/حفظ|تعديل|إضافة|اضافة/.test(t)) label="إضافة/تعديل قيد";
+    if(label) lastAction={label:label,at:Date.now()};
+  }
+  document.addEventListener("click",function(ev){
+    var el=ev.target&&ev.target.closest?ev.target.closest("button,a,label"):null;
+    if(el) noteAction((el.id||"")+" "+(el.textContent||"")+" "+(el.title||""));
+  },true);
+  document.addEventListener("change",function(ev){
+    var el=ev.target;
+    if(el&&el.type==="file") lastAction={label:"رفع/استيراد/ترحيل فواتير",at:Date.now()};
+  },true);
+  function labelFromStack(){
+    if(lastAction.label && Date.now()-lastAction.at<15000) return lastAction.label;
+    var s="";
+    try{ s=new Error().stack||""; }catch(e){}
+    if(/delConfirm|deleteEntry|removeEntry/i.test(s)) return "حذف قيد/فاتورة";
+    if(/closeMonth|approve/i.test(s)) return "اعتماد/إقفال أو إعادة فتح شهر";
+    if(/import|upload|inbox|transfer|eta/i.test(s)) return "رفع/استيراد/ترحيل فواتير";
+    if(/restore|backup/i.test(s)) return "استيراد نسخة احتياطية";
+    if(/entry|edit/i.test(s)) return "إضافة/تعديل قيد";
+    return "تغيير بيانات";
+  }
+  function beforeMutation(key){
+    if(restoring||EXCLUDE[key]||IGNORE_TRIGGER[key]) return;
+    var now=Date.now(), label=labelFromStack();
+    if(now-lastMut<BURST_MS && undoStack.length){
+      /* نفس الدفعة (رفع فواتير متتابع مثلًا): خطوة تراجع واحدة للدفعة كلها */
+      lastMut=now;
+      var top=undoStack[undoStack.length-1];
+      if(top.label==="تغيير بيانات"&&label!=="تغيير بيانات"){ top.label=label; persistStacks(); renderBtns(); }
+      return;
+    }
+    lastMut=now;
+    var hasData=false;
+    try{ hasData=!!(localStorage.getItem(LS_KEY)||localStorage.getItem(PROFILES_KEY)); }catch(e){}
+    if(!hasData) return; /* تهيئة أولى فارغة — لا لقطة */
+    undoStack.push({at:now,label:label,data:snapshot()});
+    trim(undoStack);
+    redoStack=[];
+    persistStacks();
+    renderBtns();
+  }
+  Storage.prototype.setItem=function(k,v){
+    var old=null; try{ old=this.getItem(k); }catch(e){}
+    if(old!==String(v)) beforeMutation(String(k));
+    return origSet.apply(this,arguments);
+  };
+  Storage.prototype.removeItem=function(k){
+    var old=null; try{ old=this.getItem(k); }catch(e){}
+    if(old!=null) beforeMutation(String(k));
+    return origRemove.apply(this,arguments);
+  };
+  Storage.prototype.clear=function(){
+    beforeMutation("__clear__");
+    var r=origClear.apply(this,arguments);
+    persistStacks(); /* المكدسان ينجوان من المسح الكلي */
+    return r;
+  };
+
+  function restore(snap){
+    restoring=true;
+    try{
+      try{ origSet.call(localStorage,BACKUP_KEY,JSON.stringify({at:new Date().toISOString(),data:snapshot()})); }catch(e){}
+      var current=[];
+      for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k) current.push(k); }
+      current.forEach(function(k){
+        if(!EXCLUDE[k] && !(k in snap.data)) origRemove.call(localStorage,k);
+      });
+      Object.keys(snap.data).forEach(function(k){ origSet.call(localStorage,k,snap.data[k]); });
+      if(snap.data[PROFILES_KEY] && !snap.data[LS_KEY]){
+        try{
+          var p=JSON.parse(snap.data[PROFILES_KEY]);
+          if(p&&p.profiles&&p.profiles[p.activeId])
+            origSet.call(localStorage,LS_KEY,JSON.stringify(p.profiles[p.activeId].store));
+        }catch(e){}
+      }
+      persistStacks();
+    }finally{ restoring=false; }
+    location.reload();
+  }
+  function fmtWhen(at){
+    try{ return new Date(at).toLocaleString("ar-EG"); }catch(e){ return ""; }
+  }
+  window.taxUndo=function(){
+    if(!undoStack.length){ alert("مفيش حاجة تتراجع عنها لسه."); return; }
+    var top=undoStack[undoStack.length-1];
+    if(!confirm("↩ تراجع عن: "+top.label+"\nالوقت: "+fmtWhen(top.at)+
+      "\nهترجع البيانات لما قبل العملية دي (الدفعة كلها مرة واحدة لو كانت رفعًا)، وتتحفظ نسخة احتياطية من الحالة الحالية قبل التراجع.\nأكمل؟")) return;
+    undoStack.pop();
+    redoStack.push({at:Date.now(),label:top.label,data:snapshot()});
+    trim(redoStack);
+    restore(top);
+  };
+  window.taxRedo=function(){
+    if(!redoStack.length){ alert("مفيش حاجة تعيدها لسه."); return; }
+    var top=redoStack[redoStack.length-1];
+    if(!confirm("↪ إعادة: "+top.label+"\nالوقت: "+fmtWhen(top.at)+"\nأكمل؟")) return;
+    redoStack.pop();
+    undoStack.push({at:Date.now(),label:top.label,data:snapshot()});
+    trim(undoStack);
+    restore(top);
+  };
+
+  var undoBtn=null, redoBtn=null;
+  function renderBtns(){
+    if(!undoBtn) return;
+    var n=undoStack.length, m=redoStack.length;
+    undoBtn.textContent="↩ تراجع"+(n?" ("+n+")":"");
+    undoBtn.disabled=!n;
+    undoBtn.style.opacity=n?"1":".45";
+    undoBtn.title=n?("تراجع عن: "+undoStack[n-1].label):"لا توجد عملية للتراجع عنها";
+    redoBtn.textContent="↪ إعادة"+(m?" ("+m+")":"");
+    redoBtn.disabled=!m;
+    redoBtn.style.opacity=m?"1":".45";
+    redoBtn.title=m?("إعادة: "+redoStack[m-1].label):"لا توجد عملية لإعادتها";
+  }
+  function addButtons(){
+    if(document.getElementById("taxUndoBar")){ renderBtns(); return; }
+    var bar=document.createElement("div");
+    bar.id="taxUndoBar";
+    bar.style.cssText="position:fixed;bottom:16px;right:16px;z-index:99998;display:flex;gap:8px;font-family:inherit";
+    undoBtn=document.createElement("button");
+    undoBtn.type="button"; undoBtn.id="taxUndoBtn";
+    undoBtn.style.cssText="padding:10px 18px;border:0;border-radius:999px;background:#b45309;color:#fff;font-family:inherit;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3)";
+    undoBtn.onclick=function(){ window.taxUndo(); };
+    redoBtn=document.createElement("button");
+    redoBtn.type="button"; redoBtn.id="taxRedoBtn";
+    redoBtn.style.cssText="padding:10px 14px;border:0;border-radius:999px;background:#334155;color:#fff;font-family:inherit;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3)";
+    redoBtn.onclick=function(){ window.taxRedo(); };
+    bar.appendChild(undoBtn); bar.appendChild(redoBtn);
+    document.body.appendChild(bar);
+    renderBtns();
+  }
+  document.addEventListener("keydown",function(ev){
+    var t=ev.target, tag=t&&t.tagName;
+    if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable)) return;
+    if((ev.ctrlKey||ev.metaKey)&&!ev.shiftKey&&String(ev.key).toLowerCase()==="z"){ ev.preventDefault(); window.taxUndo(); }
+    else if((ev.ctrlKey||ev.metaKey)&&(String(ev.key).toLowerCase()==="y"||(ev.shiftKey&&String(ev.key).toLowerCase()==="z"))){ ev.preventDefault(); window.taxRedo(); }
+  });
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",addButtons);
+  else addButtons();
 })();
 </script>
 
