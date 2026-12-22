@@ -1,8 +1,9 @@
 {
- "versionName": "1.5.30",
- "versionCode": 1530,
- "size": 4527983,
- "sha256": "3d0be4fab656b70398d141ca0c55ebdc9ff2560647d5d6835793c213d656c036",
+ "versionName": "1.5.31",
+ "versionCode": 1531,
+ "size": 4525817,
+ "sha256": "9441d319eadfd542feb7497338abef747b5e99743bc27ca1d52b4b754d79f60c",
  "appUrl": "https://odohanen.github.io/tax-report/",
- "notes": "حل جذري من غير اكستنشن: بوكماركلت تشيك المنظومة وحزمة استيراد واحدة"
+ "notes": "رجوع فتح المنظومة كما نسخة أمين الأصلية (نافذة etaPortal) وإصلاح سحب الفواتير للنسخة المنشورة",
+ "version": "1.5.31"
 }
