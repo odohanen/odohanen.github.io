@@ -1047,7 +1047,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.41</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.42</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -5115,6 +5115,29 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
           else localStorage.removeItem("eta-pending-imports"); }catch(e){}
       }
       var etaProcessing=false;
+      /* خطوة 15 (23 ديسمبر): الترحيل كان بيرجع «البرنامج مقفول»
+         واتبعت 0 من 7، لأن التسليم كان بالعنوان #eta-import
+         ومهلة تأكيد 9 ثواني، وصفحة البرنامج مستخبية ورا صفحة
+         المنظومة فمؤقتاتها بتتباطأ والتأكيد ما بيوصلش في وقته.
+         الإصلاح: مستقبِل مباشر يستدعيه تطبيق الكمبيوتر جوه
+         الصفحة نفسها ويرجع بنتيجة التسجيل الفعلية، والتأكيد
+         بيتبعت حتى لو حصل خطأ، وطريق العنوان زي ما هو للإضافة. */
+      var etaWaiters={};
+      function etaResolveWaiter(payload,status){
+        var k=payload&&(payload.ackId||payload.uuid);
+        if(k&&etaWaiters[k]){ var w=etaWaiters[k]; delete etaWaiters[k]; w(status); }
+      }
+      window.__etaDeliver=function(payload){
+        return new Promise(function(resolve){
+          if(!payload||!payload.b64){ resolve("error"); return; }
+          var k=payload.ackId||payload.uuid||("d"+Date.now());
+          payload.ackId=k;
+          etaWaiters[k]=resolve;
+          var q=etaPendingRead();
+          if(!q.some(function(x){return x.ackId===k;})){ q.push(payload); etaPendingWrite(q); }
+          etaProcessPending();
+        });
+      };
       function etaProcessPending(){
         if(etaProcessing) return;
         var q=etaPendingRead();
@@ -5138,10 +5161,17 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
           try{ history.replaceState(null,"",location.pathname+location.search+
             "#eta-ack="+encodeURIComponent(payload.ackId||payload.uuid||"")+":"+status);
           }catch(e){}
+          etaResolveWaiter(payload,status);
           var rest=etaPendingRead(); rest.shift(); etaPendingWrite(rest);
           etaProcessing=false;
           if(rest.length) etaProcessPending();
         }).catch(function(){
+          /* خطوة 15: التأكيد يتبعت حتى عند الخطأ، فلا يفضل
+             المرحِّل مستني ويقول «البرنامج مقفول» بالغلط */
+          try{ history.replaceState(null,"",location.pathname+location.search+
+            "#eta-ack="+encodeURIComponent(payload.ackId||payload.uuid||"")+":error");
+          }catch(e){}
+          etaResolveWaiter(payload,"error");
           var rest=etaPendingRead(); rest.shift(); etaPendingWrite(rest);
           etaProcessing=false;
           if(rest.length) etaProcessPending();
@@ -6278,7 +6308,7 @@ window.__portalInside=function(){
   /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
      وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
      بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
-  var APP_VERSION='1.5.41';
+  var APP_VERSION='1.5.42';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
@@ -6419,7 +6449,7 @@ window.__portalInside=function(){
   t.className='tb-title'; t.textContent='🧾 الإقرار الضريبي الشهري';
   bar.appendChild(t);
   var v=document.createElement('span');
-  v.className='tb-ver'; v.textContent='إصدار 1.5.41';
+  v.className='tb-ver'; v.textContent='إصدار 1.5.42';
   bar.appendChild(v);
   btn('⬅ رجوع','رجوع للخلف',function(){ history.back(); });
   btn('➡ تقدم','تقدم للأمام',function(){ history.forward(); });

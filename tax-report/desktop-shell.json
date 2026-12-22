@@ -1,12 +1,12 @@
 {
- "version": "1.0.6",
+ "version": "1.0.7",
  "zipUrl": "https://odohanen.github.io/tax-report/download.html",
- "notes": "خطوة 14: إصلاح عدم فتح التطبيق بعد التحديث (النافذة كانت مخفية) وإصلاح أيقونة سطح المكتب — النافذة تظهر فورًا والأيقونة تنزل لوحدها",
+ "notes": "خطوة 15: إصلاح الترحيل — تسليم مباشر للبرنامج ومنع تبطيء صفحته المستخبية ورا المنظومة، فالفواتير المعلّم عليها تترحل وتتسجل بدل «البرنامج مقفول»",
  "files": [
   {
    "path": "main.js",
    "url": "https://odohanen.github.io/tax-report/desktop-shell/main.js",
-   "sha256": "c18c9972e3e515eb58c32f61a673c4002ce864233ea23a27a049f8063f105002"
+   "sha256": "fa489df6d20c8266395dc0e4c630694b928254b76fb7023b4bdcf5b7eab79237"
   },
   {
    "path": "preload-eta.js",

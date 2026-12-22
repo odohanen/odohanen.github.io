@@ -11,7 +11,7 @@ const crypto = require('crypto');
 // ولو في نسخة أحدث ينزّل ملفاته على نفسه أوتوماتيك ويطلب إعادة فتح
 // واحدة للتثبيت. برنامج الإقرار نفسه بيتحمّل من الرابط الدائم فبيتحدث
 // لوحده، والتحديث ده لهيكل التطبيق (المنظومة جوه/التشيك).
-const SHELL_VERSION = '1.0.6';
+const SHELL_VERSION = '1.0.7';
 const UPDATE_MANIFEST = 'https://odohanen.github.io/tax-report/desktop-shell.json';
 
 function verNewer(a, b) {
@@ -157,10 +157,13 @@ function createWindow() {
   const CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
   ses.setUserAgent(CHROME_UA);
 
-  appView = new WebContentsView({ webPreferences: { session: ses, contextIsolation: true, nodeIntegration: false } });
+  // خطوة 15: backgroundThrottling:false — صفحة البرنامج مستخبية ورا
+  // صفحة المنظومة أثناء الترحيل، فالمتصفح كان بيبطّأ مؤقتاتها
+  // والتأكيد ما بيوصلش، فيرجع «البرنامج مقفول» واتبعت 0 من 7.
+  appView = new WebContentsView({ webPreferences: { session: ses, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
   etaView = new WebContentsView({
     webPreferences: {
-      session: ses, contextIsolation: false, nodeIntegration: false, sandbox: false,
+      session: ses, contextIsolation: false, nodeIntegration: false, sandbox: false, backgroundThrottling: false,
       preload: path.join(__dirname, 'preload-eta.js')
     }
   });
@@ -209,29 +212,62 @@ function createWindow() {
   layout();
 }
 
-// تسليم فاتورة مرحّلة للبرنامج بنفس آلية الأصل: #eta-import + تأكيد #eta-ack
-function deliverToApp(payload) {
+// خطوة 15 (23 ديسمبر): الترحيل رجع «البرنامج مقفول — اتبعت 0 من 7»
+// لأن التسليم كان بحمولة ضخمة في عنوان الصفحة #eta-import ومهلة
+// تأكيد 9 ثواني بس، وصفحة البرنامج مستخبية ورا المنظومة فمؤقتاتها
+// متباطئة. الإصلاح: تسليم مباشر جوه صفحة البرنامج نفسها
+// (window.__etaDeliver) بلا عنوان، ومهلة 60 ثانية، ولو النسخة
+// المحملة قديمة من غير مستقبِل مباشر نعمل إعادة تحميل مرة ونعيد،
+// وطريق العنوان احتياطي أخير بمهلة 60 ثانية برضه.
+function deliverViaHash(item, ackId) {
   return new Promise((resolve) => {
-    const ackId = 'a' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
-    const item = Object.assign({ ackId }, payload);
     const base = (appView.webContents.getURL() || APP_URL).split('#')[0];
     const frag = '#eta-import=' + encodeURIComponent(JSON.stringify(item));
     appView.webContents.loadURL(base + frag).catch(() => {});
     const t0 = Date.now();
     (function poll() {
       const url = appView.webContents.getURL() || '';
-      const m = /[#&]eta-ack=([^:&]+):([a-z]+)/.exec(url);
-      if (m && decodeURIComponent(m[1]) === ackId) {
-        const ack = m[2];
+      const mm = /[#&]eta-ack=([^:&]+):([a-z]+)/.exec(url);
+      if (mm && decodeURIComponent(mm[1]) === ackId) {
+        const ack = mm[2];
         resolve(['added', 'dup', 'incomplete'].includes(ack)
           ? { ok: true, delivered: true, ack }
-          : { ok: false, delivered: false });
+          : { ok: false, delivered: false, ack });
         return;
       }
-      if (Date.now() - t0 > 9000) { resolve({ ok: false, delivered: false, queued: true }); return; }
+      if (Date.now() - t0 > 60000) { resolve({ ok: false, delivered: false, queued: true }); return; }
       setTimeout(poll, 400);
     })();
   });
+}
+
+async function deliverToApp(payload) {
+  const ackId = 'a' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+  const item = Object.assign({ ackId }, payload);
+  const callDirect = () => appView.webContents.executeJavaScript(
+    'window.__etaDeliver ? window.__etaDeliver(' + JSON.stringify(item) + ') : null', true);
+  try {
+    let ack = await Promise.race([
+      callDirect(),
+      new Promise((r) => setTimeout(() => r('__timeout'), 60000))
+    ]);
+    if (ack === null || ack === undefined) {
+      // نسخة محملة قديمة من غير مستقبِل مباشر: إعادة تحميل مرة وإعادة
+      await appView.webContents.loadURL(APP_URL).catch(() => {});
+      await new Promise((r) => setTimeout(r, 1500));
+      ack = await Promise.race([
+        callDirect(),
+        new Promise((r) => setTimeout(() => r('__timeout'), 60000))
+      ]);
+    }
+    if (ack && ack !== '__timeout') {
+      return ['added', 'dup', 'incomplete'].includes(ack)
+        ? { ok: true, delivered: true, ack }
+        : { ok: false, delivered: false, ack };
+    }
+    if (ack === '__timeout') return { ok: false, delivered: false, queued: true };
+  } catch (_) { /* نكمل بالاحتياطي */ }
+  return deliverViaHash(item, ackId);
 }
 
 ipcMain.handle('eta-msg', async (e, msg) => {
