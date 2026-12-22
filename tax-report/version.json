@@ -1,9 +1,9 @@
 {
- "versionName": "1.5.31",
- "versionCode": 1531,
- "size": 4525817,
- "sha256": "9441d319eadfd542feb7497338abef747b5e99743bc27ca1d52b4b754d79f60c",
+ "versionName": "1.5.32",
+ "versionCode": 1532,
+ "size": 4527712,
+ "sha256": "e7bb33453f851d4beb2f1d5b74898fa12a8473c46f38a0be2bdbfe426e446a2d",
  "appUrl": "https://odohanen.github.io/tax-report/",
- "notes": "رجوع فتح المنظومة كما نسخة أمين الأصلية (نافذة etaPortal) وإصلاح سحب الفواتير للنسخة المنشورة",
- "version": "1.5.31"
+ "notes": "إصلاح الترحيل: المعلّم عليها بمعرّفاتها عبر الصفحات لا صفحة العرض + فتح بدون اكستنشن",
+ "version": "1.5.32"
 }
