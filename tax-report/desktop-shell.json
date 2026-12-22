@@ -1,12 +1,12 @@
 {
- "version": "1.0.4",
+ "version": "1.0.5",
  "zipUrl": "https://odohanen.github.io/tax-report/download.html",
- "notes": "خطوة 9: نافذة عادية أصغر من الشاشة بأدوات ويندوز ظاهرة من فوق، بلا ملء شاشة",
+ "notes": "خطوة 11: أي تعديل ينزل يظهر زر «تحديث التطبيق» ويتحدث في مكانه من غير تحميل، والأيقونة ثابتة على سطح المكتب زي زاد المؤمن",
  "files": [
   {
    "path": "main.js",
    "url": "https://odohanen.github.io/tax-report/desktop-shell/main.js",
-   "sha256": "1c8b49ca0f8a2e215efcbccce594bda1d3dfed381647ef923a84d8b962a97cb9"
+   "sha256": "a72c3220027555664725c2e4b310b189b8dd260ed2090c8fa8583170d9a5634e"
   },
   {
    "path": "preload-eta.js",

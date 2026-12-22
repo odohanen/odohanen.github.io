@@ -11,7 +11,7 @@ const crypto = require('crypto');
 // ولو في نسخة أحدث ينزّل ملفاته على نفسه أوتوماتيك ويطلب إعادة فتح
 // واحدة للتثبيت. برنامج الإقرار نفسه بيتحمّل من الرابط الدائم فبيتحدث
 // لوحده، والتحديث ده لهيكل التطبيق (المنظومة جوه/التشيك).
-const SHELL_VERSION = '1.0.4';
+const SHELL_VERSION = '1.0.5';
 const UPDATE_MANIFEST = 'https://odohanen.github.io/tax-report/desktop-shell.json';
 
 function verNewer(a, b) {
@@ -59,9 +59,9 @@ async function checkForUpdate() {
       JSON.stringify({ version: man.version, files: man.files.map(f => ({ path: f.path })) }));
     const choice = await dialog.showMessageBox(win, {
       type: 'info', title: 'تحديث الإقرار الضريبي',
-      message: 'في تحديث جديد نزل على التطبيق أوتوماتيك (إصدار ' + man.version + ')',
-      detail: 'دوس «ثبّت وافتح من جديد» وهيتثبت ويفتح على طول، وبياناتك زي ما هي.',
-      buttons: ['ثبّت وافتح من جديد', 'بعدين'], defaultId: 0, cancelId: 1
+      message: 'في تحديث جديد للتطبيق (إصدار ' + man.version + ')',
+      detail: 'دوس زر «تحديث التطبيق» وهيتحدث في مكانه ويفتح على طول، من غير تحميل ولا فك ضغط، وبياناتك والأيقونة زي ما هي.',
+      buttons: ['🔄 تحديث التطبيق', 'بعدين'], defaultId: 0, cancelId: 1
     });
     if (choice.response === 0) { app.relaunch(); app.exit(0); }
   } catch (_) {}
@@ -322,11 +322,14 @@ function writeIconLog(lines) {
   } catch (_) {}
 }
 
+if (process.platform === 'win32') app.setAppUserModelId('com.tamer.taxreport');
 app.whenReady().then(() => {
   if (applyStagedUpdate()) { app.relaunch(); app.exit(0); return; }
   ensureDesktopIcon();
   createWindow();
   setTimeout(ensureDesktopIcon, 3000);
   setTimeout(checkForUpdate, 4000);
+  // خطوة 11: أي تعديل ينزل والتطبيق مفتوح يظهر زر «تحديث التطبيق»
+  setInterval(checkForUpdate, 30 * 60 * 1000);
 });
 app.on('window-all-closed', () => app.quit());

@@ -11,6 +11,7 @@
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" type="image/svg+xml" href="icon.svg" />
     <link rel="apple-touch-icon" href="icon-192.svg" />
+    <script>window.__deferredInstall=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredInstall=e;});</script>
     <title>الإقرار الضريبي الشهري</title>
     <style>
       :root{
@@ -1046,7 +1047,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.38</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.39</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -6274,31 +6275,106 @@ window.__portalInside=function(){
 
 <script>
 (function(){
+  /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
+     وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
+     بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
+  var APP_VERSION='1.5.39';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
-  /* خطوة 5: أيقونة على شاشة الكمبيوتر والتلفون — الزر يظهر تلقائيًا، ودوسة واحدة تنزّل الأيقونة */
-  var deferred=null;
+  function newer(a,b){
+    var pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);
+    for(var i=0;i<3;i++){ if((pa[i]||0)!==(pb[i]||0)) return (pa[i]||0)>(pb[i]||0); }
+    return false;
+  }
+  var latestSeen=null, banner=null;
+  function showUpdateBanner(ver){
+    if(banner) return;
+    banner=document.createElement('div');
+    banner.id='appUpdateBanner';
+    banner.style.cssText='position:fixed;top:0;left:0;right:0;z-index:100001;background:#052e22;color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:inherit;border-bottom:3px solid #c9a227;box-shadow:0 10px 30px rgba(0,0,0,.45)';
+    var t=document.createElement('span');
+    t.style.cssText='font-size:18px;font-weight:800';
+    t.textContent='في تحديث جديد للتطبيق (إصدار '+ver+')';
+    var btn=document.createElement('button');
+    btn.textContent='🔄 تحديث التطبيق';
+    btn.style.cssText='background:#16a34a;color:#fff;border:2px solid #bbf7d0;border-radius:12px;padding:12px 26px;font:800 18px inherit;cursor:pointer';
+    btn.onclick=function(){ applyUpdate(ver,btn); };
+    var later=document.createElement('button');
+    later.textContent='لاحقًا';
+    later.style.cssText='background:transparent;color:#f5d76e;border:1px solid #c9a227;border-radius:12px;padding:12px 18px;font:700 16px inherit;cursor:pointer';
+    later.onclick=function(){ banner.remove(); banner=null; };
+    banner.appendChild(t); banner.appendChild(btn); banner.appendChild(later);
+    document.body.appendChild(banner);
+  }
+  function applyUpdate(ver,btn){
+    if(btn){ btn.disabled=true; btn.textContent='جارٍ التحديث…'; }
+    try{
+      var snap={};
+      for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); snap[k]=localStorage.getItem(k); }
+      localStorage.setItem('tax-update-backup',JSON.stringify({at:new Date().toISOString(),from:APP_VERSION,to:ver,data:snap}));
+    }catch(e){}
+    var done=function(){
+      var u=location.pathname+'?v='+encodeURIComponent(ver)+'&t='+Date.now();
+      location.replace(u);
+    };
+    try{
+      var jobs=[];
+      if('caches' in window) jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));
+      if('serviceWorker' in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update();}));}));
+      Promise.all(jobs).then(done).catch(done);
+      setTimeout(done,2500);
+    }catch(e){ done(); }
+  }
+  function checkUpdate(manual){
+    if(!/^https?:$/.test(location.protocol)) return;
+    fetch('version.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(v){
+        if(!v) { if(manual) alert('مش قادر أفحص التحديث دلوقتي، جرّب تاني بعد شوية.'); return; }
+        var ver=v.versionName||v.version;
+        if(ver && newer(ver,APP_VERSION)){ latestSeen=ver; showUpdateBanner(ver); }
+        else if(manual) alert('أنت على أحدث إصدار ('+APP_VERSION+') ✅ مفيش تحديث جديد.');
+      })
+      .catch(function(){ if(manual) alert('مش قادر أفحص التحديث دلوقتي، جرّب تاني بعد شوية.'); });
+  }
+  /* زر تحديث دائم وواضح: دوسة واحدة تفحص، ولو في تعديل يظهر زر التحديث */
+  var ub=document.createElement('button');
+  ub.id='appUpdateBtn';
+  ub.textContent='🔄 تحديث التطبيق';
+  ub.style.cssText='position:fixed;bottom:18px;inset-inline-end:18px;z-index:9999;background:linear-gradient(135deg,#92400e,#d97706);color:#fff;border:0;border-radius:14px;padding:13px 20px;font:700 15px inherit;box-shadow:0 14px 34px -10px rgba(0,0,0,.55);cursor:pointer';
+  ub.onclick=function(){
+    if(latestSeen && newer(latestSeen,APP_VERSION)){ showUpdateBanner(latestSeen); return; }
+    ub.textContent='جارٍ فحص التحديث…';
+    checkUpdate(true);
+    setTimeout(function(){ ub.textContent='🔄 تحديث التطبيق'; },1800);
+  };
+  document.body.appendChild(ub);
+  checkUpdate(false);
+  setInterval(function(){ checkUpdate(false); },5*60*1000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) checkUpdate(false); });
+  window.addEventListener('focus',function(){ checkUpdate(false); });
+
+  /* تثبيت الأيقونة زي زاد المؤمن: زر واحد، دوسة واحدة، والأيقونة
+     تثبت على شاشة الكمبيوتر/التلفون وتفتح التطبيق منها على طول */
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
   if(!standalone && !window.__taxDesktopApp){
     var b=document.createElement('button');
     b.id='installIconBtn';
-    b.textContent='⬇ نزّل الأيقونة على الشاشة';
+    b.textContent='📲 ثبّت أيقونة التطبيق';
     b.style.cssText='position:fixed;bottom:18px;inset-inline-start:18px;z-index:9999;background:linear-gradient(135deg,#065f46,#059669);color:#fff;border:0;border-radius:14px;padding:13px 20px;font:700 15px inherit;box-shadow:0 14px 34px -10px rgba(0,0,0,.55);cursor:pointer';
     b.onclick=function(){
-      if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){ deferred=null; }); return; }
+      var d=window.__deferredInstall;
+      if(d){ d.prompt(); d.userChoice.then(function(c){ window.__deferredInstall=null; if(c&&c.outcome==='accepted') b.remove(); }); return; }
       var ua=navigator.userAgent||'';
       var msg=/iPhone|iPad|iPod/.test(ua)
-        ? 'دوس زر المشاركة ⬆ تحت، وبعدين «إضافة إلى الشاشة الرئيسية» — هتنزل أيقونة الإقرار على شاشة تلفونك.'
-        : 'دوس ⋮ فوق في المتصفح، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» — هتنزل أيقونة الإقرار على شاشتك.';
+        ? 'دوس زر المشاركة ⬆ تحت، وبعدين «إضافة إلى الشاشة الرئيسية» — هتثبت أيقونة الإقرار على شاشة تلفونك زي زاد المؤمن.'
+        : 'دوس ⋮ فوق في المتصفح، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» — هتثبت أيقونة الإقرار على شاشتك زي زاد المؤمن.';
       alert(msg);
     };
     document.body.appendChild(b);
-    window.addEventListener('appinstalled',function(){ b.remove(); });
+    window.addEventListener('appinstalled',function(){ b.remove(); alert('اتثبتت أيقونة الإقرار على شاشتك ✅ افتح التطبيق منها على طول، وأي تعديل هيظهر لك زر «تحديث التطبيق».'); });
   }
-  window.addEventListener('beforeinstallprompt',function(e){
-    e.preventDefault(); deferred=e;
-  });
 })();
 </script>
 </body>
