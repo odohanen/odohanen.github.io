@@ -1,8 +1,8 @@
 {
-  "versionName": "1.5.27",
-  "versionCode": 1527,
-  "size": 4515463,
-  "sha256": "91d190193943468ccb692f9be24b76d197d1b6053d18a727ac525879f9f09c84",
+  "versionName": "1.5.28",
+  "versionCode": 1528,
+  "size": 4515547,
+  "sha256": "ee8746113dfcd1f226edf19ca34a860f0f986bea5dd3b41801b88ca13e95bb86",
   "appUrl": "https://odohanen.github.io/tax-report/",
-  "notes": "المنظومة تفتح جوه التطبيق + إصلاح التثبيت"
+  "notes": "إصلاح بياض إطار المنظومة جوه التطبيق"
 }
