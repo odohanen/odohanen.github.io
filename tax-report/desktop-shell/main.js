@@ -2,7 +2,7 @@
 // نافذة واحدة، برنامج الإقرار فيها، وزر فتح المنظومة يفتحها
 // في عرض مدمج داخل نفس النافذة (لا نافذة خارجية)، وكود
 // التشيك المنظم يُحقن داخليًا بلا اكستنشن خارجي.
-const { app, BrowserWindow, WebContentsView, ipcMain, session, shell, dialog, net } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, session, shell, dialog, net, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -11,7 +11,7 @@ const crypto = require('crypto');
 // ولو في نسخة أحدث ينزّل ملفاته على نفسه أوتوماتيك ويطلب إعادة فتح
 // واحدة للتثبيت. برنامج الإقرار نفسه بيتحمّل من الرابط الدائم فبيتحدث
 // لوحده، والتحديث ده لهيكل التطبيق (المنظومة جوه/التشيك).
-const SHELL_VERSION = '1.0.3';
+const SHELL_VERSION = '1.0.4';
 const UPDATE_MANIFEST = 'https://odohanen.github.io/tax-report/desktop-shell.json';
 
 function verNewer(a, b) {
@@ -96,11 +96,33 @@ function hideEta() {
 }
 
 function createWindow() {
+  // خطوة 9 (23 ديسمبر): تامر قال التطبيق بيفتح على كل الشاشة
+  // والأدوات اللي فوق مش باينة. النافذة عادية أصغر من الشاشة
+  // بهامش واضح حوالينها، في النص، بإطار ويندوز وأدواته (تصغير/
+  // تكبير/إغلاق وشريط القوائم) ظاهرة من فوق دائمًا، ولا ملء شاشة
+  // ولا تكبير تلقائي عند الفتح.
+  const wa = screen.getPrimaryDisplay().workAreaSize;
   win = new BrowserWindow({
-    width: 1400, height: 900, autoHideMenuBar: true,
+    width: Math.min(1280, Math.max(900, wa.width - 120)),
+    height: Math.min(820, Math.max(600, wa.height - 120)),
+    center: true,
+    frame: true,
+    autoHideMenuBar: false,
+    fullscreen: false,
+    fullscreenable: false,
+    maximizable: true,
+    minimizable: true,
+    closable: true,
+    show: false,
     title: 'الإقرار الضريبي الشهري',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false }
+  });
+  win.once('ready-to-show', () => {
+    if (win.isFullScreen()) win.setFullScreen(false);
+    if (win.isMaximized()) win.unmaximize();
+    win.center();
+    win.show();
   });
 
   const ses = session.fromPartition('persist:tax-report');

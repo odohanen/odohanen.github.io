@@ -1,12 +1,12 @@
 {
- "version": "1.0.3",
+ "version": "1.0.4",
  "zipUrl": "https://odohanen.github.io/tax-report/download.html",
- "notes": "خطوة 8: إصلاح التثبيت/الأيقونة بلا PowerShell ولا مسارات عربية — الاختصار Tax Report.lnk بواجهة ويندوز الأصلية فقط",
+ "notes": "خطوة 9: نافذة عادية أصغر من الشاشة بأدوات ويندوز ظاهرة من فوق، بلا ملء شاشة",
  "files": [
   {
    "path": "main.js",
    "url": "https://odohanen.github.io/tax-report/desktop-shell/main.js",
-   "sha256": "81b530fa621e2ae15e9e684390aa4183913b800bbdca4fdb602db775db9638c2"
+   "sha256": "1c8b49ca0f8a2e215efcbccce594bda1d3dfed381647ef923a84d8b962a97cb9"
   },
   {
    "path": "preload-eta.js",
