@@ -8,9 +8,9 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="الإقرار الضريبي" />
-    <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="icon" type="image/png" href="icons/favicon.png" />
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="apple-touch-icon" href="icon-192.svg" />
     <title>الإقرار الضريبي الشهري</title>
     <style>
       :root{
@@ -1046,7 +1046,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.17</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.36</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -1084,7 +1084,8 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <!-- month navigation -->
         <div class="monthbar">
           <button class="nav-btn" id="prevMonth" aria-label="الشهر السابق">‹</button>
-          <select id="monthSelect" aria-label="اختيار الشهر"></select>
+          <select id="monthPick" aria-label="اختيار الشهر" title="اختر الشهر"></select>
+          <select id="yearPick" aria-label="اختيار السنة" title="اختر السنة"></select>
           <button class="nav-btn" id="nextMonth" aria-label="الشهر التالي">›</button>
           <button class="btn-new-month" id="newMonthBtn">+ شهر جديد</button>
           <span class="chip open" id="monthStatus">مفتوح – لسه ما اعتمدتوش</span>
@@ -1735,10 +1736,20 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
       var openSections = { einvoice:true, purchases:true, ereceipt:true, returns:true };
 
       function renderMonthBar(){
-        var sel = $("monthSelect"), months = monthList();
-        sel.innerHTML = months.map(function(mk){
-          return '<option value="'+mk+'"'+(mk===store.currentMonth?" selected":"")+'>'+monthLabel(mk)+'</option>';
+        /* خطوة 5: اختيار الشهر والسنة معًا — أي شهر في أي سنة، حتى لو لسه ما اتعملش */
+        var parts = store.currentMonth.split("-"), curY = parseInt(parts[0],10), curM = parseInt(parts[1],10);
+        var years = monthList().map(function(mk){ return parseInt(mk.split("-")[0],10); });
+        var nowY = new Date().getFullYear();
+        var minY = Math.min.apply(null, years.concat([curY, nowY-5]));
+        var maxY = Math.max.apply(null, years.concat([curY, nowY+2]));
+        $("monthPick").innerHTML = MONTH_NAMES.map(function(name,i){
+          var v = String(i+1).padStart(2,"0");
+          return '<option value="'+v+'"'+(i+1===curM?" selected":"")+'>'+name+'</option>';
         }).join("");
+        var yOpts = "";
+        for (var y=minY; y<=maxY; y++)
+          yOpts += '<option value="'+y+'"'+(y===curY?" selected":"")+'>'+y+'</option>';
+        $("yearPick").innerHTML = yOpts;
         var st = $("monthStatus");
         if (isClosed(store.currentMonth)) {
           st.className = "chip closed"; st.textContent = "معتمد ومقفول 🔒";
@@ -2157,7 +2168,9 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
       });
 
       /* ================= تنقل الشهور ================= */
-      $("monthSelect").addEventListener("change", function(){ store.currentMonth = this.value; save(); render(); });
+      function pickMonthYear(){ gotoMonth($("yearPick").value + "-" + $("monthPick").value); }
+      $("monthPick").addEventListener("change", pickMonthYear);
+      $("yearPick").addEventListener("change", pickMonthYear);
       function gotoMonth(mk){
         if (!store.months[mk]) store.months[mk] = { closed:false };
         store.currentMonth = mk; save(); render();
@@ -6175,14 +6188,27 @@ window.__portalInside=function(){
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
+  /* خطوة 5: أيقونة على شاشة الكمبيوتر والتلفون — الزر يظهر تلقائيًا، ودوسة واحدة تنزّل الأيقونة */
   var deferred=null;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if(!standalone && !window.__taxDesktopApp){
+    var b=document.createElement('button');
+    b.id='installIconBtn';
+    b.textContent='⬇ نزّل الأيقونة على الشاشة';
+    b.style.cssText='position:fixed;bottom:18px;inset-inline-start:18px;z-index:9999;background:linear-gradient(135deg,#065f46,#059669);color:#fff;border:0;border-radius:14px;padding:13px 20px;font:700 15px inherit;box-shadow:0 14px 34px -10px rgba(0,0,0,.55);cursor:pointer';
+    b.onclick=function(){
+      if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){ deferred=null; }); return; }
+      var ua=navigator.userAgent||'';
+      var msg=/iPhone|iPad|iPod/.test(ua)
+        ? 'دوس زر المشاركة ⬆ تحت، وبعدين «إضافة إلى الشاشة الرئيسية» — هتنزل أيقونة الإقرار على شاشة تلفونك.'
+        : 'دوس ⋮ فوق في المتصفح، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» — هتنزل أيقونة الإقرار على شاشتك.';
+      alert(msg);
+    };
+    document.body.appendChild(b);
+    window.addEventListener('appinstalled',function(){ b.remove(); });
+  }
   window.addEventListener('beforeinstallprompt',function(e){
     e.preventDefault(); deferred=e;
-    var b=document.createElement('button');
-    b.textContent='⬇ تثبيت على سطح المكتب';
-    b.style.cssText='position:fixed;bottom:18px;inset-inline-start:18px;z-index:9999;background:linear-gradient(135deg,#065f46,#059669);color:#fff;border:0;border-radius:14px;padding:13px 20px;font:700 15px inherit;box-shadow:0 14px 34px -10px rgba(0,0,0,.55);cursor:pointer';
-    b.onclick=function(){b.remove();deferred.prompt();deferred=null;};
-    document.body.appendChild(b);
   });
 })();
 </script>

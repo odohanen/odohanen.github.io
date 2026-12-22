@@ -1,6 +1,6 @@
 /* Service worker — network-first so app updates always arrive fresh;
    cache only as offline fallback. Never cache version.json. */
-var CACHE='tax-report-v1.5.34';
+var CACHE='tax-report-v1.5.36';
 self.addEventListener('install',function(e){self.skipWaiting();});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k!==CACHE?caches.delete(k):null;}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener('fetch',function(e){
