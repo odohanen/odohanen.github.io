@@ -1,8 +1,8 @@
 {
- "versionName": "1.5.29",
- "versionCode": 1529,
- "size": 4515916,
- "sha256": "1ebd2f765b73fc1a399ec67eda5a13b2e68f8b7a0f1f52a1cef8c9bae5781d9e",
+ "versionName": "1.5.30",
+ "versionCode": 1530,
+ "size": 4527983,
+ "sha256": "3d0be4fab656b70398d141ca0c55ebdc9ff2560647d5d6835793c213d656c036",
  "appUrl": "https://odohanen.github.io/tax-report/",
- "notes": "تفعيل جلسة المنظومة جوه الإطار وفتحها في نافذة بنفس الجلسة عند البياض"
+ "notes": "حل جذري من غير اكستنشن: بوكماركلت تشيك المنظومة وحزمة استيراد واحدة"
 }
