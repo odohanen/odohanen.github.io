@@ -1047,7 +1047,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.43</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.44</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -2839,6 +2839,137 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         return items.join(" ؛ ");
       }
 
+
+      /* ===== خطوة 16: قراءة ذكية موحدة + توجيه تلقائي =====
+         Gemini Vision (gemini-2.5-flash) عند وجود مفتاح محفوظ على جهاز
+         المستخدم فقط واتصال بالإنترنت؛ وبدونه أو عند انقطاعه يعمل OCR
+         المحلي بعد Crop + Grayscale + Contrast. لا يوجد أي مفتاح داخل
+         النسخة المنشورة. */
+      var SMART_DOC_LABELS = {
+        taxcard:"بطاقة ضريبية", einvoice:"فاتورة بيع إلكترونية",
+        ereceipt:"إيصال بيع إلكتروني", purchases:"فاتورة مشتريات",
+        returns:"مرتجع بيع", purchreturns:"مرتجع شراء", unknown:"مستند"
+      };
+      function smartDigits(v){ return normText(String(v==null?"":v)); }
+      function smartClassifyText(raw, cand){
+        cand = cand || {};
+        var t = normText(String(raw||"") + " " + (cand.desc||"") + " " + (cand.srcLabel||"")).toLowerCase();
+        var own = ownReg();
+        var iss = cand.etaIssuer && String(cand.etaIssuer.reg||"").replace(/\D/g,"");
+        var rec = cand.etaReceiver && String(cand.etaReceiver.reg||"").replace(/\D/g,"");
+        var kind = "", sec = "";
+        if (/(بطاقه ضريبيه|مصلحه الضرائب المصريه|كود النشاط|تاريخ انتهاء البطاقة|تاريخ انتهاء البطاقه)/.test(t) &&
+            !/(فاتوره|ايصال|اشعار دائن)/.test(t)) {
+          kind="taxcard"; sec="settings";
+        } else if (/(مرتجع مشتريات|اشعار دائن مشتريات|credit note.*purchase|purchase return)/.test(t) ||
+                   (cand.docType==="C" && own && rec===own && iss && iss!==own)) {
+          kind="purchreturns"; sec="purchreturns";
+        } else if (/(مرتجع مبيعات|مرتجع بيع|اشعار دائن|credit note|sales return)/.test(t) || cand.docType==="C") {
+          kind="returns"; sec="returns";
+        } else if (/(ايصال الكتروني|ايصال بيع|receipt)/.test(t) || cand.docType==="R" || cand.sec==="ereceipt") {
+          kind="ereceipt"; sec="ereceipt";
+        } else if (/(فاتوره مشتريات|مشتريات|purchase invoice)/.test(t) ||
+                   (own && rec===own && iss && iss!==own)) {
+          kind="purchases"; sec="purchases";
+        } else if (/(فاتوره الكترونيه|فاتوره بيع|فاتوره مبيعات|sales invoice|electronic invoice)/.test(t) ||
+                   (own && iss===own && rec && rec!==own)) {
+          kind="einvoice"; sec="einvoice";
+        }
+        if (kind) {
+          cand.docKind=kind; cand.docKindLabel=SMART_DOC_LABELS[kind];
+          if (sec && sec!=="settings") cand.sec=sec;
+          cand.routeConfidence = (iss||rec) ? 96 : 88;
+        }
+        var qr = String(raw||"").match(/https?:\/\/[^\s"'<>]+/i) ||
+                 String(raw||"").match(/\b[A-Z0-9]{24,40}\b/);
+        if (qr) cand.qrText = qr[0];
+        return cand;
+      }
+      function smartRouteCand(c, fallbackSec){
+        if (!c) return c;
+        smartClassifyText(c.rawText||c.ocrText||"", c);
+        if (c.docKind==="taxcard") c.sec="settings";
+        if (!c.sec && fallbackSec && fallbackSec!=="smart" && fallbackSec!=="eta") c.sec=fallbackSec;
+        if (!c.sec) c.sec="einvoice";
+        if (!c.docKind) { c.docKind=c.sec; c.docKindLabel=SMART_DOC_LABELS[c.sec]||"مستند"; }
+        if ((c.sec==="purchases"||c.sec==="purchreturns") && c.etaIssuer && c.etaIssuer.name) {
+          c.name=c.etaIssuer.name; c.reg=c.etaIssuer.reg||c.reg; c.addr=c.etaIssuer.addr||c.addr||"";
+        } else if ((c.sec==="einvoice"||c.sec==="ereceipt"||c.sec==="returns") && c.etaReceiver && c.etaReceiver.name) {
+          c.name=c.etaReceiver.name; c.reg=c.etaReceiver.reg||c.reg; c.addr=c.etaReceiver.addr||c.addr||"";
+        }
+        c.routeMonth = c.date ? c.date.slice(0,7) : "";
+        c.routeMessage = "تم التعرف على المستند: " + (c.docKindLabel||"مستند") +
+          (c.routeMonth ? " — شهر " + monthLabel(c.routeMonth).replace(/^شهر /,"") : " — راجع التاريخ") +
+          " — القسم: " + (c.sec==="settings" ? "بيانات الشركة والبطاقة الضريبية" : secOf(c.sec).title);
+        return c;
+      }
+      function smartGeminiKey(){
+        try { return (localStorage.getItem("eqrar-gemini-key-v1")||"").trim(); }
+        catch(e){ return ""; }
+      }
+      function smartGeminiRead(dataUrl, mode){
+        var key = smartGeminiKey();
+        if (!key || !navigator.onLine || !dataUrl) return Promise.reject(new Error("gemini-unavailable"));
+        var b64 = String(dataUrl).split(",")[1] || "";
+        var prompt = mode==="taxcard"
+          ? "اقرأ صورة البطاقة الضريبية المصرية بدقة. أعد JSON فقط دون شرح بالمفاتيح: company, owner, reg, taxCard, commercialReg, activityStart, taxCardIssue, taxCardExpiry, activityCode, activityType, taxOffice, address. التواريخ YYYY-MM-DD، والأرقام إنجليزية 123، ولا تخترع أي قيمة غير مقروءة؛ اتركها فارغة."
+          : "اقرأ هذا المستند الضريبي المصري (فاتورة/إيصال/مرتجع) بدقة، عربي وأرقام هندية ١٢٣ وإنجليزية 123 وQR إن وجد. أعد JSON فقط دون شرح بالمفاتيح: docKind (einvoice أو ereceipt أو purchases أو returns أو purchreturns أو taxcard), date (YYYY-MM-DD), num, name, reg, addr, net, vat, total, desc, issuerName, issuerReg, receiverName, receiverReg, qrText, company, owner, taxCard, commercialReg, activityStart, taxCardIssue, taxCardExpiry, activityCode, activityType, taxOffice. لا تخترع قيمًا غير مقروءة؛ اتركها فارغة أو null.";
+        function callModel(model){
+          return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent", {
+            method:"POST",
+            headers:{"Content-Type":"application/json","x-goog-api-key":key},
+            body:JSON.stringify({contents:[{parts:[
+              {text:prompt},
+              {inline_data:{mime_type:"image/jpeg",data:b64}}
+            ]}],generationConfig:{temperature:0,responseMimeType:"application/json"}})
+          }).then(function(r){
+            if (!r.ok) throw new Error("gemini-"+r.status);
+            return r.json();
+          });
+        }
+        /* الأساسي كما هو مطلوب؛ لو Google أوقفه على المفتاح أو كان مضغوطًا
+           نجرّب البديل الرسمي الأحدث بدل ما القراءة تقع كلها. */
+        return callModel("gemini-2.5-flash").catch(function(e){
+          if (/gemini-(404|503)/.test(String(e&&e.message))) return callModel("gemini-3.5-flash-lite");
+          throw e;
+        }).then(function(j){
+          var txt = (((j.candidates||[])[0]||{}).content||{}).parts || [];
+          txt = txt.map(function(x){return x.text||"";}).join("");
+          var m = txt.match(/\{[\s\S]*\}/);
+          if (!m) throw new Error("gemini-json");
+          return JSON.parse(m[0]);
+        });
+      }
+      function smartCandFromGemini(g, fallback){
+        var c = fallback || blankCand();
+        if (!g) return c;
+        c.date = parseDateVal(g.date) || c.date || "";
+        c.num = String(g.num||c.num||"");
+        c.name = String(g.name||c.name||"");
+        c.reg = String(g.reg||c.reg||"").replace(/\D/g,"");
+        c.addr = String(g.addr||c.addr||"");
+        c.desc = String(g.desc||c.desc||"");
+        var net=parseAmt(g.net), vat=parseAmt(g.vat), total=parseAmt(g.total);
+        if (!isNaN(net)) c.net=net;
+        if (!isNaN(vat)) c.vat=vat;
+        if (isNaN(c.net) && !isNaN(total)) c.net=r2(total/(1+vatRate()/100));
+        if ((c.vat==null||isNaN(c.vat)) && !isNaN(total) && !isNaN(c.net)) c.vat=r2(total-c.net);
+        c.etaIssuer={name:String(g.issuerName||""),reg:String(g.issuerReg||"").replace(/\D/g,""),addr:""};
+        c.etaReceiver={name:String(g.receiverName||""),reg:String(g.receiverReg||"").replace(/\D/g,""),addr:""};
+        if (g.qrText) c.qrText=String(g.qrText);
+        c.taxCardData={company:g.company||"",owner:g.owner||"",reg:String(g.reg||g.taxCard||"").replace(/\D/g,""),
+          taxCard:String(g.taxCard||g.reg||"").replace(/\D/g,""),commercialReg:String(g.commercialReg||""),
+          start:parseDateVal(g.activityStart),issue:parseDateVal(g.taxCardIssue),
+          expiry:parseDateVal(g.taxCardExpiry),code:String(g.activityCode||""),
+          type:g.activityType||"",office:g.taxOffice||"",address:g.addr||""};
+        if (g.docKind && SMART_DOC_LABELS[g.docKind]) {
+          c.docKind=g.docKind; c.docKindLabel=SMART_DOC_LABELS[g.docKind];
+          if (g.docKind!=="taxcard") c.sec=g.docKind;
+        }
+        c.confidence=95; c.smartEngine="Gemini Vision · gemini-2.5-flash";
+        return smartRouteCand(c, c.sec);
+      }
+
       /* ---------- قواعد قراءة الفاتورة الإلكترونية المصرية ---------- */
       function parseInvoiceText(raw){
         var orig = String(raw||""), t = normText(orig), m;
@@ -2908,7 +3039,8 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         if (!out.name) out.missing.push("name");
         if (!out.num) out.missing.push("num");
         if (isNaN(out.net)) out.missing.push("net");
-        return out;
+        out.rawText = orig;
+        return smartRouteCand(out, out.sec);
       }
       function blankCand(){
         return { date:"", name:"", reg:"", num:"", desc:"", net:NaN, vat:NaN, img:"", confidence:null, missing:["date","name","num","net"] };
@@ -2989,9 +3121,9 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         if (c.img) flex += '<div class="rev-img"><img src="'+c.img+'" data-rev-img="'+i+'" alt="صورة الفاتورة" />' +
           (c.confidence!=null ? '<div class="conf">ثقة القراءة: <span class="num">'+c.confidence+'%</span></div>' : "") + '</div>';
         flex += '<div class="rev-fields">' +
-          (revSec==="eta" ? '<div class="field wide"><label>توجيه المستند إلى قسم</label><select data-i="'+i+'" data-f="sec">' +
+          ('<div class="field wide"><label>توجيه المستند إلى قسم</label><select data-i="'+i+'" data-f="sec">' +
             SECTIONS.map(function(x){ return '<option value="'+x.key+'"'+((c.sec||"einvoice")===x.key?" selected":"")+'>'+esc(x.title)+'</option>'; }).join("") +
-            '</select></div>' : "") +
+            '</select></div>') +
           revFld(i, "date", "التاريخ", c.date, "date", c) +
           revFld(i, "num", s.numLabel, c.num, "text", c) +
           revFld(i, "name", "الاسم (الشركة / العميل)", c.name, "text", c, true) +
@@ -3004,6 +3136,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         return '<div class="rev-card'+(c.include?"":" off")+((revShowErrors && c.include && c.missing.length)?" invalid":"")+'" data-card="'+i+'">' +
           '<div class="rev-top"><span class="rev-src">'+esc(c.srcLabel||"قيد مستورد")+'</span>' +
           '<span class="rev-status">'+statusHtml(c, i)+'</span>' +
+          (c.routeMessage ? '<div class="rev-warn" style="background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.45)">✅ '+esc(c.routeMessage)+' — الخانات قابلة للمراجعة والتعديل قبل الحفظ.</div>' : "") +
           '<label class="rev-include"><input type="checkbox" data-i="'+i+'" data-f="include"'+
             (c.include?" checked":"")+' /> تضمين هذا المستند</label>' +
           '<button class="rev-x" data-rev-remove="'+i+'">استبعاد</button></div>' +
@@ -3023,10 +3156,29 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         $("revSave").disabled = !n;
       }
       function openReview(secKey, cands, srcTitle){
+        cands = (cands||[]).map(function(c){ return smartRouteCand(c, secKey); });
+        var cards = cands.filter(function(c){ return c.docKind==="taxcard"; });
+        if (cards.length) {
+          cards.forEach(function(c){
+            var data = c.taxCardData || parseTaxCardText(c.rawText||c.ocrText||"");
+            if (!data.company && c.name) data.company=c.name;
+            fillFromTaxCard("settings", data);
+            fillFromTaxCard("gate", data);
+          });
+          toast("تم التعرف على المستند: بطاقة ضريبية — اتوجّهت لبيانات الشركة والبطاقة الضريبية، راجع الخانات قبل الحفظ ✅");
+          cands = cands.filter(function(c){ return c.docKind!=="taxcard"; });
+          if (!cands.length) {
+            var sc=document.getElementById("settingsCard");
+            if (sc) sc.scrollIntoView({behavior:"smooth",block:"start"});
+            return;
+          }
+        }
         revSec = secKey; revCands = cands; revShowErrors = false;
         revCands.forEach(function(c, i){ c.dupOk = false; refreshCandState(c, i); });
-        $("revTitle").textContent = "مراجعة القيود المستوردة — " + (secKey==="eta" ? "بوابة الفواتير الإلكترونية (وجّه كل مستند لقسمه)" : secOf(secKey).title);
-        $("revSub").textContent = srcTitle + " · " + cands.length + " قيد — راجع الحقول وصحّح أي خطأ قبل الحفظ؛ كل قيد يُحفظ في شهر تاريخه.";
+        $("revTitle").textContent = "مراجعة القيود المستوردة — قراءة ذكية وتوجيه تلقائي";
+        $("revSub").textContent = srcTitle + " · " + cands.length + " قيد — " +
+          cands.map(function(c){ return c.routeMessage; }).join(" · ") +
+          " — راجع الحقول وصحّح أي خطأ قبل الحفظ؛ كل قيد يُحفظ في شهر تاريخه وقسمه.";
         renderRevList();
         $("reviewOverlay").classList.add("show");
       }
@@ -3131,9 +3283,12 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
           var wb = window.XLSX.read(new Uint8Array(buf), { type:"array", cellDates:true });
           var ws = wb.Sheets[wb.SheetNames[0]];
           var rows = window.XLSX.utils.sheet_to_json(ws, { header:1, defval:null, raw:true });
-          var cands = sheetToCands(rows);
+          var cands = sheetToCands(rows).map(function(c){
+            c.srcLabel = "شيت Excel — " + file.name + " · " + (c.srcLabel||"");
+            return smartRouteCand(c, secKey);
+          });
           if (!cands.length) { toast("لم يتم العثور على قيود صالحة في هذا الشيت", true); return; }
-          openReview(secKey, cands, "شيت Excel — " + file.name);
+          openReview("smart", cands, "شيت Excel — " + file.name);
         }).catch(function(){ toast("تعذّرت قراءة ملف الشيت", true); });
       }
       function sheetToCands(rows){
@@ -3221,7 +3376,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         function next(){
           if (i>=files.length) {
             hideProc();
-            if (cands.length) openReview(secKey, cands, "فواتير PDF");
+            if (cands.length) openReview("smart", cands, "فواتير PDF");
             else toast("تعذّرت قراءة الملفات", true);
             return;
           }
@@ -3240,6 +3395,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
           }).then(function(text){
             var cand = parseInvoiceText(text);
             cand.src = "pdf"; cand.srcLabel = f.name;
+            cand = smartRouteCand(cand, secKey);
             if (!text || text.trim().length<10) cand.noText = true;
             cands.push(cand);
             procLogLine((cand.noText ? "⚠ " : "✓ ") + f.name + (cand.num ? " — فاتورة " + cand.num : ""));
@@ -3264,14 +3420,43 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
         return cv;
       }
+      function enhancedOcrCanvas(img){
+        var src = scaledCanvas(img, 2400);
+        var ctx = src.getContext("2d", {willReadFrequently:true});
+        var w=src.width, h=src.height;
+        try {
+          var data=ctx.getImageData(0,0,w,h), px=data.data;
+          var minX=w,minY=h,maxX=0,maxY=0,step=Math.max(1,Math.floor(Math.min(w,h)/400));
+          for (var y=0;y<h;y+=step) for (var x=0;x<w;x+=step) {
+            var i=(y*w+x)*4, lum=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
+            if (lum<235) { if(x<minX)minX=x; if(y<minY)minY=y; if(x>maxX)maxX=x; if(y>maxY)maxY=y; }
+          }
+          var pad=Math.round(Math.min(w,h)*0.02);
+          minX=Math.max(0,minX-pad); minY=Math.max(0,minY-pad);
+          maxX=Math.min(w-1,maxX+pad); maxY=Math.min(h-1,maxY+pad);
+          var cw=Math.max(1,maxX-minX+1), ch=Math.max(1,maxY-minY+1);
+          var out=document.createElement("canvas"); out.width=cw; out.height=ch;
+          var octx=out.getContext("2d",{willReadFrequently:true});
+          octx.drawImage(src,minX,minY,cw,ch,0,0,cw,ch);
+          var od=octx.getImageData(0,0,cw,ch), op=od.data;
+          for (var j=0;j<op.length;j+=4) {
+            var g=0.299*op[j]+0.587*op[j+1]+0.114*op[j+2];
+            g=Math.max(0,Math.min(255,(g-128)*1.35+128));
+            op[j]=op[j+1]=op[j+2]=g;
+          }
+          octx.putImageData(od,0,0);
+          return out;
+        } catch(e){ return src; }
+      }
       function imagePrep(file){
         return new Promise(function(resolve, reject){
           var url = URL.createObjectURL(file), img = new Image();
           img.onload = function(){
             try {
-              var big = scaledCanvas(img, 2200), small = scaledCanvas(img, 1100);
+              var big = enhancedOcrCanvas(img), small = scaledCanvas(img, 1100), gem = scaledCanvas(img, 1800);
               URL.revokeObjectURL(url);
-              resolve({ ocr:big, dataUrl:small.toDataURL("image/jpeg", 0.8) });
+              resolve({ ocr:big, dataUrl:small.toDataURL("image/jpeg", 0.82),
+                        geminiDataUrl:gem.toDataURL("image/jpeg", 0.88) });
             } catch(e){ reject(e); }
           };
           img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("decode")); };
@@ -3285,15 +3470,21 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         function manualBatch(){
           var i = 0;
           function nx(){
-            if (i>=files.length) { hideProc(); openReview(secKey, cands, "صور الفواتير"); return; }
+            if (i>=files.length) { hideProc(); openReview("smart", cands, "صور المستندات"); return; }
             var f = files[i]; i++;
             setProc(i/files.length, "تجهيز الصورة " + i + " من " + files.length + " للإدخال اليدوي");
             imagePrep(f).then(function(prep){
-              var cand = blankCand(); cand.ocrFailed = true; cand.src = "img"; cand.srcLabel = f.name; cand.img = prep.dataUrl;
-              cands.push(cand); nx();
+              return smartGeminiRead(prep.geminiDataUrl, "doc").then(function(g){
+                var cand = smartCandFromGemini(g, blankCand());
+                cand.src="img"; cand.srcLabel=f.name; cand.img=prep.dataUrl;
+                cands.push(smartRouteCand(cand, secKey)); nx();
+              }).catch(function(){
+                var cand = blankCand(); cand.ocrFailed = true; cand.src = "img"; cand.srcLabel = f.name; cand.img = prep.dataUrl;
+                cands.push(smartRouteCand(cand, secKey)); nx();
+              });
             }).catch(function(){
               var cand = blankCand(); cand.ocrFailed = true; cand.src = "img"; cand.srcLabel = f.name;
-              cands.push(cand); nx();
+              cands.push(smartRouteCand(cand, secKey)); nx();
             });
           }
           nx();
@@ -3314,19 +3505,25 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
             if (i>=files.length) {
               worker.terminate();
               hideProc();
-              openReview(secKey, cands, "صور الفواتير");
+              openReview("smart", cands, "صور المستندات");
               return;
             }
             var f = files[i]; i++;
             setProc((i-1)/files.length, "صورة " + i + " من " + files.length + ": " + f.name);
             imagePrep(f).then(function(prep){
               var cand;
-              return worker.recognize(prep.ocr).then(function(res){
-                cand = parseInvoiceText(res.data.text||"");
-                cand.confidence = Math.round(res.data.confidence||0);
+              return smartGeminiRead(prep.geminiDataUrl, "doc").then(function(g){
+                cand = smartCandFromGemini(g, blankCand());
               }).catch(function(){
-                cand = blankCand(); cand.ocrFailed = true; cand.confidence = 0;
+                return worker.recognize(prep.ocr).then(function(res){
+                  cand = parseInvoiceText(res.data.text||"");
+                  cand.confidence = Math.round(res.data.confidence||0);
+                  cand.smartEngine = "OCR محلي · Crop + Grayscale + Contrast";
+                }).catch(function(){
+                  cand = blankCand(); cand.ocrFailed = true; cand.confidence = 0;
+                });
               }).then(function(){
+                cand = smartRouteCand(cand, secKey);
                 cand.src = "img"; cand.srcLabel = f.name; cand.img = prep.dataUrl;
                 cands.push(cand);
                 procLogLine("✓ " + f.name + (cand.num ? " — فاتورة " + cand.num : "") + (cand.confidence!=null && !cand.ocrFailed ? " — ثقة القراءة " + cand.confidence + "%" : ""));
@@ -3383,12 +3580,13 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
       }
       function fillFromTaxCard(prefix, data){
         var map = prefix==="gate"
-          ? {owner:"gateOwner",reg:"gateReg",taxCard:"gateTaxCard",start:"gateActivityStart",issue:"gateTaxCardIssue",expiry:"gateTaxCardExpiry",code:"gateActivityCode",type:"gateActivityType",office:"gateTaxOffice",address:"gateAddress"}
-          : {owner:"sOwner",reg:"sOwnReg",taxCard:"sTaxCard",start:"sActivityStart",issue:"sTaxCardIssue",expiry:"sTaxCardExpiry",code:"sActivityCode",type:"sActivityType",office:"sTaxOffice",address:"sAddress"};
+          ? {company:"gateCompany",owner:"gateOwner",reg:"gateReg",taxCard:"gateTaxCard",commercial:"gateCommercial",start:"gateActivityStart",issue:"gateTaxCardIssue",expiry:"gateTaxCardExpiry",code:"gateActivityCode",type:"gateActivityType",office:"gateTaxOffice",address:"gateAddress"}
+          : {company:"sCompany",owner:"sOwner",reg:"sOwnReg",taxCard:"sTaxCard",commercial:"sCommercial",start:"sActivityStart",issue:"sTaxCardIssue",expiry:"sTaxCardExpiry",code:"sActivityCode",type:"sActivityType",office:"sTaxOffice",address:"sAddress"};
         var filled = [];
         function set(id,val,label){ if(!val) return; var el=$(id); if(!el) return;
           el.value = val; el.style.outline = "3px solid #10b981"; filled.push(label); }
-        set(map.owner,data.owner,"الاسم"); set(map.reg,data.reg,"الرقم الضريبي");
+        set(map.company,data.company,"اسم الشركة"); set(map.owner,data.owner,"الاسم"); set(map.reg,data.reg,"الرقم الضريبي");
+        set(map.commercial,data.commercialReg,"رقم السجل التجاري");
         set(map.taxCard,data.reg,"رقم البطاقة الضريبية"); set(map.start,data.start,"تاريخ بدء النشاط");
         set(map.issue,data.issue,"تاريخ الإصدار/التجديد"); set(map.expiry,data.expiry,"تاريخ الانتهاء");
         set(map.code,data.code,"كود النشاط"); set(map.type,data.type,"نوع النشاط");
@@ -3402,6 +3600,20 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         status.textContent = "جارٍ تجهيز صورة البطاقة…";
         imagePrep(file).then(function(prep){
           preview.src = prep.dataUrl; preview.style.display = "block";
+          status.textContent = smartGeminiKey() && navigator.onLine
+            ? "جارٍ قراءة البطاقة بـ Gemini Vision (gemini-2.5-flash)…"
+            : "جارٍ قراءة البطاقة بـ OCR المحلي بعد تحسين الصورة…";
+          return smartGeminiRead(prep.geminiDataUrl, "taxcard").then(function(g){
+            var data={company:g.company||"",owner:g.owner||"",reg:String(g.reg||g.taxCard||"").replace(/\D/g,""),
+              taxCard:String(g.taxCard||g.reg||"").replace(/\D/g,""),commercialReg:String(g.commercialReg||""),
+              start:parseDateVal(g.activityStart),issue:parseDateVal(g.taxCardIssue),
+              expiry:parseDateVal(g.taxCardExpiry),code:String(g.activityCode||""),
+              type:g.activityType||"",office:g.taxOffice||"",address:g.address||""};
+            var filled=fillFromTaxCard(prefix,data);
+            status.innerHTML="✅ تم التعرف على المستند: بطاقة ضريبية — بيانات الشركة والبطاقة الضريبية.<br>اتملت: <b>"+
+              filled.join("، ")+"</b> بـ Gemini Vision. راجع كل خانة مظللة بالأخضر قبل الحفظ.";
+            return null;
+          }).catch(function(){
           if (!window.Tesseract) throw new Error("no-ocr");
           status.textContent = "جارٍ قراءة البطاقة الضريبية…";
           var oem = (window.Tesseract.OEM && window.Tesseract.OEM.LSTM_ONLY) || undefined;
@@ -3420,9 +3632,10 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
               var data = parseTaxCardText(res.data.text||"");
               var filled = fillFromTaxCard(prefix, data);
               status.innerHTML = filled.length
-                ? "✅ اتملت: <b>"+filled.join("، ")+"</b> (ثقة القراءة "+Math.round(res.data.confidence||0)+"%).<br>راجع كل خانة مظللة بالأخضر وصحّح أي غلطة، واكتب رقم السجل التجاري واليوزر والباسورد بنفسك، وبعدين احفظ."
+                ? "✅ تم التعرف على المستند: بطاقة ضريبية — بيانات الشركة والبطاقة الضريبية.<br>اتملت: <b>"+filled.join("، ")+"</b> بـ OCR المحلي (ثقة القراءة "+Math.round(res.data.confidence||0)+"%).<br>راجع كل خانة مظللة بالأخضر وصحّح أي غلطة قبل الحفظ."
                 : "⚠ ما قدرناش نقرأ بيانات واضحة من الصورة. صوّر وش البطاقة أقرب وإضاءة أحسن، أو املا البيانات يدويًا.";
             });
+          });
           });
         }).catch(function(){
           status.textContent = "⚠ تعذّرت قراءة البطاقة هنا. جرّب صورة أوضح، أو املا البيانات يدويًا — الحقول كلها قدامك.";
@@ -6072,6 +6285,75 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         drop.addEventListener("click", function(){ $("upEta").click(); });
       })();
 
+
+      /* ===== خطوة 16: زر قراءة ذكية لأي مستند + مفتاح Gemini على الجهاز ===== */
+      (function(){
+        var input=document.createElement("input");
+        input.type="file"; input.id="smartDocInput"; input.multiple=true; input.hidden=true;
+        input.accept="image/*,.pdf,.xlsx,.xls,.csv,.json,.xml,.zip,application/pdf,application/json,text/xml,application/zip";
+        document.body.appendChild(input);
+        function routeFiles(files){
+          files=Array.prototype.slice.call(files||[]);
+          if(!files.length) return;
+          var imgs=[],pdfs=[],sheets=[],eta=[];
+          files.forEach(function(f){
+            var n=(f.name||"").toLowerCase();
+            if(/^image\//.test(f.type||"")||/\.(png|jpe?g|webp|bmp|gif|heic|heif)$/.test(n)) imgs.push(f);
+            else if(/\.pdf$/.test(n)) pdfs.push(f);
+            else if(/\.(xlsx|xls|csv)$/.test(n)) sheets.push(f);
+            else eta.push(f);
+          });
+          if(imgs.length) handleImages("smart",imgs);
+          else if(pdfs.length) handlePdfs("smart",pdfs);
+          else if(sheets.length) handleExcel("smart",sheets[0]);
+          else if(eta.length) handleEtaFiles(eta,true);
+          if(files.length>1 && (imgs.length+pdfs.length+sheets.length+eta.length>1))
+            toast("اتقرت أول مجموعة حسب نوعها — ارفع باقي الأنواع مرة تانية عشان كل مستند يتراجع في مكانه");
+        }
+        input.addEventListener("change",function(){ routeFiles(this.files); this.value=""; });
+        var nav=document.querySelector(".side-nav .sn-links")||document.querySelector(".side-nav");
+        if(nav && !document.getElementById("smartDocBtn")){
+          var b=document.createElement("button");
+          b.type="button"; b.id="smartDocBtn"; b.className="sn-link";
+          b.innerHTML="🤖 <span class=\"sn-txt\">قراءة ذكية لأي مستند</span>";
+          b.title="صورة أو PDF أو Excel أو JSON — يتعرف على النوع ويوجّهه لقسمه وشهره";
+          b.addEventListener("click",function(){ input.click(); });
+          nav.insertBefore(b,nav.firstChild);
+        }
+        var settings=document.getElementById("settingsCard");
+        if(settings && !document.getElementById("geminiKeyBox")){
+          var box=document.createElement("div");
+          box.id="geminiKeyBox";
+          box.style.cssText="margin:14px;padding:14px;border:1px solid rgba(52,211,153,.45);border-radius:14px;line-height:1.9";
+          box.innerHTML="<b>🤖 القراءة الذكية Gemini Vision</b><br>"+
+            "المحرك: gemini-2.5-flash عند وجود إنترنت، وبديله OCR محلي بعد Crop + Grayscale + Contrast عند انقطاعه. "+
+            "المفتاح يتحفظ على جهازك فقط ولا يدخل النسخة المنشورة أبدًا."+
+            "<div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\">"+
+            "<input id=\"geminiKeyInput\" type=\"password\" autocomplete=\"off\" placeholder=\"مفتاح Gemini API — على الجهاز فقط\" style=\"flex:1;min-width:240px;padding:10px;border-radius:10px\">"+
+            "<button type=\"button\" id=\"geminiKeySave\" class=\"btn primary\">حفظ المفتاح على الجهاز</button>"+
+            "<button type=\"button\" id=\"geminiKeyClear\" class=\"btn\">مسح المفتاح</button></div>"+
+            "<div id=\"geminiKeyState\" style=\"margin-top:8px\"></div>";
+          settings.appendChild(box);
+          var inp=box.querySelector("#geminiKeyInput"), st=box.querySelector("#geminiKeyState");
+          function state(){ st.textContent=smartGeminiKey()
+            ? "✅ Gemini Vision مفعّل على الجهاز ده — القراءة الذكية هتشتغل تلقائيًا."
+            : "ℹ️ لسه مفيش مفتاح على الجهاز — القراءة شغالة بـ OCR المحلي المحسّن."; }
+          state();
+          box.querySelector("#geminiKeySave").addEventListener("click",function(){
+            var v=inp.value.trim(); if(!v){ toast("الصق مفتاح Gemini الأول",true); return; }
+            try{ localStorage.setItem("eqrar-gemini-key-v1",v); }catch(e){}
+            inp.value=""; state(); toast("اتحفظ مفتاح Gemini على الجهاز فقط ✅");
+          });
+          box.querySelector("#geminiKeyClear").addEventListener("click",function(){
+            try{ localStorage.removeItem("eqrar-gemini-key-v1"); }catch(e){}
+            inp.value=""; state(); toast("اتمسح مفتاح Gemini من الجهاز");
+          });
+        }
+        window.__smartRouteFiles=routeFiles;
+        window.__smartClassifyText=smartClassifyText;
+        window.__smartRouteCand=smartRouteCand;
+      })();
+
       /* ================= بدء التشغيل ================= */
       load();
       initProfiles();
@@ -6389,7 +6671,7 @@ window.__portalInside=function(){
   /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
      وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
      بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
-  var APP_VERSION='1.5.43';
+  var APP_VERSION='1.5.44';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
@@ -6530,7 +6812,7 @@ window.__portalInside=function(){
   t.className='tb-title'; t.textContent='🧾 الإقرار الضريبي الشهري';
   bar.appendChild(t);
   var v=document.createElement('span');
-  v.className='tb-ver'; v.textContent='إصدار 1.5.43';
+  v.className='tb-ver'; v.textContent='إصدار 1.5.44';
   bar.appendChild(v);
   btn('⬅ رجوع','رجوع للخلف',function(){ history.back(); });
   btn('➡ تقدم','تقدم للأمام',function(){ history.forward(); });
