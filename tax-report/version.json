@@ -1,8 +1,8 @@
 {
-  "versionName": "1.5.21",
-  "versionCode": 1521,
-  "size": 4379624,
-  "sha256": "14fa84e26e510ea11c3810245a8a5c1ccaabba28b7c3eb9a8599eb3aea63139e",
+  "versionName": "1.5.22",
+  "versionCode": 1522,
+  "size": 4507920,
+  "sha256": "06ff0f2a1bbbbc9e11ca4766369b90f87b0fb993a45f9eedb74a58175a7a2f74",
   "appUrl": "https://odohanen.github.io/tax-report/",
-  "notes": "زر تراجع في كل شاشة: التراجع عن آخر رفع أو حذف أو تعديل"
+  "notes": "أيقونة فاخرة مجسمة 3D جديدة"
 }
