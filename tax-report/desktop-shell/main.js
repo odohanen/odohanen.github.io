@@ -11,7 +11,7 @@ const crypto = require('crypto');
 // ولو في نسخة أحدث ينزّل ملفاته على نفسه أوتوماتيك ويطلب إعادة فتح
 // واحدة للتثبيت. برنامج الإقرار نفسه بيتحمّل من الرابط الدائم فبيتحدث
 // لوحده، والتحديث ده لهيكل التطبيق (المنظومة جوه/التشيك).
-const SHELL_VERSION = '1.0.1';
+const SHELL_VERSION = '1.0.2';
 const UPDATE_MANIFEST = 'https://odohanen.github.io/tax-report/desktop-shell.json';
 
 function verNewer(a, b) {
@@ -228,30 +228,93 @@ ipcMain.on('toolbar', (e, action) => {
 
 // خطوة 2.5: منع بياض العرض بسبب تسريع الرسوميات على بعض الأجهزة
 app.disableHardwareAcceleration();
-// خطوة 4: أيقونة سطح المكتب تنزل مع التحميل وتظهر لوحدها أول تشغيل
+// خطوة 4 + خطوة 7: أيقونة سطح المكتب تظهر فعلًا عند تشغيل التطبيق.
+// خطوة 4 كانت تعتمد على PowerShell وWScript.Shell وتتجاهل أي خطأ
+// بصمت، فعند تامر لم تظهر الأيقونة أبدًا. خطوة 7: إنشاء الاختصار
+// بواجهة ويندوز الأصلية في Electron (shell.writeShortcutLink) بلا
+// PowerShell، على كل مسارات سطح المكتب المحتملة (المسار الرسمي،
+// ومجلد المستخدم، وسطح مكتب OneDrive المُعاد توجيهه) + قائمة ابدأ،
+// مع استبدال أي اختصار قديم/مكسور والتحقق من وجود الملف بعد الكتابة،
+// وPowerShell احتياطي أخير فقط لو فشلت الطريقة الأصلية كلها.
 function ensureDesktopIcon() {
-  if (process.platform !== 'win32' || !app.isPackaged) return;
+  if (process.platform !== 'win32') return;
+  const exe = process.execPath;
+  if (!app.isPackaged && !/TaxReport\.exe$/i.test(exe)) return;
+  const log = [];
   try {
-    const desktop = app.getPath('desktop');
-    const lnk = path.join(desktop, 'الإقرار الضريبي.lnk');
-    if (fs.existsSync(lnk)) return;
-    const exe = process.execPath;
-    const ico = path.join(__dirname, 'assets', 'icon.ico');
-    const ps = "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('" + lnk.replace(/'/g, "''") + "');" +
-      "$s.TargetPath='" + exe.replace(/'/g, "''") + "';" +
-      "$s.WorkingDirectory='" + path.dirname(exe).replace(/'/g, "''") + "';" +
-      "$s.IconLocation='" + ico.replace(/'/g, "''") + "';$s.Save()";
-    const enc = Buffer.from(ps, 'utf16le').toString('base64');
-    require('child_process').execFile('powershell.exe',
-      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc],
-      () => {});
+    const icoCandidates = [
+      path.join(path.dirname(exe), 'icon.ico'),
+      path.join(__dirname, 'assets', 'icon.ico')
+    ];
+    const ico = icoCandidates.find(p => { try { return fs.existsSync(p); } catch (_) { return false; } }) || icoCandidates[0];
+    const home = process.env.USERPROFILE || app.getPath('home');
+    const dirs = [];
+    const addDir = (d) => {
+      if (!d) return;
+      const norm = path.normalize(d);
+      if (!dirs.some(x => x.toLowerCase() === norm.toLowerCase())) dirs.push(norm);
+    };
+    try { addDir(app.getPath('desktop')); } catch (_) {}
+    if (process.env.OneDrive) addDir(path.join(process.env.OneDrive, 'Desktop'));
+    if (home) {
+      addDir(path.join(home, 'OneDrive', 'Desktop'));
+      addDir(path.join(home, 'Desktop'));
+    }
+    try {
+      addDir(path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'));
+    } catch (_) {}
+
+    let created = 0;
+    for (const dir of dirs) {
+      try {
+        if (!fs.existsSync(dir)) continue;
+        const lnk = path.join(dir, 'الإقرار الضريبي.lnk');
+        const ok = shell.writeShortcutLink(lnk, 'replace', {
+          target: exe,
+          cwd: path.dirname(exe),
+          icon: ico,
+          iconIndex: 0,
+          description: 'الإقرار الضريبي الشهري',
+          appUserModelId: 'com.tamer.taxreport'
+        });
+        const exists = fs.existsSync(lnk);
+        log.push(dir + ' -> write=' + ok + ' exists=' + exists);
+        if (ok && exists) created++;
+      } catch (e) {
+        log.push(dir + ' -> ERROR ' + (e && e.message));
+      }
+    }
+
+    if (created === 0) {
+      // احتياطي أخير: PowerShell بمسار سطح المكتب الرسمي من ويندوز نفسه
+      const ps = "$d=[Environment]::GetFolderPath('Desktop');" +
+        "$s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $d 'الإقرار الضريبي.lnk'));" +
+        "$s.TargetPath='" + exe.replace(/'/g, "''") + "';" +
+        "$s.WorkingDirectory='" + path.dirname(exe).replace(/'/g, "''") + "';" +
+        "$s.IconLocation='" + ico.replace(/'/g, "''") + "';$s.Save()";
+      const enc = Buffer.from(ps, 'utf16le').toString('base64');
+      require('child_process').execFile('powershell.exe',
+        ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc],
+        (err) => { log.push('powershell fallback err=' + (err && err.message)); writeIconLog(log); });
+      log.push('native shortcut failed everywhere, powershell fallback started');
+    }
+  } catch (e) {
+    log.push('FATAL ' + (e && e.message));
+  }
+  writeIconLog(log);
+}
+function writeIconLog(lines) {
+  try {
+    fs.writeFileSync(path.join(app.getPath('userData'), 'desktop-icon.log'),
+      new Date().toISOString() + '\n' + lines.join('\n') + '\n');
   } catch (_) {}
 }
 
 app.whenReady().then(() => {
   if (applyStagedUpdate()) { app.relaunch(); app.exit(0); return; }
-  createWindow();
   ensureDesktopIcon();
+  createWindow();
+  setTimeout(ensureDesktopIcon, 3000);
   setTimeout(checkForUpdate, 4000);
 });
 app.on('window-all-closed', () => app.quit());
