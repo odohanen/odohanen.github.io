@@ -1047,7 +1047,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.40</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.41</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -6278,7 +6278,7 @@ window.__portalInside=function(){
   /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
      وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
      بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
-  var APP_VERSION='1.5.40';
+  var APP_VERSION='1.5.41';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
@@ -6419,7 +6419,7 @@ window.__portalInside=function(){
   t.className='tb-title'; t.textContent='🧾 الإقرار الضريبي الشهري';
   bar.appendChild(t);
   var v=document.createElement('span');
-  v.className='tb-ver'; v.textContent='إصدار 1.5.40';
+  v.className='tb-ver'; v.textContent='إصدار 1.5.41';
   bar.appendChild(v);
   btn('⬅ رجوع','رجوع للخلف',function(){ history.back(); });
   btn('➡ تقدم','تقدم للأمام',function(){ history.forward(); });
@@ -6438,6 +6438,185 @@ window.__portalInside=function(){
     if(u){ u.click(); } else { location.reload(); }
   },'tb-update');
   document.body.appendChild(bar);
+})();
+</script>
+
+<style id="step13-style">
+/* خطوة 13 (23 ديسمبر): تصحيح واجهة حازم — شريط علوي ثابت ~60px أعلى
+   المحتوى يسار الشريط الجانبي، بطاقة شركة مدمجة، زر التحديث أسفل
+   الشريط الجانبي، وهوية Dark Slate بلمسات Emerald هادئة. */
+:root{--bg:#0f172a!important;--panel:#1e293b!important;--panel2:#1e293b!important;
+ --panel3:#273549!important;--line2:#334155!important;--muted:#94a3b8!important;
+ --faint:#64748b!important;--mint:#34d399!important;--card:#1e293b!important;
+ --card-soft:#273549!important;--line:#334155!important;--ink:#e2e8f0!important;
+ --ink-2:#94a3b8!important;--ink-3:#64748b!important}
+body.tb13-on{padding-top:0!important;background:
+ radial-gradient(900px 420px at 85% -10%,rgba(16,185,129,.10),transparent 60%),
+ linear-gradient(180deg,#0f172a,#0b1220)!important;color:#e2e8f0!important}
+#appToolbar{display:none!important}
+body.tb13-on .side-nav{top:0!important;background:linear-gradient(180deg,#111c2e,#0f172a)!important;
+ border-inline-end:1px solid #1e293b!important;box-shadow:none!important}
+body.tb13-on .side-nav a,body.tb13-on .side-nav button.sn-link{color:#cbd5e1!important}
+body.tb13-on .side-nav a:hover,body.tb13-on .side-nav button.sn-link:hover{background:rgba(51,65,85,.45)!important;color:#fff!important}
+body.tb13-on .side-nav a.sn-active{background:rgba(16,185,129,.16)!important;
+ border-inline-start:3px solid #10b981!important;color:#fff!important;box-shadow:none!important}
+body.tb13-on .side-nav .sn-head{color:#64748b!important}
+body.tb13-on .sn-foot{margin-top:auto!important;background:rgba(30,41,59,.55)!important;
+ border:1px solid #1e293b!important;color:#94a3b8!important;box-shadow:none!important}
+.sn-update-box{position:sticky;bottom:0;z-index:3;background:#0f172a;padding:12px;display:grid;gap:8px;border-top:1px solid #1e293b}
+.sn-update-box #appUpdateBtn,.sn-update-box #installIconBtn{position:static!important;
+ width:100%!important;margin:0!important;box-shadow:none!important;
+ padding:11px 14px!important;font-size:14px!important;border-radius:12px!important}
+body.tb13-on .wrap{padding-top:16px}
+body.tb13-on section[id],body.tb13-on div[id]{scroll-margin-top:78px}
+/* الشريط العلوي الثابت */
+.monthbar.tb13{position:sticky!important;top:0;z-index:70;min-height:60px;
+ display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;
+ padding:8px clamp(14px,2.5vw,34px);margin:0!important;border-radius:0!important;
+ background:rgba(15,23,42,.94)!important;backdrop-filter:blur(12px);
+ border:0!important;border-bottom:1px solid #1e293b!important;
+ box-shadow:0 10px 24px rgba(2,6,23,.45)!important}
+.tb-title-group{display:flex;align-items:center;gap:10px;min-width:0;justify-self:start}
+.tb-section-title{font-size:17px;font-weight:900;color:#f1f5f9;white-space:nowrap}
+.monthbar.tb13 #monthStatus{white-space:nowrap}
+.tb-picker{display:flex;align-items:center;gap:4px;justify-self:center;
+ background:rgba(30,41,59,.75);border:1px solid #334155;border-radius:12px;padding:4px}
+.monthbar.tb13 .tb-picker select{flex:0 0 auto!important;min-width:0!important;height:38px;
+ min-height:38px;padding:4px 10px;font-size:14.5px;font-weight:800;border-radius:9px;
+ background:#0f172a!important;border:1px solid transparent!important;color:#e2e8f0!important;
+ box-shadow:none!important}
+.monthbar.tb13 #monthPick{width:128px}
+.monthbar.tb13 #yearPick{width:90px}
+.monthbar.tb13 .tb-picker .nav-btn{width:36px;height:38px;border-radius:9px;
+ background:transparent!important;border:0!important;color:#94a3b8!important;
+ box-shadow:none!important;font-size:20px}
+.monthbar.tb13 .tb-picker .nav-btn:hover{background:rgba(16,185,129,.16)!important;color:#34d399!important}
+.tb-actions{display:flex;align-items:center;gap:8px;justify-self:end}
+.tb-actions button{height:40px;min-height:40px;padding:0 16px!important;font-size:13.5px!important;
+ font-weight:800;border-radius:10px!important;display:inline-flex;align-items:center;gap:6px;
+ white-space:nowrap;box-shadow:none!important}
+.tb-actions .btn-new-month{border:1px dashed rgba(52,211,153,.65)!important;color:#34d399!important;background:transparent!important}
+.tb-actions .btn-new-month:hover{background:rgba(16,185,129,.12)!important}
+.tb-actions #btnExcel,.tb-actions #btnPrint{background:#1e293b!important;
+ border:1px solid #334155!important;color:#e2e8f0!important}
+.tb-actions #btnExcel:hover,.tb-actions #btnPrint:hover{border-color:#475569!important;color:#fff!important}
+.tb-actions #btnCloseMonth{background:linear-gradient(180deg,#f59e0b,#d97706)!important;
+ border:1px solid #f59e0b!important;color:#fff!important}
+.monthbar.tb13 .mb-spacer{display:none!important}
+@media (max-width:1180px){
+ .monthbar.tb13{grid-template-columns:1fr auto}
+ .tb-actions{grid-column:1/-1;justify-self:end;flex-wrap:wrap}
+}
+@media (max-width:1023px){
+ .monthbar.tb13{display:flex;flex-wrap:wrap}
+ .tb-picker{order:3;width:100%;justify-content:center}
+ .tb-actions{margin-inline-start:auto}
+}
+/* بطاقة الشركة المدمجة: صف أو صفان */
+body.tb13-on .company3d{margin:0 0 12px}
+body.tb13-on .company3d .co-box{padding:12px 16px;border-radius:16px;transform:none;
+ background:linear-gradient(145deg,#1e293b,#16202f)!important;border:1px solid #334155!important;
+ box-shadow:0 14px 30px -14px rgba(2,6,23,.7)!important}
+body.tb13-on .company3d .co-box:hover{transform:none}
+body.tb13-on .company3d .co-box:after{width:4px;background:linear-gradient(180deg,#10b981,#059669);box-shadow:none}
+body.tb13-on .company3d .co-head{gap:10px;margin-bottom:8px}
+body.tb13-on .company3d .co-tile{width:40px;height:40px;font-size:22px;border-radius:12px;transform:none;
+ background:linear-gradient(145deg,#0f766e,#065f46)!important;box-shadow:none}
+body.tb13-on .company3d .co-name{font-size:19px;text-shadow:none}
+body.tb13-on .company3d .co-owner{font-size:12.5px;color:#94a3b8;opacity:1}
+body.tb13-on .company3d .co-badge{font-size:11.5px;padding:5px 10px;background:rgba(15,23,42,.6);
+ border:1px solid #334155;color:#a7f3d0;box-shadow:none}
+body.tb13-on .company3d .co-grid{grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:6px}
+body.tb13-on .company3d .co-f{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;
+ background:rgba(15,23,42,.55);border:1px solid #2b3a4f;border-radius:10px;padding:6px 10px;box-shadow:none}
+body.tb13-on .company3d .co-f .k{font-size:11px;color:#94a3b8;opacity:1;margin:0}
+body.tb13-on .company3d .co-f .v{font-size:13.5px}
+body.tb13-on .company3d .co-grid .co-f:last-child:nth-child(9){grid-column:span 4}
+body.tb13-on .company3d .co-edit{position:absolute;bottom:12px;inset-inline-end:16px;margin:0}
+body.tb13-on .company3d .co-edit .btn{padding:4px 12px!important;min-height:32px;font-size:12.5px}
+/* هيرو وكروت أهدى وأقصر عشان الأرقام تبان في أول الشاشة */
+body.tb13-on .hero{background:linear-gradient(120deg,#064e3b,#0f2e2a 55%,#1e293b)!important;
+ border:1px solid #1f3d33!important;border-radius:18px!important;
+ padding:18px clamp(16px,2.5vw,26px)!important;margin-bottom:12px;
+ box-shadow:0 18px 38px -16px rgba(2,6,23,.7)!important}
+body.tb13-on .hero h2{font-size:clamp(22px,3vw,30px)!important;text-shadow:none}
+body.tb13-on .hero .hero-p{font-size:13.5px;line-height:1.7;color:#a7f3d0}
+body.tb13-on .hero .due-row{margin-top:12px}
+body.tb13-on .due-card{padding:12px 18px;min-width:250px;transform:none;
+ background:rgba(15,23,42,.72)!important;border:1px solid rgba(52,211,153,.35)!important;box-shadow:none}
+body.tb13-on .due-card .v{font-size:clamp(26px,3.4vw,36px);text-shadow:none}
+body.tb13-on .dash3d{margin-bottom:12px}
+body.tb13-on .dash3d .dgrid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+body.tb13-on .dash3d .dcard{padding:13px 16px;border-radius:14px;transform:none;
+ background:linear-gradient(180deg,#1e293b,#16202f)!important;border:1px solid #334155!important;
+ box-shadow:0 14px 28px -14px rgba(2,6,23,.65)!important}
+body.tb13-on .dash3d .dcard:hover{transform:translateY(-3px);border-color:#475569!important}
+body.tb13-on .dash3d .dv{font-size:24px;text-shadow:none}
+body.tb13-on .section,body.tb13-on .names-card,body.tb13-on .chart-panel,body.tb13-on .modal{
+ background:linear-gradient(180deg,#1e293b,#16202f)!important;border:1px solid #334155!important;
+ box-shadow:0 18px 38px -16px rgba(2,6,23,.65)!important}
+body.tb13-on .page-bar{background:#1e293b!important;border:1px solid #334155!important;box-shadow:none!important}
+@media print{.monthbar.tb13,.sn-update-box{display:none!important}}
+</style>
+<script id="step13-topbar">
+(function(){
+  /* خطوة 13: شريط علوي ثابت بدل أزرار الشهر المبعثرة وشريط خطوة 12،
+     وزر التحديث أسفل الشريط الجانبي فلا يُقطع من حافة الشاشة. */
+  document.body.classList.add('tb13-on');
+  var old=document.getElementById('appToolbar'); if(old) old.remove();
+  var mb=document.querySelector('.monthbar'); if(!mb) return;
+  mb.classList.add('tb13');
+  mb.setAttribute('role','toolbar'); mb.setAttribute('aria-label','شريط أدوات علوي');
+  function $(id){return document.getElementById(id);}
+  var titleGroup=document.createElement('div'); titleGroup.className='tb-title-group';
+  var title=document.createElement('span'); title.className='tb-section-title';
+  title.id='tbSectionTitle'; title.textContent='لوحة الملخص';
+  titleGroup.appendChild(title);
+  var status=$('monthStatus'); if(status) titleGroup.appendChild(status);
+  var picker=document.createElement('div'); picker.className='tb-picker';
+  ['prevMonth','monthPick','yearPick','nextMonth'].forEach(function(id){
+    var el=$(id); if(el) picker.appendChild(el); });
+  var actions=document.createElement('div'); actions.className='tb-actions';
+  ['newMonthBtn','btnExcel','btnPrint','btnCloseMonth'].forEach(function(id){
+    var el=$(id); if(el) actions.appendChild(el); });
+  var spacer=mb.querySelector('.mb-spacer'); if(spacer) spacer.remove();
+  mb.appendChild(titleGroup); mb.appendChild(picker); mb.appendChild(actions);
+  /* الشريط يمتد أعلى مساحة المحتوى يسار الشريط الجانبي */
+  var shell=document.querySelector('.app-shell'), wrap=mb.parentNode;
+  if(shell&&wrap&&wrap.parentNode===shell) shell.insertBefore(mb,wrap);
+  /* عنوان القسم المفتوح + شارة حالة الشهر */
+  function syncTitle(){
+    var pt=$('pageTitle'), t=pt?pt.textContent.replace(/^[^\u0600-\u06FF]+/,'').trim():'';
+    if(!t||t==='الرئيسية') t='لوحة الملخص';
+    if(title.textContent!==t) title.textContent=t;
+  }
+  function syncStatus(){
+    if(status&&/مفتوح/.test(status.textContent)&&status.textContent!=='مفتوح — لم يُعتمد')
+      status.textContent='مفتوح — لم يُعتمد';
+  }
+  syncTitle(); syncStatus();
+  if(window.MutationObserver){
+    var pt=$('pageTitle');
+    if(pt) new MutationObserver(syncTitle).observe(pt,{childList:true,characterData:true,subtree:true});
+    if(status) new MutationObserver(syncStatus).observe(status,{childList:true,characterData:true,subtree:true});
+  }
+  document.addEventListener('click',function(){ setTimeout(syncTitle,60); });
+  /* زر التحديث (والتثبيت) أسفل الشريط الجانبي على الكمبيوتر،
+     وثابتان أسفل الشاشة على التلفون حيث لا شريط جانبي */
+  var nav=document.querySelector('.side-nav');
+  var box=document.createElement('div'); box.className='sn-update-box'; box.id='snUpdateBox';
+  if(nav) nav.appendChild(box);
+  var mq=window.matchMedia('(min-width:1024px)');
+  function placeButtons(){
+    ['appUpdateBtn','installIconBtn'].forEach(function(id){
+      var b=$(id); if(!b) return;
+      if(mq.matches&&nav){ box.appendChild(b); }
+      else if(b.parentNode!==document.body){ document.body.appendChild(b); }
+    });
+  }
+  placeButtons();
+  if(mq.addEventListener) mq.addEventListener('change',placeButtons);
+  window.addEventListener('resize',placeButtons);
 })();
 </script>
 </body>
