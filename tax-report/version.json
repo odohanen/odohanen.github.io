@@ -1,9 +1,9 @@
 {
- "versionName": "1.5.32",
- "versionCode": 1532,
- "size": 4527712,
- "sha256": "e7bb33453f851d4beb2f1d5b74898fa12a8473c46f38a0be2bdbfe426e446a2d",
+ "versionName": "1.5.33",
+ "versionCode": 1533,
+ "size": 4527700,
+ "sha256": "7ffac1f28368113b89e969c75848b618b0d4fc02d9f15c1f0c2202efdebf9a95",
  "appUrl": "https://odohanen.github.io/tax-report/",
- "notes": "إصلاح الترحيل: المعلّم عليها بمعرّفاتها عبر الصفحات لا صفحة العرض + فتح بدون اكستنشن",
- "version": "1.5.32"
+ "notes": "بدون اكستنشن نهائيًا: بوكماركلت تشيك المنظومة أساسًا وحيدًا + PWA بالأيقونة الفاخرة",
+ "version": "1.5.33"
 }
