@@ -1047,7 +1047,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.39</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.40</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -6278,7 +6278,7 @@ window.__portalInside=function(){
   /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
      وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
      بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
-  var APP_VERSION='1.5.39';
+  var APP_VERSION='1.5.40';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
@@ -6375,6 +6375,69 @@ window.__portalInside=function(){
     document.body.appendChild(b);
     window.addEventListener('appinstalled',function(){ b.remove(); alert('اتثبتت أيقونة الإقرار على شاشتك ✅ افتح التطبيق منها على طول، وأي تعديل هيظهر لك زر «تحديث التطبيق».'); });
   }
+})();
+</script>
+
+<script>
+(function(){
+  /* خطوة 12 (23 ديسمبر): شريط أدوات علوي ظاهر دائمًا في التطبيق.
+     السبب: شريط العنوان الأصلي مخفي في التصميم (.topbar{display:none})
+     وشريط الشهر مش ثابت، فما كانش في شريط أدوات باين فوق. */
+  if(document.getElementById('appToolbar')) return;
+  var st=document.createElement('style');
+  st.textContent=
+    '#appToolbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:10000;'+
+    'display:flex;align-items:center;gap:8px;padding:6px 12px;box-sizing:border-box;'+
+    'background:linear-gradient(90deg,#02120c,#052e22 55%,#064e3b);color:#ecfdf5;'+
+    'border-bottom:2px solid #c9a227;box-shadow:0 10px 28px rgba(0,0,0,.55);'+
+    'overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}'+
+    '#appToolbar::-webkit-scrollbar{display:none}'+
+    '#appToolbar .tb-title{font-weight:900;font-size:16px;margin-inline-end:4px}'+
+    '#appToolbar .tb-ver{font-size:11.5px;color:#6ee7b7;font-weight:700}'+
+    '#appToolbar button{flex:0 0 auto;background:rgba(255,255,255,.08);color:#ecfdf5;'+
+    'border:1px solid rgba(110,231,183,.45);border-radius:11px;padding:9px 14px;'+
+    'font:700 14px inherit;cursor:pointer}'+
+    '#appToolbar button:hover{background:rgba(16,185,129,.35)}'+
+    '#appToolbar .tb-update{background:linear-gradient(135deg,#92400e,#d97706);border-color:#fbbf24;color:#fff}'+
+    'body{padding-top:72px!important}'+
+    '.side-nav{top:56px!important}'+
+    'section[id],div[id]{scroll-margin-top:72px}'+
+    '@media (max-width:640px){#appToolbar .tb-title{display:none}#appToolbar button{padding:8px 10px;font-size:13px}}'+
+    '@media print{#appToolbar{display:none!important}body{padding-top:0!important}.side-nav{top:0!important}}';
+  document.head.appendChild(st);
+  var bar=document.createElement('div');
+  bar.id='appToolbar';
+  bar.setAttribute('role','toolbar');
+  bar.setAttribute('aria-label','شريط أدوات التطبيق');
+  function btn(label,title,fn,cls){
+    var b=document.createElement('button');
+    b.type='button'; b.textContent=label; b.title=title;
+    if(cls) b.className=cls;
+    b.onclick=fn; bar.appendChild(b); return b;
+  }
+  var t=document.createElement('span');
+  t.className='tb-title'; t.textContent='🧾 الإقرار الضريبي الشهري';
+  bar.appendChild(t);
+  var v=document.createElement('span');
+  v.className='tb-ver'; v.textContent='إصدار 1.5.40';
+  bar.appendChild(v);
+  btn('⬅ رجوع','رجوع للخلف',function(){ history.back(); });
+  btn('➡ تقدم','تقدم للأمام',function(){ history.forward(); });
+  btn('↻ تحديث الصفحة','إعادة تحميل الصفحة',function(){ location.reload(); });
+  btn('🏠 لوحة الملخص','الذهاب للوحة الملخص',function(){
+    var a=document.querySelector('.side-nav a[href="#hero"]');
+    if(a){ a.click(); } else { window.scrollTo({top:0,behavior:'smooth'}); }
+  });
+  btn('🏛️ منظومة الضرائب','الذهاب لمنظومة الضرائب',function(){
+    var a=document.querySelector('.side-nav a[href="#etaCard"]');
+    if(a){ a.click(); }
+    else { var e=document.getElementById('etaCard'); if(e) e.scrollIntoView({behavior:'smooth'}); }
+  });
+  btn('🔄 تحديث التطبيق','فحص وتثبيت أي تحديث جديد',function(){
+    var u=document.getElementById('appUpdateBtn');
+    if(u){ u.click(); } else { location.reload(); }
+  },'tb-update');
+  document.body.appendChild(bar);
 })();
 </script>
 </body>
