@@ -4,6 +4,7 @@
   "description": "تطبيق الإقرار الضريبي الشهري — © 2026 تامر الغمراوي",
   "lang": "ar",
   "dir": "rtl",
+  "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
