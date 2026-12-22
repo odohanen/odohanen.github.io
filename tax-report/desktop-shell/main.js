@@ -11,7 +11,7 @@ const crypto = require('crypto');
 // ولو في نسخة أحدث ينزّل ملفاته على نفسه أوتوماتيك ويطلب إعادة فتح
 // واحدة للتثبيت. برنامج الإقرار نفسه بيتحمّل من الرابط الدائم فبيتحدث
 // لوحده، والتحديث ده لهيكل التطبيق (المنظومة جوه/التشيك).
-const SHELL_VERSION = '1.0.7';
+const SHELL_VERSION = '1.0.8';
 const UPDATE_MANIFEST = 'https://odohanen.github.io/tax-report/desktop-shell.json';
 
 function verNewer(a, b) {
@@ -38,6 +38,11 @@ function applyStagedUpdate() {
 }
 
 let updateChecking=false;
+// خطوة 15 (إضافة): رسالة التحديث كانت بتطلع كل شوية (فحص كل
+// 30 دقيقة + كل فتح + نسخ قديمة متراكمة). الإصلاح: الرسالة
+// تظهر مرة واحدة بس لكل إصدار في الجلسة، ولو دوس «بعدين»
+// التحديث يفضل جاهز وينزل أوتوماتيك أول فتح جاي من غير إزعاج.
+let shownUpdateVersion='';
 async function checkForUpdate() {
   if (updateChecking) return; updateChecking=true;
   try {
@@ -59,6 +64,8 @@ async function checkForUpdate() {
     }
     fs.writeFileSync(path.join(stagedDir(), 'staged.json'),
       JSON.stringify({ version: man.version, files: man.files.map(f => ({ path: f.path })) }));
+    if (shownUpdateVersion === man.version) return;
+    shownUpdateVersion = man.version;
     const choice = await dialog.showMessageBox(win, {
       type: 'info', title: 'تحديث الإقرار الضريبي',
       message: 'في تحديث جديد للتطبيق (إصدار ' + man.version + ')',

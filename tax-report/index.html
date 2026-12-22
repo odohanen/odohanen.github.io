@@ -1047,7 +1047,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.42</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.43</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -1614,14 +1614,50 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
       }
       var PROFILES_KEY = "tax-declaration-profiles-v1";
       var profiles = null, activeProfileId = null;
-      function persistProfiles(){
+      /* خطوة 15 (إضافة): «كل ما اخرج وادخل اعيد التسجيل من جديد».
+         السبب: بيانات التسجيل (اليوزر/الباسورد وبيانات الشركة)
+         كانت محفوظة بس جوه ملف الشركات الضخم اللي فيه نسخة كاملة
+         تانية من كل البيانات، فالحفظ كان بيقع لما المساحة تتملى
+         أو كتابة البيانات تقع قبله، فيفتح على شاشة تسجيل فاضية.
+         الإصلاح: بيانات التسجيل والشركة تتخزن لوحدها في مفتاح
+         صغير يتكتب أول حاجة دائمًا، وملف الشركات ما يكررش نسخة
+         الشركة الحالية (بياناتها في مفتاحها الأصلي). */
+      var GATE_KEY = "tax-gate-meta-v1";
+      function saveGateMeta(){
         if (!profiles || !activeProfileId) return;
+        try {
+          var meta = { activeId:activeProfileId, profiles:{} };
+          Object.keys(profiles).forEach(function(id){
+            var pr = profiles[id] || {};
+            meta.profiles[id] = { name:pr.name||"", creds:pr.creds||null,
+              license:pr.license||null,
+              settings:(id===activeProfileId && store.settings) ? store.settings
+                : ((pr.store && pr.store.settings) || null) };
+          });
+          localStorage.setItem(GATE_KEY, JSON.stringify(meta));
+        } catch(e){}
+      }
+      function readGateMeta(){
+        try { return JSON.parse(localStorage.getItem(GATE_KEY)||"null"); }
+        catch(e){ return null; }
+      }
+      function persistProfiles(full){
+        if (!profiles || !activeProfileId) return;
+        saveGateMeta();
         try {
           profiles[activeProfileId].store = store;
           profiles[activeProfileId].name =
             (store.settings && store.settings.company) || profiles[activeProfileId].name;
-          localStorage.setItem(PROFILES_KEY, JSON.stringify(
-            { activeId:activeProfileId, profiles:profiles }));
+          var out = { activeId:activeProfileId, profiles:{} };
+          Object.keys(profiles).forEach(function(id){
+            var pr = profiles[id];
+            out.profiles[id] = { name:pr.name, creds:pr.creds||null,
+              license:pr.license||null,
+              /* الشركة الحالية بياناتها في مفتاحها الأصلي، فلا
+                 نكررها هنا إلا عند التبديل لشركة تانية (full) */
+              store:(id===activeProfileId && !full) ? null : pr.store };
+          });
+          localStorage.setItem(PROFILES_KEY, JSON.stringify(out));
         } catch(e){}
       }
       function initProfiles(){
@@ -1633,13 +1669,53 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
                 parsed.profiles[parsed.activeId]) {
               profiles = parsed.profiles;
               activeProfileId = parsed.activeId;
-              store = profiles[activeProfileId].store;
+              /* خطوة 15: لو نسخة الشركة الحالية مش مكررة في ملف
+                 الشركات، بياناتها هي اللي اتقرت من مفتاحها الأصلي */
+              if (profiles[activeProfileId].store)
+                store = profiles[activeProfileId].store;
+              else profiles[activeProfileId].store = store;
               if (!Array.isArray(store.inbox)) store.inbox = [];
               ensureSettings();
+              /* استرجاع بيانات التسجيل/الشركة من المفتاح الصغير
+                 لو ملف الشركات كان ناقصها */
+              var gm = readGateMeta();
+              if (gm && gm.profiles && gm.profiles[activeProfileId]) {
+                var g = gm.profiles[activeProfileId];
+                if (!profiles[activeProfileId].creds && g.creds)
+                  profiles[activeProfileId].creds = g.creds;
+                if (!profiles[activeProfileId].license && g.license)
+                  profiles[activeProfileId].license = g.license;
+                if (g.name && !profiles[activeProfileId].name)
+                  profiles[activeProfileId].name = g.name;
+                if (g.settings && g.settings.company &&
+                    !(store.settings && store.settings.company))
+                  store.settings = g.settings;
+                ensureSettings();
+              }
               return;
             }
           }
         } catch(e){}
+        /* خطوة 15: ملف الشركات ضاع/اتكسر؟ نسترجع التسجيل من
+           المفتاح الصغير بدل ما نطلب التسجيل من جديد */
+        var gm2 = readGateMeta();
+        if (gm2 && gm2.activeId && gm2.profiles && gm2.profiles[gm2.activeId]) {
+          var g2 = gm2.profiles[gm2.activeId];
+          activeProfileId = gm2.activeId;
+          profiles = {};
+          Object.keys(gm2.profiles).forEach(function(id){
+            var gg = gm2.profiles[id];
+            profiles[id] = { name:gg.name||"", creds:gg.creds||null,
+              license:gg.license||null,
+              store:(id===activeProfileId) ? store : null };
+          });
+          if (g2.settings && g2.settings.company &&
+              !(store.settings && store.settings.company))
+            store.settings = g2.settings;
+          ensureSettings();
+          persistProfiles();
+          return;
+        }
         /* أول مرة: البيانات الحالية تبقى الشركة الافتراضية المحفوظة */
         ensureSettings();
         activeProfileId = "company-" + Date.now().toString(36);
@@ -1651,8 +1727,13 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         persistProfiles();
       }
       function save(){
-        try { localStorage.setItem(LS_KEY, JSON.stringify(store)); persistProfiles(); }
-        catch(e){ toast("تعذّر الحفظ على الجهاز — مساحة التخزين ممتلئة، نزّل نسخة احتياطية", true); }
+        /* خطوة 15: بيانات التسجيل/الشركة الصغيرة أولًا دائمًا،
+           فحتى لو كتابة البيانات الكبيرة وقعت لامتلاء المساحة
+           ما يرجعش يطلب التسجيل من جديد */
+        saveGateMeta();
+        try { localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+        catch(e){ toast("تعذّر حفظ الفواتير على الجهاز — مساحة التخزين ممتلئة، نزّل نسخة احتياطية", true); }
+        persistProfiles();
       }
 
       /* ================= أدوات ================= */
@@ -5818,7 +5899,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
       }
       function switchCompany(id){
         if (!profiles || !profiles[id] || id===activeProfileId) return;
-        persistProfiles();
+        persistProfiles(true);
         activeProfileId = id;
         store = profiles[id].store;
         if (!Array.isArray(store.inbox)) store.inbox = [];
@@ -5832,7 +5913,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
       $("btnNewCompany").addEventListener("click", function(){
         var name = $("newCompanyName").value.trim();
         if (!name) { toast("اكتب اسم الشركة الجديدة الأول", true); return; }
-        persistProfiles();
+        persistProfiles(true);
         var id = "company-" + Date.now().toString(36) +
           Math.random().toString(36).slice(2,6);
         var fresh = { months:{}, entries:[], inbox:[],
@@ -6308,7 +6389,7 @@ window.__portalInside=function(){
   /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
      وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
      بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
-  var APP_VERSION='1.5.42';
+  var APP_VERSION='1.5.43';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
@@ -6449,7 +6530,7 @@ window.__portalInside=function(){
   t.className='tb-title'; t.textContent='🧾 الإقرار الضريبي الشهري';
   bar.appendChild(t);
   var v=document.createElement('span');
-  v.className='tb-ver'; v.textContent='إصدار 1.5.42';
+  v.className='tb-ver'; v.textContent='إصدار 1.5.43';
   bar.appendChild(v);
   btn('⬅ رجوع','رجوع للخلف',function(){ history.back(); });
   btn('➡ تقدم','تقدم للأمام',function(){ history.forward(); });

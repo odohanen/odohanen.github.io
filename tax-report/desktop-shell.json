@@ -1,12 +1,12 @@
 {
- "version": "1.0.7",
+ "version": "1.0.8",
  "zipUrl": "https://odohanen.github.io/tax-report/download.html",
- "notes": "خطوة 15: إصلاح الترحيل — تسليم مباشر للبرنامج ومنع تبطيء صفحته المستخبية ورا المنظومة، فالفواتير المعلّم عليها تترحل وتتسجل بدل «البرنامج مقفول»",
+ "notes": "خطوة 15: إصلاح الترحيل (تسليم مباشر ومنع تبطيء صفحة البرنامج) ورسالة التحديث تظهر مرة واحدة لكل إصدار بدل كل شوية",
  "files": [
   {
    "path": "main.js",
    "url": "https://odohanen.github.io/tax-report/desktop-shell/main.js",
-   "sha256": "fa489df6d20c8266395dc0e4c630694b928254b76fb7023b4bdcf5b7eab79237"
+   "sha256": "039f99577fc541f2dbcdac2203ec6e2221a34c41882c690554dc72048176f5bd"
   },
   {
    "path": "preload-eta.js",
