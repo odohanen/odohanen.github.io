@@ -1046,7 +1046,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.37</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.38</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -1160,7 +1160,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
               أي فاتورة تنزل من بوابة الفواتير الإلكترونية بتتحوّل أوتوماتيك لقسمها وتيجي هنا الأول:
               مشتريات لقسم المشتريات، عمولة لقسم الفاتورة الإلكترونية، إيصال لقسم الإيصالات، ومرتجع لقسم المرتجعات.
               افتح الفاتورة وظبّط التواريخ والفلوس وكل بياناتها، وبعدين <b>اعتمدها</b> فتدخل الجداول والحسابات،
-              أو <b>ارفضها</b> فتفضل في القائمة بره الحسابات. اعتماد الشهر النهائي قرارك وحدك.
+              أو <b>ارفضها</b> فتفضل في القائمة بره الحسابات، أو <b>احذفها من صندوق الوارد</b> نهائيًا بزرار «🗑️ حذف من صندوق الوارد» في كارتها — الحذف من صندوق الوارد بس، ولو الفاتورة معتمدة ومسجلة في جدول قسمها فالقيد يفضل في الجداول والحسابات زي ما هو. اعتماد الشهر النهائي قرارك وحدك.
             </p>
             <div class="up-row" style="margin:0 0 10px">
               <button class="up-btn" data-inbox-filter="new">🆕 جديدة</button>
@@ -1168,7 +1168,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
               <button class="up-btn" data-inbox-filter="rejected">🚫 مرفوضة</button>
               <button class="up-btn" data-inbox-filter="all">الكل</button>
             </div>
-            <div class="inbox-bulk"><label><input type="checkbox" id="inboxSelectAll" /> علّم على كل الجديدة</label><button class="up-btn main" id="btnInboxTransfer" type="button">✔️ رحّل المعلّم عليها لأقسامها</button><span id="inboxBulkCount" style="font-size:13px;opacity:.9"></span></div>
+            <div class="inbox-bulk"><label><input type="checkbox" id="inboxSelectAll" /> علّم على كل الجديدة</label><button class="up-btn main" id="btnInboxTransfer" type="button">✔️ رحّل المعلّم عليها لأقسامها</button><button class="up-btn" id="btnInboxDeleteChecked" type="button" style="color:#f87171;border-color:rgba(248,113,113,.6)">🗑️ احذف المعلّم عليها من صندوق الوارد</button><button class="up-btn" id="btnInboxClearApproved" type="button" style="color:#f87171;border-color:rgba(248,113,113,.6)">🧹 امسح المعتمدة من صندوق الوارد</button><button class="up-btn" id="btnInboxClearRejected" type="button" style="color:#f87171;border-color:rgba(248,113,113,.6)">🧹 امسح المرفوضة من صندوق الوارد</button><span id="inboxBulkCount" style="font-size:13px;opacity:.9"></span></div>
             <div id="inboxList"></div>
             <div class="transfer-preview" id="invoiceFolder">
               <h4>📁 فولدر الفواتير — PDF الرسمي قابل للطباعة</h4>
@@ -5226,6 +5226,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
               : '<span style="font-size:13px;opacity:.8">معتمدة ومسجلة في قسم «'+esc(secOf(x.sec).title)+'» — تعديلها من جدول القسم نفسه.</span>')+
             (x.docId?'<button class="up-btn" data-inbox-act="doc" data-id="'+x.id+'">📄 أصل الوثيقة</button>':'')+
             ((x.docData||x.docId||x.pdfDocId)?'<button class="up-btn" data-inbox-act="pdf" data-id="'+x.id+'">🧾 PDF الفاتورة</button>':'')+
+            '<button class="up-btn" data-inbox-act="delete" data-id="'+x.id+'" style="color:#f87171;border-color:rgba(248,113,113,.6)">🗑️ حذف من صندوق الوارد</button>'+
             '</div></div>';
         }).join("");
         updateInboxBulk();
@@ -5241,6 +5242,47 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         if (all) all.checked = checks.length>0 && sel.length===checks.length;
         var btn = $("btnInboxTransfer");
         if (btn) btn.disabled = !sel.length;
+        var delBtn = $("btnInboxDeleteChecked");
+        if (delBtn) delBtn.disabled = !sel.length;
+        var ca = $("btnInboxClearApproved");
+        if (ca) ca.disabled = !store.inbox.some(function(x){return x.status==="approved";});
+        var cr = $("btnInboxClearRejected");
+        if (cr) cr.disabled = !store.inbox.some(function(x){return x.status==="rejected";});
+      }
+      /* خطوة 10: حذف/إزالة الفواتير من صندوق الوارد نهائيًا.
+         الحذف من صندوق الوارد بس: القيد المعتمد المسجل في جدول
+         قسمه يفضل في الجداول والحسابات، وأصل الوثيقة (docId/
+         pdfDocId) ما يتحذفش من مخزن الملفات إلا لو مفيش قيد
+         ولا فاتورة وارد تانية بتستخدمه. */
+      function inboxDeleteItems(ids){
+        var idSet = {};
+        ids.forEach(function(id){ idSet[id]=true; });
+        var removed = store.inbox.filter(function(x){ return idSet[x.id]; });
+        if (!removed.length) return 0;
+        store.inbox = store.inbox.filter(function(x){ return !idSet[x.id]; });
+        var docIds = {};
+        removed.forEach(function(x){
+          if (x.docId) docIds[x.docId]=true;
+          if (x.pdfDocId) docIds[x.pdfDocId]=true;
+        });
+        Object.keys(docIds).forEach(function(did){
+          var used = (store.entries||[]).some(function(e){
+                return e.docId===did || e.pdfDocId===did; }) ||
+              store.inbox.some(function(x){
+                return x.docId===did || x.pdfDocId===did; });
+          if (!used && typeof docDelete==="function") docDelete(did);
+        });
+        save(); render();
+        return removed.length;
+      }
+      function inboxDeleteConfirm(ids, what){
+        if (!ids.length) { toast("مفيش فواتير محددة للحذف من صندوق الوارد", true); return; }
+        var msg = "حذف " + what + " من صندوق الوارد نهائيًا؟\n" +
+          "الحذف من صندوق الوارد بس: أي قيد معتمد مسجل في جدول قسمه هيفضل في الجداول والحسابات زي ما هو، ومش هيتأثر.\n" +
+          "الفاتورة المحذوفة مش هترجع لصندوق الوارد إلا لو رحّلتها من المنظومة تاني.";
+        if (!confirm(msg)) return;
+        var n = inboxDeleteItems(ids);
+        toast(n ? "اتحذف " + n + " فاتورة من صندوق الوارد نهائيًا 🗑️" : "مفيش حاجة اتحذفت", !n);
       }
       function inboxApprove(x){
         if (!x.date || !x.name || !x.num || x.net==null || isNaN(x.net)) {
@@ -5332,6 +5374,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
           toast("اترفضت الفاتورة — فضلت في القائمة وبره الحسابات 🚫");
         }
         else if (act==="reopen") { x.status = "new"; save(); render(); }
+        else if (act==="delete") inboxDeleteConfirm([x.id], "فاتورة «"+(x.name||"بدون اسم")+"» رقم "+(x.num||"—"));
         else if (act==="edit") openInboxEdit(x.id);
         else if (act==="doc") openEntryDoc(x);
         else if (act==="pdf") openInvoicePdf(x);
@@ -5364,6 +5407,22 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
             (skipped ? " — وفضل " + skipped + " في صندوق الوارد (ناقصة أو شهرها مقفل، كمّلها وعلّم عليها تاني)" : "")
           : "ما اترحّلش حاجة — الفواتير المعلّم عليها ناقصة أو شهرها معتمد ومقفل بقرارك", !done);
         });
+      });
+      $("btnInboxDeleteChecked").addEventListener("click", function(){
+        var ids = Array.prototype.map.call(
+          document.querySelectorAll("[data-inbox-check]:checked"),
+          function(c){ return c.getAttribute("data-inbox-check"); });
+        inboxDeleteConfirm(ids, ids.length + " فاتورة معلّم عليها");
+      });
+      $("btnInboxClearApproved").addEventListener("click", function(){
+        var ids = store.inbox.filter(function(x){return x.status==="approved";})
+          .map(function(x){return x.id;});
+        inboxDeleteConfirm(ids, "كل الفواتير المعتمدة (" + ids.length + ")");
+      });
+      $("btnInboxClearRejected").addEventListener("click", function(){
+        var ids = store.inbox.filter(function(x){return x.status==="rejected";})
+          .map(function(x){return x.id;});
+        inboxDeleteConfirm(ids, "كل الفواتير المرفوضة (" + ids.length + ")");
       });
       function askTransferWhere(n, cb){
         var o = document.createElement("div");
