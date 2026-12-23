@@ -1054,7 +1054,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">إقرار برو<br><small>الإقرار الضريبي الشهري</small></span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.54</span></span>
+            <span><span class="sn-brand">إقرار برو<br><small>الإقرار الضريبي الشهري</small></span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.55</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -1103,6 +1103,22 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
           <button class="btn sm primary" id="btnPrint" type="button">طباعة التقرير</button>
         </div>
 
+        <!-- step 26: phone tick panel first screen -->
+        <div id="phoneTickPanel" style="border:2px solid #10b981;border-radius:16px;padding:14px;margin:0 0 14px;scroll-margin-top:80px;background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(5,46,34,.35))">
+              <div style="font-size:19px;font-weight:900;margin-bottom:6px">✔️ تشيك فواتير المنظومة والترحيل من التليفون</div>
+              <p style="margin:0 0 12px;line-height:1.9;font-size:14px">١) افتح المنظومة ونزّل الفواتير اللي عايزها (⋮ جنب الفاتورة ← تنزيل)، أو شاركها على «إقرار برو».<br>
+              ٢) ارجع هنا ودوس «اختر الفواتير» وعلّم عليها كلها مرة واحدة — هتظهر في صندوق الوارد معلّم عليها جاهزة.<br>
+              ٣) شيل التعليم من اللي مش عايزه، ودوس «رحّل المعلّم عليها» فتتسجل كل فاتورة في قسمها.</p>
+              <p style="margin:0 0 12px;line-height:1.9;font-size:13.5px;opacity:.95">ملحوظة صريحة: مربعات التشيك مش هتظهر جوه صفحة المنظومة نفسها على التليفون، لأن المتصفح بيمنع التطبيق يحقنها هناك — التشيك هنا في إقرار برو: اختر الفواتير، علّم عليها، ورحّل المعلّم عليها فقط.</p>
+              <div style="display:grid;grid-template-columns:1fr;gap:10px">
+                <button class="up-btn main" id="btnPhonePortal" type="button" style="min-height:56px;font-size:17px;font-weight:900">🏛️ ١ — افتح المنظومة</button>
+                <button class="up-btn main" id="btnPhonePick" type="button" style="min-height:56px;font-size:17px;font-weight:900">✔️ ٢ — اختر الفواتير من التليفون وعلّم عليها</button>
+                <button class="up-btn" id="btnPhoneTickGo" type="button" style="min-height:56px;font-size:17px;font-weight:900">🚀 ٣ — علّم على الكل ورحّل المعلّم عليها</button>
+              </div>
+              <p id="phoneTickState" style="margin:10px 0 0;font-size:13.5px;opacity:.92"></p>
+              
+            </div>
+            
         <!-- summary -->
         <section class="hero" id="hero"></section>
         <section class="company3d" id="companyBox" aria-label="بيانات الشركة"></section>
@@ -1141,23 +1157,6 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
             <h3>بوابة الفواتير الإلكترونية — مصلحة الضرائب المصرية</h3>
           </div></div>
           <div style="padding:12px 14px">
-            <div id="phoneTickPanel" style="border:2px solid #10b981;border-radius:16px;padding:14px;margin:0 0 14px;background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(5,46,34,.35))">
-              <div style="font-size:19px;font-weight:900;margin-bottom:6px">✔️ التشيك والترحيل من التليفون</div>
-              <p style="margin:0 0 12px;line-height:1.9;font-size:14px">١) افتح المنظومة ونزّل الفواتير اللي عايزها (⋮ جنب الفاتورة ← تنزيل)، أو شاركها على «إقرار برو».<br>
-              ٢) ارجع هنا ودوس «اختر الفواتير» وعلّم عليها كلها مرة واحدة — هتظهر في صندوق الوارد معلّم عليها جاهزة.<br>
-              ٣) شيل التعليم من اللي مش عايزه، ودوس «رحّل المعلّم عليها» فتتسجل كل فاتورة في قسمها.</p>
-              <div style="display:grid;grid-template-columns:1fr;gap:10px">
-                <button class="up-btn main" id="btnPhonePortal" type="button" style="min-height:56px;font-size:17px;font-weight:900">🏛️ ١ — افتح المنظومة</button>
-                <button class="up-btn main" id="btnPhonePick" type="button" style="min-height:56px;font-size:17px;font-weight:900">✔️ ٢ — اختر الفواتير من التليفون وعلّم عليها</button>
-                <button class="up-btn" id="btnPhoneTickGo" type="button" style="min-height:56px;font-size:17px;font-weight:900">🚀 ٣ — علّم على الكل ورحّل المعلّم عليها</button>
-              </div>
-              <p id="phoneTickState" style="margin:10px 0 0;font-size:13.5px;opacity:.92"></p>
-              <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-weight:800">تشيك جوه صفحة المنظومة نفسها على التليفون (تجهيز مرة واحدة)</summary>
-                <p style="line-height:1.9;font-size:13.5px;margin:8px 0">دوس «انسخ كود التشيك»، وبعدين اعمل علامة مرجعية جديدة في كروم التليفون اسمها «تشيك المنظومة» والصق الكود مكان عنوانها. وانت فاتح صفحة فواتير المنظومة دوس شريط العنوان واكتب «تشيك» ودوس العلامة — هتظهر مربعات التعليم جنب كل فاتورة وشريط ترحيل تحت، والمعلّم بيتحفظ وانت بتقلب الصفحات، و«رحّل المعلّم عليها» يبعتها للتطبيق على طول وتتسجل في أقسامها.</p>
-                <button class="up-btn" id="btnCopyTickCode" type="button" style="min-height:50px;font-size:15px;font-weight:900">📋 انسخ كود التشيك</button>
-              </details>
-            </div>
             <p style="margin:0 0 10px;line-height:1.9"><b>١)</b> افتح بوابة الفواتير الإلكترونية وسجّل دخولك بنفسك على الموقع الرسمي — التطبيق لا يرى كلمة السر ولا يخزّنها.<br>
             <b>٢) التشيك والترحيل من التليفون (خطوة 24):</b> على التليفون المنظومة بتفتح في صفحة لوحدها بره التطبيق، والمتصفح بيمنع أي تطبيق يحط مربعات تعليم جوه صفحة المنظومة نفسها — فالتشيك بقى جوه التطبيق نفسه في اللوحة اللي تحت: نزّل الفواتير من المنظومة (من ⋮ جنب كل فاتورة اختر التنزيل PDF أو JSON، أو شاركها على «إقرار برو»)، وبعدين دوس «اختر الفواتير من التليفون» وعلّم عليها كلها مرة واحدة، فتظهر في صندوق الوارد معلّم عليها جاهزة، وشيل التعليم من اللي مش عايزه ودوس «رحّل المعلّم عليها لأقسامها» — كل فاتورة تروح قسمها وتدخل الجداول والحسابات، زي الكمبيوتر بالظبط.<br>
             <b>٣)</b> على الكمبيوتر التشيك بيظهر جوه صفحة المنظومة نفسها في تطبيق الكمبيوتر، والمعلّم عليها بيترحّل ويتسجل في أقسامه لوحده. وفي الحالتين أصل الفاتورة (صورة/PDF) يتحفظ ويظهر في التقرير المجمع النهائي.</p>
@@ -7140,7 +7139,7 @@ window.__portalInside=function(){
   /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
      وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
      بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
-  var APP_VERSION='1.5.54';
+  var APP_VERSION='1.5.55';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});
   }
@@ -7318,7 +7317,7 @@ window.__portalInside=function(){
   t.className='tb-title'; t.textContent='🧾 إقرار برو — الإقرار الضريبي الشهري';
   bar.appendChild(t);
   var v=document.createElement('span');
-  v.className='tb-ver'; v.textContent='إصدار 1.5.54';
+  v.className='tb-ver'; v.textContent='إصدار 1.5.55';
   bar.appendChild(v);
   btn('⬅ رجوع','رجوع للخلف',function(){ history.back(); });
   btn('➡ تقدم','تقدم للأمام',function(){ history.forward(); });
