@@ -7,12 +7,12 @@
     <meta name="theme-color" content="#052e22" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="الإقرار الضريبي" />
+    <meta name="apple-mobile-web-app-title" content="إقرار برو" />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" type="image/svg+xml" href="icon.svg" />
     <link rel="apple-touch-icon" href="icon-192.png" />
     <script>window.__deferredInstall=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredInstall=e;});</script>
-    <title>الإقرار الضريبي الشهري</title>
+    <title>إقرار برو — الإقرار الضريبي الشهري</title>
     <style>
       :root{
         --bg:#f4f2ef;
@@ -1047,7 +1047,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.47</span></span>
+            <span><span class="sn-brand">إقرار برو<br><small>الإقرار الضريبي الشهري</small></span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.48</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -1074,7 +1074,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
       
       <header class="topbar">
         <div class="wrap">
-          <h1>الإقرار الضريبي الشهري</h1>
+          <h1>إقرار برو — الإقرار الضريبي الشهري</h1>
           <p class="sub" id="headerSub"><b id="headerCompany"></b><br>
           <span id="headerOwner"></span> · رقم التسجيل الضريبي: <span class="num" id="headerReg"></span><br>
           بياناتك محفوظة على جهازك فقط، والتطبيق يعمل دون اتصال — واعتماد الشهر قرارك وحدك.</p>
@@ -6665,7 +6665,7 @@ window.__portalInside=function(){
     o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(2,20,14,.82);display:flex;align-items:center;justify-content:center;padding:20px';
     o.innerHTML='<div style="max-width:520px;width:100%;background:#0a3527;border:2px solid #c9a227;border-radius:22px;padding:28px 24px;text-align:center;color:#fff;font-family:inherit">'
       +'<div style="font-size:26px;font-weight:900;line-height:1.6">المنظومة بتفتح جوه التطبيق بس</div>'
-      +'<p style="font-size:18px;line-height:1.9;color:#d9f2e4">انت فاتح البرنامج من المتصفح، فالمنظومة مش هتفتح بره. اقفل الصفحة دي وافتح أيقونة «الإقرار الضريبي» على سطح المكتب، ودوس زر فتح المنظومة — هتفتح جوه التطبيق بالتشيك ومن غير اكستنشن.</p>'
+      +'<p style="font-size:18px;line-height:1.9;color:#d9f2e4">انت فاتح البرنامج من المتصفح، فالمنظومة مش هتفتح بره. اقفل الصفحة دي وافتح أيقونة «إقرار برو» على سطح المكتب، ودوس زر فتح المنظومة — هتفتح جوه التطبيق بالتشيك ومن غير اكستنشن.</p>'
       +'<a href="download.html" style="display:block;background:#16a34a;color:#fff;text-decoration:none;font-size:21px;font-weight:bold;padding:17px 14px;border-radius:15px;margin:18px 0 10px;border:2px solid #bbf7d0">⬇️ نزّل تطبيق الكمبيوتر</a>'
       +'<button type="button" id="etaInsideGuideClose" style="background:transparent;color:#f5d76e;border:1px solid #c9a227;font-size:17px;font-weight:bold;padding:12px 22px;border-radius:13px;cursor:pointer">تمام، فهمت</button>'
       +'</div>';
@@ -6692,7 +6692,7 @@ window.__portalInside=function(){
   /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
      وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
      بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
-  var APP_VERSION='1.5.47';
+  var APP_VERSION='1.5.48';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});
   }
@@ -6792,12 +6792,12 @@ window.__portalInside=function(){
       var blob=new Blob([desktopShortcutText()],{type:'application/internet-shortcut'});
       if(window.showSaveFilePicker){
         window.showSaveFilePicker({
-          suggestedName:'الإقرار الضريبي.url',
+          suggestedName:'إقرار برو.url',
           startIn:'desktop',
           types:[{description:'اختصار سطح المكتب',accept:{'application/internet-shortcut':['.url']}}]
         }).then(function(h){ return h.createWritable(); })
           .then(function(w){ return w.write(blob).then(function(){ return w.close(); }); })
-          .then(function(){ alert('اتحفظت أيقونة «الإقرار الضريبي» على سطح المكتب ✅ افتح التطبيق منها على طول.'); })
+          .then(function(){ alert('اتحفظت أيقونة «إقرار برو» على سطح المكتب ✅ افتح التطبيق منها على طول.'); })
           .catch(function(e){ if(e&&e.name==='AbortError') return; downloadShortcut(blob); });
         return;
       }
@@ -6806,10 +6806,10 @@ window.__portalInside=function(){
     function downloadShortcut(blob){
       var a=document.createElement('a');
       a.href=URL.createObjectURL(blob);
-      a.download='الإقرار الضريبي.url';
+      a.download='إقرار برو.url';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
-      alert('نزل ملف أيقونة «الإقرار الضريبي» في التنزيلات — اسحبه من التنزيلات وحطه على سطح المكتب، وافتح التطبيق منه على طول.');
+      alert('نزل ملف أيقونة «إقرار برو» في التنزيلات — اسحبه من التنزيلات وحطه على سطح المكتب، وافتح التطبيق منه على طول.');
     }
     b.onclick=function(){
       var d=window.__deferredInstall;
@@ -6865,10 +6865,10 @@ window.__portalInside=function(){
     b.onclick=fn; bar.appendChild(b); return b;
   }
   var t=document.createElement('span');
-  t.className='tb-title'; t.textContent='🧾 الإقرار الضريبي الشهري';
+  t.className='tb-title'; t.textContent='🧾 إقرار برو — الإقرار الضريبي الشهري';
   bar.appendChild(t);
   var v=document.createElement('span');
-  v.className='tb-ver'; v.textContent='إصدار 1.5.47';
+  v.className='tb-ver'; v.textContent='إصدار 1.5.48';
   bar.appendChild(v);
   btn('⬅ رجوع','رجوع للخلف',function(){ history.back(); });
   btn('➡ تقدم','تقدم للأمام',function(){ history.forward(); });
