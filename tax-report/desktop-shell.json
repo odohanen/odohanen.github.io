@@ -1,12 +1,12 @@
 {
- "version": "1.0.10",
+ "version": "1.0.11",
  "zipUrl": "https://odohanen.github.io/tax-report/download.html",
- "notes": "خطوة 20: إصلاح نزول الأيقونة على سطح المكتب — إنشاء الاختصار ما يتمنعش أبدًا حتى لو النسخة الأحدث المسجلة اتمسحت، وبديل أيقونة .url لو فشلت كتابة .lnk، وسطح المكتب العام ضمن الأماكن",
+ "notes": "خطوة 21: إصلاح تعليق وطول تحميل/ترحيل الفواتير — طلبات API بالتوازي وبمهلة إلغاء 4 ثواني بدل طلب معلّق بلا مهلة وعناوين ورا بعض، وPDF اختياري ما يعطّلش التسليم، وحارس زمني لكل فاتورة فاللوحة تخلص بنتيجة واضحة",
  "files": [
   {
    "path": "main.js",
    "url": "https://odohanen.github.io/tax-report/desktop-shell/main.js",
-   "sha256": "ebe28b5d6ef43a0e3c623cbdead78f28dc724073757d7d57649e7874a3108415"
+   "sha256": "fc388749a5aae571ce92668169f4595893b8c1ba9f4b13e51e803175e9ab792a"
   },
   {
    "path": "preload-eta.js",
@@ -26,12 +26,12 @@
   {
    "path": "assets/hook.js",
    "url": "https://odohanen.github.io/tax-report/desktop-shell/assets/hook.js",
-   "sha256": "6472ba84959a96eda2198cd006dd603245d050400cdd5c4752245378805494cf"
+   "sha256": "275ebb4459ced6e7ea17fed6571cc004a5a29d822e93b71f1510c108278f3864"
   },
   {
    "path": "assets/content.js",
    "url": "https://odohanen.github.io/tax-report/desktop-shell/assets/content.js",
-   "sha256": "4a89077357f2e88731c1c63bf1f9dbf3d224f4d9d654c10b3c439b4f2f7287fe"
+   "sha256": "3efe72622e64b05fbf9e54b3c8a337c543693f77bc9a1b158984535a6267766a"
   }
  ]
 }

@@ -3,7 +3,7 @@
    ينزل (PDF/JSON/XML) ويبعته للإضافة عشان توصّله لبرنامج الإقرار.
    ما بيقراش كلمة سر ولا توكن، وما بيغيّرش أي حاجة في الصفحة. */
 (function(){
-if(window.__etaHook>=6)return;window.__etaHook=6;
+if(window.__etaHook>=7)return;window.__etaHook=7;
 var armed=false,armUuid='',armTimer=null,transferring=false;
 var etaAuth='',etaApiBase='https://api.invoicing.eta.gov.eg';
 function noteAuth(url,auth){
@@ -131,35 +131,48 @@ function directDownload(uuid,reqId,kind){
       urls.push(b+'/api/v1.0/documents/'+uuid);
       urls.push(b+'/api/v1.0/documents/'+uuid+'/json');
     }});
-  var seen={},i=0;
+  var seen={},uniq=[];
+  urls.forEach(function(u){if(!seen[u]){seen[u]=1;uniq.push(u);}});
+  var done=false,left=uniq.length;
   function fail(){
+    if(done)return;done=true;
     try{window.postMessage({__etaCapture:1,ok:false,reqId:reqId},'*');}catch(e){}
   }
-  function attempt(){
-    while(i<urls.length&&seen[urls[i]])i++;
-    if(i>=urls.length){fail();return;}
-    var url=urls[i++];seen[url]=1;
+  /* خطوة 21: العناوين بالتوازي وبمهلة إلغاء 4 ثواني لكل طلب —
+     قبل كده طلب واحد معلّق بلا مهلة كان يوقف الترحيل كله عند
+     «بنحمّلها دلوقتي» في كل التحميلات. */
+  function attempt(url){
     var headers={'Accept':kind==='pdf'?'application/pdf':'application/json'};
     if(etaAuth)headers['Authorization']=etaAuth;
-    fetch(url,{credentials:'include',headers:headers}).then(function(res){
-      if(!res||!res.ok){attempt();return;}
+    var ctl=('AbortController' in window)?new AbortController():null;
+    var to=ctl?setTimeout(function(){ctl.abort();},4000):null;
+    function miss(){if(to)clearTimeout(to);if(!done&&--left<=0)fail();}
+    fetch(url,{credentials:'include',headers:headers,
+        signal:ctl?ctl.signal:undefined}).then(function(res){
+      if(done){if(to)clearTimeout(to);return;}
+      if(!res||!res.ok){miss();return;}
       var mime=(res.headers.get('content-type')||'').split(';')[0];
-      if(/text\/html/i.test(mime)){attempt();return;}
+      if(/text\/html/i.test(mime)){miss();return;}
       return res.arrayBuffer().then(function(buf){
-        if(!buf||buf.byteLength<200){attempt();return;}
+        if(to)clearTimeout(to);
+        if(done)return;
+        if(!buf||buf.byteLength<200){miss();return;}
         var head=new Uint8Array(buf.slice(0,4));
         var isPdf=head[0]===0x25&&head[1]===0x50;
         var isJson=head[0]===0x7b||head[0]===0x5b;
-        if(!isPdf&&!isJson&&!/pdf|json|xml|octet/i.test(mime)){attempt();return;}
-        if(kind==='pdf'&&!isPdf){attempt();return;}
-        if(kind==='raw'&&isPdf){attempt();return;}
-        if(kind==='raw'&&!etaRawComplete(buf)){attempt();return;}
+        if(!isPdf&&!isJson&&!/pdf|json|xml|octet/i.test(mime)){miss();return;}
+        if(kind==='pdf'&&!isPdf){miss();return;}
+        if(kind==='raw'&&isPdf){miss();return;}
+        if(kind==='raw'&&!etaRawComplete(buf)){miss();return;}
+        done=true;
         send(uuid+(isPdf?'.pdf':'.json'),
              isPdf?'application/pdf':(mime||'application/json'),buf,reqId);
       });
-    }).catch(function(){attempt();});
+    }).catch(function(){miss();});
   }
-  attempt();
+  if(!left)fail();
+  uniq.forEach(attempt);
+  setTimeout(fail,5000);
 }
 /* fetch */
 if(window.fetch){

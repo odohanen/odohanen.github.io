@@ -1047,7 +1047,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">إقرار برو<br><small>الإقرار الضريبي الشهري</small></span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.48</span></span>
+            <span><span class="sn-brand">إقرار برو<br><small>الإقرار الضريبي الشهري</small></span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.49</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -6692,7 +6692,7 @@ window.__portalInside=function(){
   /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
      وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
      بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
-  var APP_VERSION='1.5.48';
+  var APP_VERSION='1.5.49';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});
   }
@@ -6868,7 +6868,7 @@ window.__portalInside=function(){
   t.className='tb-title'; t.textContent='🧾 إقرار برو — الإقرار الضريبي الشهري';
   bar.appendChild(t);
   var v=document.createElement('span');
-  v.className='tb-ver'; v.textContent='إصدار 1.5.48';
+  v.className='tb-ver'; v.textContent='إصدار 1.5.49';
   bar.appendChild(v);
   btn('⬅ رجوع','رجوع للخلف',function(){ history.back(); });
   btn('➡ تقدم','تقدم للأمام',function(){ history.forward(); });

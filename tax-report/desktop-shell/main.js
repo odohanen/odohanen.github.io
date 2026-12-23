@@ -11,7 +11,7 @@ const crypto = require('crypto');
 // ولو في نسخة أحدث ينزّل ملفاته على نفسه أوتوماتيك ويطلب إعادة فتح
 // واحدة للتثبيت. برنامج الإقرار نفسه بيتحمّل من الرابط الدائم فبيتحدث
 // لوحده، والتحديث ده لهيكل التطبيق (المنظومة جوه/التشيك).
-const SHELL_VERSION = '1.0.10';
+const SHELL_VERSION = '1.0.11';
 const UPDATE_MANIFEST = 'https://odohanen.github.io/tax-report/desktop-shell.json';
 
 function verNewer(a, b) {

@@ -1,5 +1,5 @@
 (function(){
-if(window.__etaTick>=13)return;window.__etaTick=13;
+if(window.__etaTick>=14)return;window.__etaTick=14;
 function etaSafe(fn){try{return fn();}catch(e){return null;}}
 function etaVersion(){
   try{
@@ -634,7 +634,7 @@ function clickMenuDownload(done){
       triggered++;fireHover(as);
       setTimeout(function(){fireHover(as);try{as.click();}catch(e){}},250);
     }
-    if(++tries>22){done(false,as?'submenu':'menu');return;}
+    if(++tries>15){done(false,as?'submenu':'menu');return;}
     setTimeout(poll,400);
   })();
 }
@@ -746,20 +746,28 @@ function validDocBuf(buf,mime,uuid,kind){
           b64:bufToB64(buf)};
 }
 function fetchDocUrl(url,uuid,auth,kind){
+  /* خطوة 21: مهلة 4 ثواني تشمل قراءة جسم الرد نفسه — قبل كده
+     المؤقت كان بيتلغي أول ما الهيدرز توصل، فلو الجسم علّق
+     الترحيل يفضل واقف عند «بنحمّلها دلوقتي» بلا نهاية. */
   var ctl=('AbortController' in window)?new AbortController():null;
-  var to=ctl?setTimeout(function(){ctl.abort();},12000):null;
+  var to=ctl?setTimeout(function(){ctl.abort();},4000):null;
   var headers={'Accept':kind==='pdf'?'application/pdf':'application/json'};
   if(auth)headers['Authorization']=auth;
   return fetch(url,{credentials:'include',headers:headers,
       signal:ctl?ctl.signal:undefined})
     .then(function(res){
-      if(to)clearTimeout(to);
-      if(!res.ok)return null;
+      if(!res.ok){if(to)clearTimeout(to);return null;}
       var mime=(res.headers.get('content-type')||'').split(';')[0];
-      if(/text\/html/i.test(mime))return null;
+      if(/text\/html/i.test(mime)){if(to)clearTimeout(to);return null;}
       return res.arrayBuffer().then(function(buf){
+        if(to)clearTimeout(to);
         return validDocBuf(buf,mime,uuid,kind);});
     }).catch(function(){if(to)clearTimeout(to);return null;});
+}
+function etaDeadline(promise,ms,fallback){
+  /* خطوة 21: أي مرحلة لها سقف زمني — ما فيش انتظار مفتوح */
+  return Promise.race([promise,
+    new Promise(function(r){setTimeout(function(){r(fallback);},ms);})]);
 }
 /* على الكمبيوتر الإضافة في عالم معزول، فبنطلب من hook اللي في
    عالم الصفحة ينزّل بتصريح المنظومة اللي لاحظه من طلباتها */
@@ -779,7 +787,7 @@ function hookDirect(uuid,kind){
     setTimeout(function(){
       if(done)return;done=true;
       window.removeEventListener('message',onMsg);resolve(null);
-    },14000);
+    },4000);
   });
 }
 
@@ -802,31 +810,40 @@ function capUuidOk(cap,uuid){
 function fetchKind(uuid,kind){
   return hookDirect(uuid,kind).then(function(cap){
     if(cap&&cap.b64&&capUuidOk(cap,uuid))return cap;
-    var bases=[etaApiBase,'https://api.invoicing.eta.gov.eg','https://api-portal.invoicing.eta.gov.eg'];
-    var urls=[];
-    bases.forEach(function(b){
-      if(!b)return;
-      urls.push(b+'/api/v1.0/documents/'+uuid+'/'+kind);
-      if(kind==='raw'){
-        urls.push(b+'/api/v1.0/documents/'+uuid);
-        urls.push(b+'/api/v1.0/documents/'+uuid+'/json');
-      }});
-    urls.push('/api/v1.0/documents/'+uuid+'/'+kind);
-    var seen={},i=0;
-    function attempt(){
-      while(i<urls.length&&seen[urls[i]])i++;
-      if(i>=urls.length)return Promise.resolve(null);
-      var url=urls[i++];seen[url]=1;
-      return fetchDocUrl(url,uuid,etaAuth,kind).then(function(cap2){
-        return cap2||attempt();});
-    }
-    return attempt();
+    /* خطوة 21: hook جرّب كل عناوين API بالتوازي خلاص — إعادة
+       تجربتها هنا كانت بتضاعف زمن التحميل على الفاضي. هنا
+       عنوان نفس النطاق بس كمحاولة أخيرة سريعة. */
+    var urls=['/api/v1.0/documents/'+uuid+'/'+kind];
+    if(kind==='raw')urls.push('/api/v1.0/documents/'+uuid);
+    /* خطوة 21: العناوين تتجرب بالتوازي وأول رد صالح يكسب —
+       قبل كده كانت ورا بعض وكل عنوان معلّق ياكل مهلته كاملة،
+       فالفاتورة الواحدة ممكن تاخد دقايق وتبان إنها ما بتحملش. */
+    var seen={},uniq=[];
+    urls.forEach(function(u){if(!seen[u]){seen[u]=1;uniq.push(u);}});
+    return new Promise(function(resolve){
+      var left=uniq.length,done=false;
+      if(!left){resolve(null);return;}
+      uniq.forEach(function(url){
+        fetchDocUrl(url,uuid,etaAuth,kind).then(function(cap2){
+          if(done)return;
+          if(cap2){done=true;resolve(cap2);return;}
+          if(--left<=0){done=true;resolve(null);}
+        }).catch(function(){
+          if(done)return;
+          if(--left<=0){done=true;resolve(null);}
+        });
+      });
+      setTimeout(function(){if(!done){done=true;resolve(null);}},5000);
+    });
   });
 }
 function directFetch(uuid){
   if(!uuid)return Promise.resolve(null);
-  /* البيانات JSON + PDF الفاتورة من المنظومة نفسها */
-  return fetchKind(uuid,'raw').then(function(cap){
+  /* خطوة 21: JSON وPDF يتحملوا بالتوازي، وPDF اختياري بسقف
+     3 ثواني — ما يعطّلش تسليم الفاتورة لو علّق. */
+  var rawP=fetchKind(uuid,'raw');
+  var pdfP=etaDeadline(fetchKind(uuid,'pdf'),3000,null);
+  return rawP.then(function(cap){
     if(cap&&cap.b64&&!/pdf/i.test(cap.mime||'')){
       try{
         var bin=atob(cap.b64),bytes=new Uint8Array(bin.length);
@@ -834,14 +851,10 @@ function directFetch(uuid){
         if(!etaRawComplete(bytes.buffer))cap=null;
       }catch(e){cap=null;}
     }
-    if(!cap){
-      /* JSON الكامل ما وصلش: PDF الرسمي من المنظومة نفسه
-         أفضل من ملخص ناقص بضريبة صفر */
-      return fetchKind(uuid,'pdf').then(function(pdf){
-        return (pdf&&/pdf/i.test(pdf.mime||''))?pdf:null;});
-    }
-    return fetchKind(uuid,'pdf').then(function(pdf){
-      if(pdf&&/pdf/i.test(pdf.mime||'')){
+    return pdfP.then(function(pdf){
+      var pdfOk=pdf&&/pdf/i.test(pdf.mime||'');
+      if(!cap)return pdfOk?pdf:null;
+      if(pdfOk&&!/pdf/i.test(cap.mime||'')){
         cap.pdfB64=pdf.b64;cap.pdfName=pdf.name||(uuid+'.pdf');
       }
       return cap;
@@ -851,7 +864,7 @@ function directFetch(uuid){
 function attachPortalPdf(item,cap){
   if(!cap||cap.pdfB64||/pdf/i.test(cap.mime||''))
     return Promise.resolve(cap);
-  return fetchKind(item.uuid,'pdf').then(function(pdf){
+  return etaDeadline(fetchKind(item.uuid,'pdf'),3000,null).then(function(pdf){
     if(pdf&&/pdf/i.test(pdf.mime||'')){
       cap.pdfB64=pdf.b64;cap.pdfName=pdf.name||(item.uuid+'.pdf');}
     return cap;
@@ -901,15 +914,20 @@ function deliverToProgram(cap,meta,sec){
     }
     if(!(window.chrome&&chrome.runtime&&chrome.runtime.sendMessage)){
       resolve({ok:false,where:'none'});return;}
+    var settled=false;
+    function settle(v){if(!settled){settled=true;resolve(v);}}
+    /* خطوة 21: لو تأكيد البرنامج ما وصلش، اللوحة تخلص برسالة
+       واضحة بدل ما تفضل معلقة عند «بنحمّلها دلوقتي» */
+    setTimeout(function(){settle({ok:false,where:'queued'});},70000);
     try{
       chrome.runtime.sendMessage({type:'eta-file',name:cap.name,mime:cap.mime,
         b64:cap.b64,pdfB64:cap.pdfB64||'',pdfName:cap.pdfName||'',
         uuid:meta.uuid||'',sec:sec||'auto',row:meta||null},function(r){
-        if(chrome.runtime.lastError||!r)resolve({ok:false,where:'none'});
-        else if(r.delivered)resolve({ok:true,where:'program',ack:r.ack||''});
-        else resolve({ok:false,where:r.queued?'queued':'none',ack:r.ack||''});
+        if(chrome.runtime.lastError||!r)settle({ok:false,where:'none'});
+        else if(r.delivered)settle({ok:true,where:'program',ack:r.ack||''});
+        else settle({ok:false,where:r.queued?'queued':'none',ack:r.ack||''});
       });
-    }catch(e){resolve({ok:false,where:'none'});}
+    }catch(e){settle({ok:false,where:'none'});}
   });
 }
 /* ===== لوحة الترحيل الواحدة المنبثقة — كل حاجة في مكان واحد ===== */
@@ -1106,22 +1124,37 @@ function transfer(sec,secLabel,resend){
     return;
   }
   function transferOne(item,meta){
+    /* خطوة 21: حارس زمني لكل فاتورة — لو أي مرحلة علّقت أكتر
+       من دقيقتين، تتسجل نتيجة واضحة ونكمل للي بعدها بدل ما
+       اللوحة تقف عند 0 من الكل في كل التحميلات. */
+    var itemDone=false;
+    var watchdog=setTimeout(function(){
+      if(itemDone)return;itemDone=true;
+      results.push({item:item,ok:false,
+        msg:'⚠️ التحميل أخد وقت طويل وما كملش — لسه متعلمة هنا، جرّب الترحيل تاني'});
+      setStatus(item,'⚠️ ما كملش تحميلها','#fbbf24');
+      setTimeout(next,300);
+    },120000);
+    function itemNext(){
+      if(itemDone)return;itemDone=true;clearTimeout(watchdog);
+      setTimeout(next,250);
+    }
     if(item.uuid&&sentMap[item.uuid]&&!resend){
       results.push({item:item,ok:false,dup:true,
         msg:'⚠️ مكررة — اترحّلت قبل كده، اتخطت عشان ما تتكررش في الحسابات'});
       setStatus(item,'⚠️ مكررة — اتخطت','#fbbf24');
-      setTimeout(next,200);return;
+      itemNext();return;
     }
-    directFetch(item.uuid).then(function(cap){
-      if(cap)return attachPortalPdf(item,cap).then(function(c2){return deliver(item,c2);}).then(function(){setTimeout(next,250);});
+    etaDeadline(directFetch(item.uuid),12000,null).catch(function(){return null;}).then(function(cap){
+      if(cap)return attachPortalPdf(item,cap).then(function(c2){setStatus(item,'📤 بنبعتها للبرنامج…','#fbbf24');return deliver(item,c2);}).then(function(){itemNext();});
       var en=entryFor(item.uuid);
       if(!en){
         results.push({item:item,ok:false,
           msg:'⚠️ ما قدرناش نحمّلها مباشرة وهي مش في الصفحة دي — روح لصفحتها وعلّم عليها ورحّل، هتفضل متعلمة هنا'});
         setStatus(item,'⚠️ محتاجة صفحتها','#fbbf24');
-        setTimeout(next,250);return;
+        itemNext();return;
       }
-      var capP=waitCapture(item.uuid,16000);
+      var capP=waitCapture(item.uuid,12000);
       try{document.documentElement.setAttribute('data-eta-arm',item.uuid||'');
         window.postMessage({__etaArm:1,uuid:item.uuid||''},'*');}catch(e){}
       var k=kebab(en.row),clicked=false;
@@ -1137,16 +1170,16 @@ function transfer(sec,secLabel,resend){
         results.push({item:item,ok:false,
           msg:'❌ ما لقيناش زرار تنزيل للفاتورة دي — نزّلها بإيدك واسحبها للبرنامج'});
         setStatus(item,'❌ مفيش زرار تنزيل','#f87171');
-        setTimeout(next,300);return;
+        itemNext();return;
       }
       capP.then(function(cap2){
         if(!cap2){
           results.push({item:item,ok:false,
             msg:'⚠️ ما اتلقطش ملفها'+(menuStage==='menu'?' (قائمة الفاتورة ما فتحتش)':menuStage==='submenu'?' (قائمة «تحميل كـ» ما كملتش)':'')+' — لو نزلت في «التنزيلات» اسحبها لبرنامج الإقرار، أو جرّب الترحيل تاني'});
           setStatus(item,'⚠️ ما اتلقطتش','#fbbf24');
-          setTimeout(next,400);return;
+          itemNext();return;
         }
-        attachPortalPdf(item,cap2).then(function(c3){return deliver(item,c3);}).then(function(){setTimeout(next,400);});
+        attachPortalPdf(item,cap2).then(function(c3){setStatus(item,'📤 بنبعتها للبرنامج…','#fbbf24');return deliver(item,c3);}).then(function(){itemNext();});
       });
     });
   }
