@@ -11,7 +11,7 @@ const crypto = require('crypto');
 // ولو في نسخة أحدث ينزّل ملفاته على نفسه أوتوماتيك ويطلب إعادة فتح
 // واحدة للتثبيت. برنامج الإقرار نفسه بيتحمّل من الرابط الدائم فبيتحدث
 // لوحده، والتحديث ده لهيكل التطبيق (المنظومة جوه/التشيك).
-const SHELL_VERSION = '1.0.9';
+const SHELL_VERSION = '1.0.10';
 const UPDATE_MANIFEST = 'https://odohanen.github.io/tax-report/desktop-shell.json';
 
 function verNewer(a, b) {
@@ -347,10 +347,21 @@ function ensureDesktopIcon() {
   // خطوة 17: نسخة أقدم ما تسرقش الاختصار من نسخة أحدث مسجلة على
   // الجهاز — ده كان بيخلي الاختصار يتنقل بين نسخ التنزيلات القديمة
   // وكل نسخة تطلع رسالة التحديث من جديد.
+  // خطوة 20 (23 ديسمبر 01:59): تامر قال «مفيش ايقونه بتنزل علي
+  // سطح المكتب». حارس خطوة 17 كان ممكن يمنع إنشاء الأيقونة
+  // نهائيًا لو النسخة الأحدث المسجلة اتمسحت من التنزيلات.
+  // الإصلاح: إنشاء الأيقونة ما يتمنعش أبدًا — لو في نسخة أحدث
+  // موجودة فعلًا الاختصار يشاور عليها، ولو مش موجودة يتنضف
+  // التسجيل والاختصار يشاور على النسخة الحالية.
   const cst = readUpdateState();
+  let targetExe = exe;
   if (cst.canonicalVersion && verNewer(cst.canonicalVersion, SHELL_VERSION) &&
-      cst.canonicalExe && cst.canonicalExe.toLowerCase() !== exe.toLowerCase()) return;
-  writeUpdateState({ canonicalVersion: SHELL_VERSION, canonicalExe: exe });
+      cst.canonicalExe && cst.canonicalExe.toLowerCase() !== exe.toLowerCase()) {
+    if (fs.existsSync(cst.canonicalExe)) targetExe = cst.canonicalExe;
+    else writeUpdateState({ canonicalVersion: SHELL_VERSION, canonicalExe: exe });
+  } else {
+    writeUpdateState({ canonicalVersion: SHELL_VERSION, canonicalExe: exe });
+  }
   if (!app.isPackaged && !/TaxReport\.exe$/i.test(exe)) return;
   const log = [];
   try {
@@ -372,6 +383,7 @@ function ensureDesktopIcon() {
       addDir(path.join(home, 'OneDrive', 'Desktop'));
       addDir(path.join(home, 'Desktop'));
     }
+    if (process.env.PUBLIC) addDir(path.join(process.env.PUBLIC, 'Desktop'));
     try {
       addDir(path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'));
     } catch (_) {}
@@ -389,8 +401,8 @@ function ensureDesktopIcon() {
         for (const name of names) {
           const lnk = path.join(dir, name);
           let ok = shell.writeShortcutLink(lnk, 'replace', {
-            target: exe,
-            cwd: path.dirname(exe),
+            target: targetExe,
+            cwd: path.dirname(targetExe),
             icon: ico,
             iconIndex: 0,
             description: 'الإقرار الضريبي الشهري',
@@ -398,7 +410,7 @@ function ensureDesktopIcon() {
           });
           if (!ok || !fs.existsSync(lnk)) {
             ok = shell.writeShortcutLink(lnk, 'replace', {
-              target: exe, cwd: path.dirname(exe),
+              target: targetExe, cwd: path.dirname(targetExe),
               description: 'الإقرار الضريبي الشهري'
             });
           }
@@ -411,6 +423,20 @@ function ensureDesktopIcon() {
       }
     }
 
+    if (created === 0) {
+      // خطوة 20: لو كتابة .lnk فشلت في كل الأماكن، أيقونة اختصار
+      // .url على سطح المكتب بدل ما يفضل من غير أيقونة خالص.
+      for (const dir of dirs) {
+        if (/Start Menu/i.test(dir)) continue;
+        try {
+          fs.mkdirSync(dir, { recursive: true });
+          fs.writeFileSync(path.join(dir, 'الإقرار الضريبي.url'),
+            '[InternetShortcut]\r\nURL=https://odohanen.github.io/tax-report/\r\nIconIndex=0\r\n');
+          log.push(dir + '\\الإقرار الضريبي.url -> fallback written');
+          created++;
+        } catch (e) { log.push(dir + ' url fallback ERROR ' + (e && e.message)); }
+      }
+    }
     log.push('native shortcuts created=' + created + ' (no PowerShell, step 8)');
   } catch (e) {
     log.push('FATAL ' + (e && e.message));

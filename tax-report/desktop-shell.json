@@ -1,12 +1,12 @@
 {
- "version": "1.0.9",
+ "version": "1.0.10",
  "zipUrl": "https://odohanen.github.io/tax-report/download.html",
- "notes": "خطوة 17: رسالة التحديث تظهر مرة واحدة فقط في العمر لكل إصدار (حالة محفوظة على الجهاز) ولا تتكرر كل فتح، والنسخة القديمة لا تسرق الاختصار من الأحدث",
+ "notes": "خطوة 20: إصلاح نزول الأيقونة على سطح المكتب — إنشاء الاختصار ما يتمنعش أبدًا حتى لو النسخة الأحدث المسجلة اتمسحت، وبديل أيقونة .url لو فشلت كتابة .lnk، وسطح المكتب العام ضمن الأماكن",
  "files": [
   {
    "path": "main.js",
    "url": "https://odohanen.github.io/tax-report/desktop-shell/main.js",
-   "sha256": "a14a3b9e449824a2eb5a74d13f9ba05d89454b5449bb4f7a094be58dfb5e5b6d"
+   "sha256": "ebe28b5d6ef43a0e3c623cbdead78f28dc724073757d7d57649e7874a3108415"
   },
   {
    "path": "preload-eta.js",

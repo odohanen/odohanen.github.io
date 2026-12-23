@@ -1047,7 +1047,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.45</span></span>
+            <span><span class="sn-brand">الإقرار الضريبي<br>الشهري</span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.47</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -6692,7 +6692,7 @@ window.__portalInside=function(){
   /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
      وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
      بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
-  var APP_VERSION='1.5.46';
+  var APP_VERSION='1.5.47';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});
   }
@@ -6777,13 +6777,48 @@ window.__portalInside=function(){
     b.id='installIconBtn';
     b.textContent='📲 ثبّت أيقونة التطبيق';
     b.style.cssText='position:fixed;bottom:18px;inset-inline-start:18px;z-index:9999;background:linear-gradient(135deg,#065f46,#059669);color:#fff;border:0;border-radius:14px;padding:13px 20px;font:700 15px inherit;box-shadow:0 14px 34px -10px rgba(0,0,0,.55);cursor:pointer';
+    /* خطوة 20 (23 ديسمبر 01:59): تامر قال «مفيش ايقونه بتنزل علي
+       سطح المكتب». السبب: أيقونات PNG اللي خطوة 19 حطتها في
+       manifest ما اتنشرتش أصلًا (404 على الرابط الحي، لأن النشر
+       نصي فقط)، ولو المتصفح ما عرضش نافذة التثبيت كان الزر بيطلع
+       تعليمات بس ومفيش أيقونة بتنزل. الإصلاح: على ويندوز الزر
+       يحفظ ملف أيقونة الاختصار على سطح المكتب مباشرة بنافذة حفظ
+       تبدأ من مجلد سطح المكتب، ولو النافذة مش متاحة ينزّل الملف
+       في التنزيلات مع تعليمة سحبه لسطح المكتب. */
+    function desktopShortcutText(){
+      return '[InternetShortcut]\r\nURL=https://odohanen.github.io/tax-report/\r\nIconFile=https://odohanen.github.io/tax-report/icon-512.svg\r\nIconIndex=0\r\n';
+    }
+    function saveDesktopShortcut(){
+      var blob=new Blob([desktopShortcutText()],{type:'application/internet-shortcut'});
+      if(window.showSaveFilePicker){
+        window.showSaveFilePicker({
+          suggestedName:'الإقرار الضريبي.url',
+          startIn:'desktop',
+          types:[{description:'اختصار سطح المكتب',accept:{'application/internet-shortcut':['.url']}}]
+        }).then(function(h){ return h.createWritable(); })
+          .then(function(w){ return w.write(blob).then(function(){ return w.close(); }); })
+          .then(function(){ alert('اتحفظت أيقونة «الإقرار الضريبي» على سطح المكتب ✅ افتح التطبيق منها على طول.'); })
+          .catch(function(e){ if(e&&e.name==='AbortError') return; downloadShortcut(blob); });
+        return;
+      }
+      downloadShortcut(blob);
+    }
+    function downloadShortcut(blob){
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='الإقرار الضريبي.url';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+      alert('نزل ملف أيقونة «الإقرار الضريبي» في التنزيلات — اسحبه من التنزيلات وحطه على سطح المكتب، وافتح التطبيق منه على طول.');
+    }
     b.onclick=function(){
       var d=window.__deferredInstall;
       if(d){ d.prompt(); d.userChoice.then(function(c){ window.__deferredInstall=null; if(c&&c.outcome==='accepted') b.remove(); }); return; }
       var ua=navigator.userAgent||'';
+      if(/Windows/.test(ua)){ saveDesktopShortcut(); return; }
       var msg=/iPhone|iPad|iPod/.test(ua)
         ? 'دوس زر المشاركة ⬆ تحت، وبعدين «إضافة إلى الشاشة الرئيسية» — هتثبت أيقونة الإقرار على شاشة تلفونك زي زاد المؤمن.'
-        : 'دوس ⋮ فوق في المتصفح، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» — هتثبت أيقونة الإقرار على شاشتك زي زاد المؤمن.';
+        : 'دوس ⋮ فوق في المتصفح، وبعدين «الإرسال والحفظ والمشاركة» ← «تثبيت الصفحة كتطبيق» — هتثبت أيقونة الإقرار على شاشتك زي زاد المؤمن.';
       alert(msg);
     };
     document.body.appendChild(b);
@@ -6833,7 +6868,7 @@ window.__portalInside=function(){
   t.className='tb-title'; t.textContent='🧾 الإقرار الضريبي الشهري';
   bar.appendChild(t);
   var v=document.createElement('span');
-  v.className='tb-ver'; v.textContent='إصدار 1.5.45';
+  v.className='tb-ver'; v.textContent='إصدار 1.5.47';
   bar.appendChild(v);
   btn('⬅ رجوع','رجوع للخلف',function(){ history.back(); });
   btn('➡ تقدم','تقدم للأمام',function(){ history.forward(); });
