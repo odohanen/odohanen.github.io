@@ -498,6 +498,18 @@
          .stuck: gentle pulse on the current word after ~6s with no
          progress while listening/simulating; cleared on progress. */
       .aya .wrd.done { background: rgb(201 162 39 / .20); }
+      /* v1.3.5 follow colours: gold=current/correct, red=wrong/skipped,
+         orange=suspected pronunciation, dashed gold=expected next. */
+      .aya .wrd.wrong { background: linear-gradient(180deg,#f3a49b,#c0392b); color:#fff; box-shadow:0 0 0 2px rgb(192 57 43/.55); }
+      .aya .wrd.wrong-pending { background:rgb(230 126 34/.28); color:#8a3b00; box-shadow:inset 0 -3px 0 #e67e22; }
+      .aya .wrd.next-soft { box-shadow:inset 0 -3px 0 rgb(201 162 39/.85); }
+      #rdText:not(.word-mode) .aya.cur { background:var(--amber-soft); box-shadow:0 0 0 3px var(--gold); }
+      #rdText:not(.word-mode) .aya.cur .wrd.on { background:rgb(201 162 39/.34); color:inherit; box-shadow:none; }
+      .follow-legend{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0 0;font-size:12px;font-weight:800;color:var(--ink-2)}
+      .follow-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:3px}
+      .follow-legend .lg-gold{background:linear-gradient(180deg,#e8c25a,#c9a227)}
+      .follow-legend .lg-orange{background:#e67e22}.follow-legend .lg-red{background:#c0392b}
+
       #rdText.word-mode .aya.cur { background: transparent; box-shadow: 0 0 0 1px rgb(201 162 39 / .45); }
       .aya .wrd.stuck { animation: wrd-stuck 1.1s ease-in-out infinite; }
       .aya.stuck { animation: wrd-stuck 1.1s ease-in-out infinite; }
@@ -1976,8 +1988,9 @@
               <button class="mode-chip on" id="modeWordBtn" type="button">🔍 دقيق — كلمة بكلمة</button>
               <button class="mode-chip" id="modeAyahBtn" type="button">⚡ سريع — آية بآية</button>
             </div>
-            <p class="mic-status" id="micStatus" data-i18n>اقرأ بصوتك والتطبيق هيسمعك ويمشي معاك كلمة كلمة ويظلّل الكلمة اللي وصلتلها، ولما تخلّص الصفحة هيقلب لوحده على اللي بعدها والمتابعة تكمّل. واضغط على أي آية عشان تحفظ مكانك عندها.</p>
+            <p class="mic-status" id="micStatus" aria-live="polite" data-i18n>اقرأ بصوتك والتطبيق هيسمعك ويمشي معاك كلمة كلمة ويظلّل الكلمة اللي وصلتلها، ولما تخلّص الصفحة هيقلب لوحده على اللي بعدها والمتابعة تكمّل. واضغط على أي آية عشان تحفظ مكانك عندها.</p>
             <div class="mic-wave" id="micWave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="follow-legend" aria-label="دليل ألوان المتابعة"><span><i class="lg-gold"></i><span data-i18n>صح / الحالية</span></span><span><i class="lg-orange"></i><span data-i18n>راجع النطق</span></span><span><i class="lg-red"></i><span data-i18n>غلط / اتخطت</span></span></div>
             <p class="follow-diag" id="followDiag"></p>
             <button class="btn-soft mic-settings" id="micSettingsBtn" type="button" data-i18n>⚙️ فتح إعدادات التطبيق</button>
             <div class="consent-box" id="micConsent" style="display:none">
@@ -2312,7 +2325,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.3.2";
+        var APP_VERSION = "1.3.7";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -6501,7 +6514,11 @@
           rt.innerHTML = '<div class="page-inner" id="pageInner">' + html + "</div>";
           curPage = p;
           rt.querySelectorAll(".aya").forEach(function (el) {
-            el.addEventListener("click", function () { tapAyah(+el.dataset.s, +el.dataset.i); });
+            el.addEventListener("click", function (ev) {
+              var wEl = ev.target && ev.target.closest ? ev.target.closest(".wrd.wrong,.wrd.wrong-pending") : null;
+              if (wEl) { speak(wEl.textContent); var ms=$("micStatus"); if(ms)ms.textContent=Tf("🔊 الكلمة الصح هنا: «{w}» — اسمعها وعيدها.",{w:wEl.textContent}); return; }
+              tapAyah(+el.dataset.s, +el.dataset.i);
+            });
           });
           fitPageFont();
           if (readerMode === "big") { var clip = rt.parentElement; if (clip) clip.scrollTop = 0; }
@@ -6683,7 +6700,7 @@
         /* There is no scrolling inside the reader — "scroll to" an
            ayah/word means turning to the Madani page that holds it. */
         function scrollToAyah(i) { if (curSurah) ensurePageFor(curSurah.n, i, 1); }
-        function clearWordHighlight() { var els = $("rdText").querySelectorAll(".wrd.on, .wrd.done, .wrd.stuck"); for (var k = 0; k < els.length; k++) els[k].classList.remove("on", "done", "stuck"); }
+        function clearWordHighlight() { var els = $("rdText").querySelectorAll(".wrd.on, .wrd.done, .wrd.stuck, .wrd.next-soft"); for (var k = 0; k < els.length; k++) els[k].classList.remove("on", "done", "stuck", "next-soft"); }
         /* v1.1.14 — word mode (default): ONLY the active word gets the
            strong gold (.on); earlier words in the same ayah get a
            faint tint (.done). Ayah mode keeps the old cumulative
@@ -6697,13 +6714,21 @@
           if (!el && curSurah) { ensurePageFor(curSurah.n, ayahIdx, 1); el = ayaEl(curSurah.n, ayahIdx); }
           if (!el) return;
           var ws = el.querySelectorAll(".wrd");
-          for (var k = 0; k <= wordIdx && k < ws.length; k++) {
-            if (followMode === "word" && k < wordIdx) ws[k].classList.add("done");
-            else ws[k].classList.add("on");
+          el.classList.add("cur");
+          if (followMode === "ayah") {
+            /* v1.3.5: ayah mode lights the WHOLE current ayah at once;
+               the internal word pointer still tracks speech exactly. */
+            for (var k = 0; k < ws.length; k++) ws[k].classList.add("on");
+          } else {
+            for (var k = 0; k <= wordIdx && k < ws.length; k++) {
+              if (k < wordIdx) ws[k].classList.add("done");
+              else ws[k].classList.add("on");
+            }
           }
+          paintWrongWords(ayahIdx);
           /* noScroll: the caller already landed on the right page
              (next surah on the same page, or its first page). */
-          if (wordIdx >= 0 && !noScroll) scrollActiveWord();
+          if (!noScroll && (wordIdx >= 0 || followMode === "ayah")) scrollActiveWord();
         }
         function currentWordEl() {
           if (curWord < 0 || !curSurah) return null;
@@ -6853,7 +6878,65 @@
         }
         /* Move the follow pointer to a matched window position.
            Returns "done" when the Mushaf ended, else "". */
-        function advanceFollowTo(pos) {
+
+        /* v1.3.5 wrong-word detection. Speech recognition cannot prove
+           a tajwid error; it can only show that the recognised word did
+           not match the expected next word. First stable mismatch marks
+           the expected word orange; if the reader then says it correctly
+           the mark clears, if they move past it the mark turns red.
+           A fuzzy-only match (similar but not exact/skeleton) advances
+           but leaves an orange suspected-pronunciation mark. */
+        var wrongWords = {}, pendingWrongKey = null;
+        function wrongKey(a,w){ return (curSurah?curSurah.n:0)+":"+a+":"+w; }
+        function paintWrongWords(ayahIdx){
+          if(!curSurah) return; var el=ayaEl(curSurah.n,ayahIdx); if(!el) return;
+          var ws=el.querySelectorAll(".wrd");
+          for(var k=0;k<ws.length;k++){
+            var st=wrongWords[wrongKey(ayahIdx,k)];
+            ws[k].classList.toggle("wrong",st==="wrong");
+            ws[k].classList.toggle("wrong-pending",st==="pending"||st==="suspect");
+            if(st) ws[k].classList.remove("on","done");
+          }
+        }
+        function markWrong(a,w,state){ wrongWords[wrongKey(a,w)]=state; paintWrongWords(a); if(typeof updateFollowDiag==="function")updateFollowDiag(); }
+        function wrongCounts(){var r={wrong:0,suspect:0};for(var k in wrongWords){if(wrongWords[k]==="wrong")r.wrong++;else r.suspect++;}return r;}
+        function clearWrong(a,w){ delete wrongWords[wrongKey(a,w)]; if(pendingWrongKey===wrongKey(a,w))pendingWrongKey=null; paintWrongWords(a); }
+        function expectedNextPos(){
+          var a=curAyah,w=curWord+1;
+          while(normAyas[a]&&w>=normAyas[a].length){a++;w=0;}
+          return normAyas[a]?{ayah:a,word:w,text:normAyas[a][w]}:null;
+        }
+        function noteWrongWord(heard){
+          var pos=expectedNextPos(); if(!pos)return;
+          var key=wrongKey(pos.ayah,pos.word);
+          if(pendingWrongKey&&pendingWrongKey!==key&&wrongWords[pendingWrongKey]==="pending")wrongWords[pendingWrongKey]="wrong";
+          pendingWrongKey=key; markWrong(pos.ayah,pos.word,"pending");
+          var ms=$("micStatus"); if(ms)ms.textContent=Tf("⚠️ سمعت «{h}» والمفروض هنا «{e}» — الكلمة مظللة برتقالي، عيدها صح وهتتظبط.",{h:heard,e:pos.text});
+        }
+        /* Timing calibration: EMA of real intervals between correct
+           words; a dashed underline anticipates the next word at 62%
+           of the reader's own pace. It never moves the real pointer. */
+        var wordPaceMs=Math.max(350,Math.min(1600,store.get("followPaceMs",750)||750)),lastWordAt=0,nextSoftTimer=null,lastConsumedText="";
+        function calibratePace(){
+          var now=Date.now();
+          if(lastWordAt){var d=now-lastWordAt;if(d>=250&&d<=2500)wordPaceMs=Math.round(wordPaceMs*0.7+d*0.3);store.set("followPaceMs",wordPaceMs);}
+          lastWordAt=now; clearTimeout(nextSoftTimer);
+          if(followMode!=="word"||!listening)return;
+          nextSoftTimer=setTimeout(function(){
+            var pos=expectedNextPos(); if(!pos||!curSurah)return;
+            var el=ayaEl(curSurah.n,pos.ayah); if(!el)return;
+            var ws=el.querySelectorAll(".wrd"); if(ws[pos.word])ws[pos.word].classList.add("next-soft");
+          },Math.max(180,Math.round(wordPaceMs*0.62)));
+        }
+        function advanceFollowTo(pos, spoken, fuzzyOnly) {
+          /* Words jumped over were omitted/misread: keep them red. */
+          var sa=curAyah,sw=curWord+1;
+          while(sa<pos.ayah||(sa===pos.ayah&&sw<pos.word)){
+            if(normAyas[sa]&&sw<normAyas[sa].length){markWrong(sa,sw,"wrong");sw++;}
+            else{sa++;sw=0;}
+          }
+          lastConsumedText=pos.text;
+          if(fuzzyOnly)markWrong(pos.ayah,pos.word,"suspect"); else clearWrong(pos.ayah,pos.word);
           if (pos.ayah !== curAyah) setCurrentAyah(pos.ayah, false);
           curWord = pos.word;
           highlightWordsUpTo(curAyah, curWord);
@@ -6865,9 +6948,13 @@
             haltListening(T("🎉 خلّصت المصحف كله — دي آخر آية في سورة الناس. مكانك محفوظ، وتقبل الله منك."));
             return "done";
           }
-          if (followMode === "ayah" && curWord === cur.length - 1 && cur.length >= 2 && normAyas[curAyah + 1]) {
+          calibratePace();
+          if (followMode === "ayah" && curWord === cur.length - 1 && normAyas[curAyah + 1]) {
+            /* Land BEFORE the next ayah's first word (curWord=-1):
+               whole ayah lights, and its first word is still expected
+               to be spoken — the old curWord=0 skipped expecting it. */
             setCurrentAyah(curAyah + 1, false);
-            curWord = 0;
+            curWord = -1;
             highlightWordsUpTo(curAyah, curWord);
             saveBookmark();
             $("micStatus").textContent = Tf("🎧 سمعتك — إنت دلوقتي عند الآية {a} من سورة {name}. كمّل قراءة…", { a: toAr(curAyah + 1), name: curSurah.name });
@@ -6880,14 +6967,27 @@
            word or the final result confirms it. Final results are
            de-duplicated against the interim-fed prefix. */
         var interimFed = [];
+        function interimSequenceExact(fresh){
+          var a=curAyah,w=curWord;
+          for(var i=0;i<fresh.length;i++){
+            w++; while(normAyas[a]&&w>=normAyas[a].length){a++;w=0;}
+            if(!normAyas[a]||!matchWord(fresh[i],normAyas[a][w]))return false;
+          }
+          return fresh.length>0;
+        }
         function feedInterim(text) {
           var words = normAr(text).split(" ").filter(Boolean);
           if (words.length < interimFed.length) interimFed = [];
-          var upto = words.length - 1; /* hold the last word */
+          /* v1.3.5 latency: if the still-forming last word already
+             exactly matches the expected sequence, feed it NOW instead
+             of holding it for the next word/final result. Non-exact
+             last words are still held, so revisions cannot jump. */
+          var allFresh = words.slice(interimFed.length);
+          var upto = interimSequenceExact(allFresh) ? words.length : words.length - 1;
           if (upto <= interimFed.length) return;
           var fresh = words.slice(interimFed.length, upto);
           interimFed = words.slice(0, upto);
-          if (fresh.length) followTranscript(fresh.join(" "));
+          if (fresh.length) followTranscript(fresh.join(" "), false);
         }
         function feedFinal(text) {
           var words = normAr(text).split(" ").filter(Boolean);
@@ -6896,7 +6996,7 @@
                  matchWord(words[skip], interimFed[skip])) skip++;
           interimFed = [];
           var rest = words.slice(skip);
-          if (rest.length) followTranscript(rest.join(" "));
+          if (rest.length) followTranscript(rest.join(" "), true);
         }
         var recog = null, listening = false;
         /* ================= v1.1.15 — recognition resilience =================
@@ -7000,7 +7100,8 @@
                just started) keep the first word lit as the pointer
                for where to read next — visual only, the matcher
                still expects that word to be spoken. */
-            if (curWord >= 0) highlightWordsUpTo(curAyah, curWord);
+            if (followMode === "ayah") highlightWordsUpTo(curAyah, curWord, true);
+            else if (curWord >= 0) highlightWordsUpTo(curAyah, curWord);
             else if (listening || simulating) highlightWordsUpTo(curAyah, 0, true);
           }
         }
@@ -7167,7 +7268,7 @@
              same two-word rescue also works across the boundary when
              the final word was misheard. At An-Nas the follow stops
              with a completion message instead. */
-        function followTranscript(text) {
+        function followTranscript(text, stable) {
           if (!curSurah) return;
           var words = normAr(text).split(" ").filter(Boolean);
           if (!words.length) return;
@@ -7199,13 +7300,17 @@
               pendingBismillah = null; pendingBismillahIdx = 0;
               /* fall through: w is the first word of ayah 1 */
             }
+            /* Audit: recognizers sometimes repeat the just-consumed
+               word in the final result; never judge that as wrong. */
+            var expPos=expectedNextPos();
+            if(stable&&lastConsumedText&&matchWord(w,lastConsumedText)&&!(expPos&&matchWord(w,expPos.text)))continue;
             /* v1.2.5: smart-window fuzzy match first — exact/skeleton
                at the smallest offset, then Levenshtein >= 75%. */
-            var win = followWindow(), winHit = null, wk;
+            var win = followWindow(), winHit = null, wk, fuzzyOnly = false;
             for (wk = 0; wk < win.length; wk++) if (matchWord(w, win[wk].text)) { winHit = win[wk]; break; }
-            if (!winHit) for (wk = 0; wk < win.length; wk++) if (fuzzyMatchWord(w, win[wk].text)) { winHit = win[wk]; break; }
+            if (!winHit) for (wk = 0; wk < win.length; wk++) if (fuzzyMatchWord(w, win[wk].text)) { winHit = win[wk]; fuzzyOnly = wordSimilarity(w, win[wk].text) < 0.9; break; }
             if (winHit) {
-              if (advanceFollowTo(winHit) === "done") return;
+              if (advanceFollowTo(winHit, w, fuzzyOnly) === "done") return;
               continue;
             }
             if (curWord + 1 < cur.length && matchWord(w, cur[curWord + 1])) {
@@ -7223,12 +7328,12 @@
                  are consumed in sequence (curWord just reached the
                  last word), move the highlight to the next ayah at
                  once — no need to wait for its first word. */
-              if (followMode === "ayah" && curWord === cur.length - 1 && cur.length >= 2 && normAyas[curAyah + 1]) {
+              if (followMode === "ayah" && curWord === cur.length - 1 && normAyas[curAyah + 1]) {
                 /* v1.1.15 — land on the new ayah with its first word
                    highlighted; highlightWordsUpTo performs the ONE
                    smooth scroll (setCurrentAyah no longer scrolls). */
                 setCurrentAyah(curAyah + 1, false);
-                curWord = 0;
+                curWord = -1;
                 highlightWordsUpTo(curAyah, curWord);
                 saveBookmark();
                 $("micStatus").textContent = Tf("🎧 سمعتك — إنت دلوقتي عند الآية {a} من سورة {name}. كمّل قراءة…", { a: toAr(curAyah + 1), name: curSurah.name });
@@ -7276,7 +7381,10 @@
                 }
               }
             }
-            // Misheard / extra word: ignore — the pointer never moves.
+            /* Stable mismatch = wrong/extra recognised word: colour
+               the expected word; pointer itself never moves. Interim
+               mismatches are not judged (they may still revise). */
+            if (stable) noteWrongWord(w);
           }
         }
         function setMicBtn() {
@@ -7295,7 +7403,8 @@
           var el = $("followDiag"); if (!el) return;
           if (!diagLastHeard && !diagResults && !diagErrors) { el.textContent = T("لسه ما سمعتش حاجة — اقرأ بصوتك."); return; }
           var t = diagLastHeard.length > 60 ? diagLastHeard.slice(0, 60) + "…" : diagLastHeard;
-          el.textContent = Tf("آخر ما سُمع: «{t}» • نتائج: {r} • أخطاء: {e}", { t: t, r: toAr(diagResults), e: toAr(diagErrors) });
+          var wc=(typeof wrongCounts==="function")?wrongCounts():{wrong:0,suspect:0};
+          el.textContent = Tf("آخر ما سُمع: «{t}» • نتائج: {r} • أخطاء تعرّف: {e} • كلمات غلط: {w} • مراجعة نطق: {s}", { t: t, r: toAr(diagResults), e: toAr(diagErrors), w: toAr(wc.wrong), s: toAr(wc.suspect) });
         }
         function noteHeard(text, isFinal) {
           if (text && String(text).trim()) diagLastHeard = String(text).trim();
@@ -7306,7 +7415,7 @@
         /* ---- v1.1.15: stop everything (web recog + native path) ---- */
         function haltListening(msg) {
           listening = false;
-          interimFed = [];
+          interimFed = []; clearTimeout(nextSoftTimer); lastWordAt = 0;
           clearTimeout(restartTimer); restartScheduled = false;
           stopStuckWatch();
           if (recog) { try { recog.onend = null; recog.onerror = null; recog.stop(); } catch (e) {} }
@@ -7317,7 +7426,8 @@
         }
         function stopListening() {
           if (!listening) return;
-          haltListening(Tf("المتابعة وقفت — مكانك محفوظ عند الآية {a}.", { a: toAr(curAyah + 1) }));
+          var wc2=wrongCounts();
+          haltListening(Tf("المتابعة وقفت — مكانك محفوظ عند الآية {a}. كلمات غلط/اتخطت: {w}، ومراجعة نطق: {s}. دوس على أي كلمة حمرا أو برتقالي عشان تسمع نطقها الصح.", { a: toAr(curAyah + 1), w: toAr(wc2.wrong), s: toAr(wc2.suspect) }));
         }
         /* ---- v1.1.15: native Android speech bridge (fallback path) ----
            The APK exposes window.Android.isNativeSpeechAvailable() /
@@ -7591,11 +7701,26 @@
                ONLY the diagnostics line; the matcher still consumes
                FINAL results exclusively. */
             recog.interimResults = true;
+            try { recog.maxAlternatives = 3; } catch (e) {}
             recog.onresult = function (ev) {
               var fin = "", inter = "";
               for (var i = ev.resultIndex; i < ev.results.length; i++) {
-                if (ev.results[i].isFinal) fin += ev.results[i][0].transcript + " ";
-                else inter += ev.results[i][0].transcript + " ";
+                /* Audit: choose the recognition alternative that best
+                   fits the expected next words, not blindly [0]. */
+                var best = ev.results[i][0].transcript, bestScore = -1;
+                for (var ai = 0; ai < ev.results[i].length; ai++) {
+                  var cand = ev.results[i][ai].transcript;
+                  var cwords = normAr(cand).split(" ").filter(Boolean), score = 0, aa = curAyah, ww = curWord;
+                  for (var ci = 0; ci < cwords.length; ci++) {
+                    ww++; while (normAyas[aa] && ww >= normAyas[aa].length) { aa++; ww = 0; }
+                    if (!normAyas[aa]) break;
+                    if (matchWord(cwords[ci], normAyas[aa][ww])) score += 2;
+                    else if (fuzzyMatchWord(cwords[ci], normAyas[aa][ww])) score += 1;
+                  }
+                  if (score > bestScore) { bestScore = score; best = cand; }
+                }
+                if (ev.results[i].isFinal) fin += best + " ";
+                else inter += best + " ";
               }
               if (inter.trim()) { noteHeard(inter, false); feedInterim(inter); }
               if (fin.trim()) { noteHeard(fin, true); recogFails = 0; feedFinal(fin); }
@@ -8055,6 +8180,7 @@
           var btn = document.querySelector('.tab-btn[data-tab="azkar"]');
           if (btn) btn.click();
           if (azkarReady) renderAzkarCat(cat);
+          if (window.ZAD_HISN && ZAD_HISN.openPart) ZAD_HISN.openPart(cat);
         }
         /* ---- Fixed-time adhkar (v1.1.30 timing) ----
            Morning panel at sunrise-30, evening panel at Maghrib-30,
@@ -10148,7 +10274,7 @@ window.ZAD_BI_DATA = {
 };
 
 </script>
-<!-- ZAD-BILINGUAL v1.3.2 START -->
+<!-- ZAD-BILINGUAL v1.3.4 START -->
 <style>
 .bi-set{flex-direction:column;align-items:stretch;gap:8px}
 .bi-modes{display:flex;gap:6px;flex-wrap:wrap}
@@ -10158,7 +10284,7 @@ window.ZAD_BI_DATA = {
 .bi-slider input{flex:1}
 .bi-en{font-family:Georgia,serif;line-height:1.75;text-align:left;direction:ltr;margin:8px 0 0}
 .bi-tr{font-family:Georgia,serif;font-style:italic;line-height:1.7;text-align:left;direction:ltr;opacity:.85;margin:6px 0 0}
-/* v1.3.2 separator between transliteration and translation */
+/* v1.3.4 separator between transliteration and translation */
 .bi-tr-label{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#c9a227);opacity:.85;margin:12px 0 0;direction:ltr;text-align:left}
 .bi-sep{display:flex;align-items:center;gap:12px;margin:16px 0 2px;direction:ltr}
 .bi-sep:before,.bi-sep:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,162,39,.75),transparent)}
@@ -10634,7 +10760,7 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
  getMode:function(){return mode},validSurahEn:validSurahEn,ayahCounts:AYAH_COUNTS};
 })();
 </script>
-<!-- ZAD-BILINGUAL v1.3.2 END -->
+<!-- ZAD-BILINGUAL v1.3.4 END -->
 
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 
@@ -10642,29 +10768,59 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
-<!-- ZAD-HISN v1.3.2 START -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- ZAD-HISN v1.3.7 START -->
 <style>
 #hisnApp{margin-top:12px}.hisn-search{width:100%;padding:13px 15px;border-radius:15px;border:1px solid rgba(201,162,39,.55);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700}
-.hisn-cats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.hisn-cat{padding:12px 8px;border-radius:15px;border:1px solid rgba(201,162,39,.45);background:rgba(255,255,255,.04);color:inherit;font-weight:900;cursor:pointer}
+/* v1.3.4 — dhikr text directly under its tab: the 28 tabs are one
+   horizontally scrolling sticky strip (was a tall 2-column grid that
+   pushed the text far down the page), and the selected section is
+   rendered immediately beneath the strip. */
+.hisn-cats{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:10px 0 2px;padding:6px 2px 10px;position:sticky;top:0;z-index:6;background:rgba(9,14,9,.94);backdrop-filter:blur(6px);border-radius:0 0 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hisn-cats::-webkit-scrollbar{display:none}.hisn-cat{flex:0 0 auto;white-space:nowrap;padding:11px 15px;border-radius:999px;border:1px solid rgba(201,162,39,.45);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-weight:900;cursor:pointer}
 .hisn-cat.on{background:linear-gradient(180deg,#f3d98b,#d9b45c);color:#231a04}.hisn-ch{width:100%;text-align:start;padding:13px 14px;margin:7px 0;border-radius:15px;border:1px solid rgba(201,162,39,.35);background:rgba(255,255,255,.035);color:inherit;font:inherit;font-weight:800;cursor:pointer}
-.hisn-ch small{opacity:.72;font-weight:700}.hisn-ch.on{background:linear-gradient(180deg,#f3d98b,#d9b45c);color:#231a04}.hisn-selected{margin-top:4px}.hisn-card{border:1px solid rgba(201,162,39,.4);border-radius:18px;padding:16px;margin:12px 0;background:rgba(255,255,255,.035);cursor:pointer}
+.hisn-ch small{opacity:.72;font-weight:700}.hisn-ch.on{background:linear-gradient(180deg,#f3d98b,#d9b45c);color:#231a04}.hisn-selected{margin-top:2px;scroll-margin-top:72px}.hisn-selected>h3{margin:8px 0 4px}.hisn-card{border:1px solid rgba(201,162,39,.4);border-radius:18px;padding:16px;margin:12px 0;background:rgba(255,255,255,.035);cursor:pointer}
 .hisn-card.done{opacity:.62;border-color:#7fb069}.hisn-ar{font-family:Amiri,serif;font-size:23px;line-height:2.05;margin:4px 0}.hisn-ref{font-size:13px;opacity:.78;line-height:1.7}
 .hisn-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.hisn-btn{padding:9px 13px;border-radius:999px;border:1px solid var(--gold,#c9a227);background:transparent;color:inherit;font-weight:900;cursor:pointer}
 .hisn-count{background:linear-gradient(180deg,#f3d98b,#d9b45c);color:#231a04}.hisn-fav.on{background:#c9a227;color:#231a04}.hisn-empty{opacity:.75;text-align:center;padding:18px}
 .zad-share-app{display:block;width:100%;margin:18px 0 10px;padding:15px 18px;border:1px solid #c9a227;border-radius:16px;background:linear-gradient(180deg,#f3d98b,#d9b45c);color:#231a04;font:inherit;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(201,162,39,.22)}.zad-share-app:active{transform:translateY(1px)}.zad-share-status{min-height:22px;text-align:center;font-size:13px;opacity:.85;margin:2px 0 8px}.zad-copyright{text-align:center;font-size:12.5px;opacity:.72;line-height:1.8;margin:26px 8px 8px}.zad-about{margin-top:14px;border:1px solid rgba(201,162,39,.45);border-radius:16px;padding:15px;line-height:1.9}
-@media(max-width:430px){.hisn-cats{grid-template-columns:1fr 1fr}.hisn-ar{font-size:21px}}
+.hisn-reader{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;padding:12px;border:1px solid rgba(201,162,39,.55);border-radius:16px;background:rgba(201,162,39,.08)}.hisn-play-all{background:linear-gradient(180deg,#f3d98b,#d9b45c);color:#231a04;font-size:16px;padding:12px 18px}.hisn-reader-status{font-weight:800;opacity:.9}.hisn-progress{flex:1 1 100%;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.hisn-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a227,#f3d98b);transition:width .4s}.hisn-card.reading{border-color:#f3d98b;box-shadow:0 0 0 2px rgba(243,217,139,.55),0 0 22px rgba(201,162,39,.35);background:rgba(201,162,39,.12)}@media(max-width:430px){.hisn-ar{font-size:21px}.hisn-cat{padding:10px 13px}}
 </style>
 <script>
 (function(){
 "use strict";
 var SIG="— تمت المشاركة من تطبيق «زاد المؤمن» 🕌 | رابط التحميل: https://odohanen.github.io/";
 var CATS=[
-{id:"morning",ar:"🌅 الصباح والمساء",en:"Morning & Evening",ch:[27]},
-{id:"prayer",ar:"🕌 الصلاة والمسجد والوضوء",en:"Prayer & Mosque",ch:[8,9].concat(range(12,26),[32,33])},
-{id:"sleep",ar:"🌙 النوم والاستيقاظ والأحلام",en:"Sleep & Waking Up",ch:[1,28,29,30,31]},
-{id:"home",ar:"🏠 البيت والطعام والسفر",en:"Home, Food & Travel",ch:range(2,7).concat([10,11],range(68,81),range(95,105))},
-{id:"distress",ar:"🤲 الكرب والمرض والرقية",en:"Distress, Illness & Ruqyah",ch:range(34,67).concat([82,83,88,92,106,110,111],range(124,128))},
-{id:"jami",ar:"✨ الجوامع والاستغفار والتسبيح",en:"Comprehensive Supplications & Istighfar",ch:[84,85,86,87,89,90,91,93,94,107,108,109,112,113,114].concat(range(115,123),range(129,132))}];
+{id:"morning",ar:"🌅 أذكار الصباح",en:"Morning Adhkar",ch:[27],part:"morning"},
+{id:"evening",ar:"🌇 أذكار المساء",en:"Evening Adhkar",ch:[27],part:"evening"},
+{id:"waking",ar:"☀️ الاستيقاظ",en:"Waking Up",ch:[1]},
+{id:"sleep",ar:"🌙 النوم",en:"Sleep",ch:[28]},
+{id:"night",ar:"🌌 الليل والأحلام",en:"Night & Dreams",ch:[29,30,31]},
+{id:"home-in",ar:"🏠 دخول المنزل",en:"Entering the Home",ch:[11]},
+{id:"home-out",ar:"🚪 الخروج من المنزل",en:"Leaving the Home",ch:[10]},
+{id:"mosque-in",ar:"🕌 دخول المسجد",en:"Entering the Mosque",ch:[12,13]},
+{id:"mosque-out",ar:"🚪 الخروج من المسجد",en:"Leaving the Mosque",ch:[14]},
+{id:"khala-in",ar:"🚻 دخول الخلاء",en:"Entering the Toilet",ch:[6]},
+{id:"khala-out",ar:"🚻 الخروج من الخلاء",en:"Leaving the Toilet",ch:[7]},
+{id:"wudu-before",ar:"💧 قبل الوضوء",en:"Before Wudu",ch:[8]},
+{id:"wudu-after",ar:"💧 بعد الوضوء",en:"After Wudu",ch:[9]},
+{id:"prayer",ar:"🕌 الأذان والصلاة",en:"Adhan & Prayer",ch:range(15,26).concat([32,33])},
+{id:"clothes",ar:"👕 اللباس",en:"Clothing",ch:[2,3,4,5]},
+{id:"food",ar:"🍽️ الطعام والصيام",en:"Food & Fasting",ch:range(68,76)},
+{id:"travel",ar:"✈️ السفر والركوب",en:"Travel & Riding",ch:range(95,105)},
+{id:"distress",ar:"🤲 الكرب والهم",en:"Distress & Worry",ch:[34,35,36,37,38,39,41,43,46,82]},
+{id:"illness",ar:"🤒 المرض",en:"Illness",ch:[49,50,51]},
+{id:"ruqyah",ar:"🛡️ الرقية والتعوذ",en:"Ruqyah & Seeking Refuge",ch:[48,124,125,126]},
+{id:"waswasa",ar:"🌀 الوسوسة والشيطان",en:"Whisperings & Shaytan",ch:[40,42,45,88,92,128]},
+{id:"death",ar:"🤲 الموت والقبور",en:"Death & Graves",ch:range(52,60)},
+{id:"nature",ar:"🌧️ المطر والطبيعة",en:"Rain & Nature",ch:range(61,67)},
+{id:"family",ar:"💍 الزواج والأولاد",en:"Marriage & Children",ch:[47,79,80,81]},
+{id:"hajj",ar:"🕋 الحج والعمرة",en:"Hajj & Umrah",ch:range(115,121)},
+{id:"istighfar",ar:"✨ الاستغفار والتوبة",en:"Istighfar & Repentance",ch:[44,129]},
+{id:"tasbih",ar:"📿 التسبيح والذكر",en:"Tasbih & Dhikr",ch:[107,130,131]},
+{id:"adab",ar:"🤝 الآداب والمجالس والسلام",en:"Manners, Gatherings & Salam",ch:[77,78,83,84,85,86,87,89,90,91,93,94,106,108,109,110,111,112,113,114,122,123,127,132]}];
 function range(a,b){var x=[];for(var i=a;i<=b;i++)x.push(i);return x}
 function lang(){return document.body.dataset.zadLang||document.documentElement.lang||"ar"}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -10693,34 +10849,83 @@ function shareImage(title,body,ref){
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="zad-al-mumin.png";a.click();copy(text);
  },"image/png");
 }
+
+/* v1.3.3 — morning/evening split of Hisn chapter 27.
+   95 is morning-only («إذا أصبح»), 97 is evening-only («إذا أمسى»);
+   the other 23 are said in both. Six carry a different wording per
+   time (77, 78, 80, 81, 89, 90) taken from the chapter's own text /
+   footnotes — nothing invented, counts and references untouched. */
+function partItem(it,part){
+ if(!part)return it;
+ var n=String(it.n);
+ if(part==="morning"&&n==="97")return null;
+ if(part==="evening"&&n==="95")return null;
+ var o={n:it.n,r:it.r,ar:it.ar,en:it.en,tr:it.tr,ref:it.ref};
+ if(n==="78"||n==="89"){
+  var p=o.ar.split(n==="78"?/وإذا أمسي فليقل\s*:/:/وإذا أمسى قال:/);
+  if(p.length===2)o.ar=(part==="morning"?p[0]:p[1]).trim();
+ }
+ if(part==="evening"){
+  if(n==="77"){o.ar=o.ar.replace("أَصْبَحْنَا وَأَصْبَحَ","أَمْسَيْنَا وَأَمْسَى").replace(/هَذَا الْيَوْمِ/g,"هَذِهِ اللَّيْلَةِ").replace(/بَعْدَهُ/g,"بَعْدَهَا");
+   o.en=o.en.replace("entered a new day","ended another day").replace(/of this day and of the days/g,"of this night and of the nights");
+   o.tr=o.tr.replace("Aṣbaḥnā wa aṣbaḥal-mulku","Amsaynā wa amsal-mulku").replace(/hāth?a ‘l-yawmi/g,"hāthihil-laylati").replace(/ba`dahu/g,"ba`dahā");}
+  if(n==="78"){o.en="O Allah, by You we enter the evening and by You we enter the morning, by You we live and by You we die, and to You is our fate.";
+   o.tr="Allāhumma bika amsaynā wa bika aṣbaḥnā, wa bika naḥyā, wa bika namūt, wa ilaykal-maṣīr.";}
+  if(n==="80"){o.ar=o.ar.replace("أَصْبَـحْتُ","أَمْسَيْتُ");
+   o.en=o.en.replace("entered a new morning","ended another day");
+   o.tr=o.tr.replace("aṣbaḥtu","amsaytu");}
+  if(n==="81"){o.ar=o.ar.replace("ما أَصْبَـَحَ بي","ما أَمْسَى بي");
+   o.tr=o.tr.replace("aṣbaha","amsā");}
+  if(n==="89"){o.en="We have ended another day and with it all the dominion which belongs to Allah, Lord of all that exists. O Allah, I ask You for the goodness of this night, its victory, its help, its light, its blessings, and its guidance. I seek refuge in You from the evil that is in it, and from the evil that follows it.";
+   o.tr="Amsaynā wa amsal-mulku lillāhi Rabbi ‘l-a`lāmīn, Allāhumma innī as'aluka khayra hāthihil-laylah: Fat’ḥahā wa naṣrahā wa nūrahā, wa barakatahā, wa hudāhā, wa a`ūdhu bika min sharri mā fīhā wa sharri mā ba`dahā.";}
+  if(n==="90"){o.ar=o.ar.replace("أَصْـبَحْنا[أَمْسَـينا]","أَمْسَـينا");
+   o.en=o.en.replace("entered a new day","ended this day");
+   o.tr=o.tr.replace("Aṣbahnā","Amsaynā");}
+  if(n==="97")o.ar=o.ar.replace("(ثلاث مرات إِذا أمسى)","(ثلاث مرات)");
+ }else{
+  if(n==="78"){o.en="O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the Final Return.";
+   o.tr="Allāhumma bika aṣbaḥnā, wa bika amsaynā, wa bika naḥyā, wa bika namūt, wa ilaykan-nushūr.";}
+  if(n==="90")o.ar=o.ar.replace("[أَمْسَـينا]","");
+  if(n==="95")o.ar=o.ar.replace(/\s*\(إذا أصبحَ\)/,"");
+ }
+ if(n==="80")o.ar=o.ar.replace(/\(أربع مرات[^)]*\)/,"(أربع مرات)");
+ return o;
+}
+function partTitle(cat,en){return en?cat.en:cat.ar.replace(/^\S+\s/,"")}
+function partItems(ch,part){
+ var out=[];
+ ch.items.forEach(function(it,i){var d=partItem(it,part);if(d)out.push({it:d,idx:i})});
+ return out;
+}
 function itemText(ch,it){
  var en=lang()==="en";
  return (en?ch.en:ch.ar)+"\n"+it.ar+(en&&it.en?"\n"+it.en:"")+(it.ref?"\n"+(en?"Reference: ":"التخريج: ")+it.ref:"")+"\n"+SIG;
 }
-function cardHtml(ch,it,idx){
- var en=lang()==="en",key=ch.n+":"+it.n,fav=favs.indexOf(key)>-1;
- if(left[key]===undefined)left[key]=it.r;
- return '<article class="hisn-card'+(left[key]<=0?" done":"")+'" data-key="'+key+'" data-ch="'+ch.n+'" data-i="'+idx+'">'
- +'<div class="hisn-ref">'+(en?"Hisn al-Muslim":"حصن المسلم")+" • "+esc(en?ch.en:ch.ar)+" • "+it.n+'</div>'
+function cardHtml(ch,it,idx,part){
+ var en=lang()==="en",key=ch.n+":"+it.n,ckey=part?key+":"+part:key,fav=favs.indexOf(key)>-1;
+ if(left[ckey]===undefined)left[ckey]=it.r;
+ return '<article class="hisn-card'+(left[ckey]<=0?" done":"")+'" data-key="'+key+'" data-ckey="'+ckey+'" data-part="'+(part||"")+'" data-ch="'+ch.n+'" data-i="'+idx+'">'
+ +'<div class="hisn-ref">'+(en?"Hisn al-Muslim":"حصن المسلم")+" • "+esc(part?(en?(part==="morning"?"Morning Adhkar":"Evening Adhkar"):(part==="morning"?"أذكار الصباح":"أذكار المساء")):(en?ch.en:ch.ar))+" • "+it.n+'</div>'
  +'<p class="hisn-ar" dir="rtl">'+esc(it.ar)+'</p>'
  +'<button type="button" class="bi-toggle hisn-tr-toggle" aria-expanded="false">🌐 '+(en?"Show English & reference":"إظهار الإنجليزي والتخريج")+'</button><div class="bi-translation" hidden>'
    +(it.tr?'<div class="bi-tr-label">Transliteration</div><p class="bi-tr">'+esc(it.tr)+'</p><div class="bi-sep" aria-hidden="true"><span>Translation</span></div>':"")
    +(it.en?'<p class="bi-en" dir="ltr" style="text-align:left">'+esc(it.en)+'</p>':"")
    +(it.ref?'<p class="hisn-ref" dir="ltr" style="text-align:left">Reference: '+esc(it.ref)+'</p>':"")
    +'</div>' 
- +'<div class="hisn-tools"><button type="button" class="hisn-btn hisn-count">'+(left[key]<=0?(en?"Done ✓":"تمت بحمد الله ✓"):(en?"I said it ✓ ":"قُلتها ✓ ")+left[key]+"/"+it.r)+'</button>'
+ +'<div class="hisn-tools"><button type="button" class="hisn-btn hisn-count">'+(left[ckey]<=0?(en?"Done ✓":"تمت بحمد الله ✓"):(en?"I said it ✓ ":"قُلتها ✓ ")+left[ckey]+"/"+it.r)+'</button>'
  +'<button type="button" class="hisn-btn hisn-fav'+(fav?" on":"")+'">'+(fav?"📌":"📍")+" "+(en?"Pin":"تثبيت")+'</button>'
  +'<button type="button" class="hisn-btn hisn-share-t">📤 '+(en?"Share text":"مشاركة نصية")+'</button>'
- +'<button type="button" class="hisn-btn hisn-share-i">🖼️ '+(en?"Share image":"مشاركة كصورة")+'</button></div></article>';
+ +'<button type="button" class="hisn-btn hisn-share-i">🖼️ '+(en?"Share image":"مشاركة كصورة")+'</button>'
+ +'<button type="button" class="hisn-btn hisn-read-from">🔊 '+(en?"Read from here":"اقرأ من هنا")+'</button></div></article>';
 }
 function bindCards(host){
  host.querySelectorAll(".hisn-card").forEach(function(card){
-  var ch=chapter(+card.dataset.ch),it=ch.items[+card.dataset.i],key=card.dataset.key;
+  var ch=chapter(+card.dataset.ch),part=card.dataset.part||null,it=partItem(ch.items[+card.dataset.i],part)||ch.items[+card.dataset.i],key=card.dataset.key,ckey=card.dataset.ckey||key;
   function count(){
-   if(left[key]<=0)return;left[key]--;if(navigator.vibrate)navigator.vibrate(14);
+   if(left[ckey]<=0)return;left[ckey]--;if(navigator.vibrate)navigator.vibrate(14);
    var btn=card.querySelector(".hisn-count"),en=lang()==="en";
-   btn.textContent=left[key]<=0?(en?"Done ✓":"تمت بحمد الله ✓"):(en?"I said it ✓ ":"قُلتها ✓ ")+left[key]+"/"+it.r;
-   if(left[key]<=0){card.classList.add("done");var next=card.nextElementSibling;
+   btn.textContent=left[ckey]<=0?(en?"Done ✓":"تمت بحمد الله ✓"):(en?"I said it ✓ ":"قُلتها ✓ ")+left[ckey]+"/"+it.r;
+   if(left[ckey]<=0){card.classList.add("done");var next=card.nextElementSibling;
     if(next&&next.classList.contains("hisn-card"))setTimeout(function(){next.scrollIntoView({behavior:"smooth",block:"center"})},250);}
   }
   card.querySelector(".hisn-count").addEventListener("click",function(e){e.stopPropagation();count()});
@@ -10729,7 +10934,12 @@ function bindCards(host){
    var i=favs.indexOf(key);if(i>-1)favs.splice(i,1);else favs.unshift(key);ls("hisnFavs",favs);render();});
   card.querySelector(".hisn-share-t").addEventListener("click",function(e){e.stopPropagation();shareText(itemText(ch,it))});
   card.querySelector(".hisn-share-i").addEventListener("click",function(e){e.stopPropagation();
-   shareImage(lang()==="en"?ch.en:ch.ar,it.ar+(lang()==="en"&&it.en?"\n"+it.en:""),it.ref)});
+   shareImage(part?(lang()==="en"?(part==="morning"?"Morning Adhkar":"Evening Adhkar"):(part==="morning"?"أذكار الصباح":"أذكار المساء")):(lang()==="en"?ch.en:ch.ar),it.ar+(lang()==="en"&&it.en?"\n"+it.en:""),it.ref)});
+  var rf=card.querySelector(".hisn-read-from");
+  if(rf)rf.addEventListener("click",function(e){e.stopPropagation();
+   var pos=lastSel.items.findIndex(function(x){return x.ckey===ckey});
+   if(pos>-1)startReader(lastSel.items,lastSel.title,pos);
+   else startReader([{it:it,idx:+card.dataset.i,ckey:ckey}],part?(part==="morning"?"أذكار الصباح":"أذكار المساء"):(lang()==="en"?ch.en:ch.ar),0);});
   var tg=card.querySelector(".hisn-tr-toggle");
   if(tg)tg.addEventListener("click",function(e){e.stopPropagation();var b=card.querySelector(".bi-translation");
    b.hidden=!b.hidden;tg.setAttribute("aria-expanded",String(!b.hidden));
@@ -10743,6 +10953,165 @@ function favHtml(){
   var idx=ch.items.findIndex(function(x){return String(x.n)===p[1]});if(idx>-1)html+=cardHtml(ch,ch.items[idx],idx);});
  return html;
 }
+function showSelected(host){
+ var strip=host.querySelector(".hisn-cats"),on=host.querySelector(".hisn-cat.on");
+ if(strip&&on)strip.scrollLeft=on.offsetLeft-(strip.clientWidth-on.offsetWidth)/2;
+ var sel=host.querySelector(".hisn-selected");
+ if(sel)requestAnimationFrame(function(){sel.scrollIntoView({behavior:"smooth",block:"start"})});
+}
+
+/* v1.3.7 — continuous audio reading of a whole adhkar section.
+   «شغّل القسم كله صوتيًا»: reads every dhikr of the selected section
+   (morning, evening, sleep, ...) in its shown order, each repeated its
+   prescribed count, highlighting + scrolling to the current card.
+   Pause/resume/stop are explicit; switching tab/chapter/search stops. */
+var reader={items:[],i:0,rep:0,chunks:[],ci:0,playing:false,paused:false,seq:0,title:"",ckey:""};
+var lastSel={items:[],title:"",ch:null,part:null};
+function cleanForSpeech(t){
+ return String(t||"")
+  .replace(/\([^)]*\)/g," ")            /* (ثلاث مرات) etc: instructions, not spoken */
+  .replace(/\[[^\]]*\]/g," ")
+  .replace(/[﴿﴾«»*]/g," ")
+  .replace(/\s+/g," ").trim();
+}
+function speechChunks(t){
+ var parts=t.split(/(?<=[.،؛؟!])\s+/),out=[],cur="";
+ parts.forEach(function(p){
+  if((cur+" "+p).length>170&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p;
+ });
+ if(cur)out.push(cur);
+ return out.length?out:[t];
+}
+function readerStatus(){
+ var el=document.getElementById("hisnReaderStatus");if(!el)return;
+ var en=lang()==="en";
+ if(!reader.playing&&!reader.paused){el.textContent="";return}
+ var it=reader.items[reader.i];
+ el.textContent=(reader.paused?(en?"⏸ Paused — ":"⏸ إيقاف مؤقت — "):"🔊 ")
+  +(en?"Dhikr ":"الذكر ")+(reader.i+1)+(en?" of ":" من ")+reader.items.length
+  +(it&&it.it.r>1?((en?" • repetition ":" • مرة ")+(reader.rep+1)+"/"+it.it.r):"")
+  +" — "+reader.title;
+}
+function readerButtons(){
+ var play=document.getElementById("hisnPlayAll"),pause=document.getElementById("hisnPauseRead"),
+     stop=document.getElementById("hisnStopRead"),en=lang()==="en";
+ if(play)play.textContent=reader.paused?(en?"▶ Resume":"▶ استئناف القراءة")
+   :(reader.playing?(en?"🔊 Reading…":"🔊 جارٍ القراءة…"):(en?"▶ Play the whole section":"▶ شغّل القسم كله صوتيًا"));
+ if(pause)pause.hidden=!reader.playing||reader.paused;
+ if(stop)stop.hidden=!reader.playing&&!reader.paused;
+ ["hisnPrevRead","hisnNextRead"].forEach(function(id){var b=document.getElementById(id);
+  if(b)b.hidden=!reader.playing&&!reader.paused;});
+ var fill=document.getElementById("hisnProgressFill");
+ if(fill)fill.style.width=(reader.items.length&& (reader.playing||reader.paused)
+   ?Math.round((reader.i+(reader.rep+1)/((reader.items[reader.i]||{it:{r:1}}).it.r||1))/reader.items.length*100):0)+"%";
+ readerStatus();
+}
+function highlightCurrent(scroll){
+ document.querySelectorAll(".hisn-card.reading").forEach(function(c){c.classList.remove("reading")});
+ if(!reader.playing&&!reader.paused)return;
+ var card=document.querySelector('.hisn-card[data-ckey="'+reader.ckey+'"]');
+ if(card){card.classList.add("reading");
+  if(scroll)card.scrollIntoView({behavior:"smooth",block:"center"});}
+}
+function stopSpeechOnly(){
+ try{if(window.Android&&Android.stopDhikr)Android.stopDhikr()}catch(e){}
+ try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+}
+function stopReader(msg){
+ reader.seq++;reader.playing=false;reader.paused=false;reader.i=0;reader.rep=0;reader.ci=0;
+ stopSpeechOnly();highlightCurrent(false);readerButtons();
+ if(msg){var el=document.getElementById("hisnReaderStatus");if(el)el.textContent=msg}
+}
+function speakChunk(){
+ if(!reader.playing||reader.paused)return;
+ var entry=reader.items[reader.i];
+ if(!entry){stopReader(lang()==="en"?"✓ Finished — may Allah accept it.":"✓ خلصت قراءة القسم — تقبل الله منك.");return}
+ reader.ckey=entry.ckey;
+ highlightCurrent(reader.ci===0&&reader.rep===0);readerButtons();
+ var text=reader.chunks[reader.ci],id="z"+reader.seq+"-"+reader.i+"-"+reader.rep+"-"+reader.ci;
+ reader.curId=id;
+ try{
+  if(window.Android&&typeof Android.speakDhikr==="function"&&Android.speakDhikr(text,id))return;
+ }catch(e){}
+ if(window.speechSynthesis){
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang="ar-SA";u.rate=0.82;u.pitch=0.95;
+  var vs=speechSynthesis.getVoices().filter(function(v){return /^ar/i.test(v.lang)});
+  if(vs.length)u.voice=vs[0];
+  u.onend=function(){window.__zadDhikrDone(id,true)};
+  u.onerror=function(){window.__zadDhikrDone(id,false)};
+  speechSynthesis.speak(u);
+ }else{
+  stopReader(lang()==="en"?"Audio reading is not available on this device."
+   :"القراءة الصوتية مش متاحة على الجهاز ده — فعّل صوت عربي في إعدادات تحويل النص إلى كلام.");
+ }
+}
+window.__zadDhikrDone=function(id,ok){
+ if(id!==reader.curId||!reader.playing||reader.paused)return;
+ reader.ci++;
+ if(reader.ci<reader.chunks.length){speakChunk();return}
+ reader.ci=0;reader.rep++;
+ var entry=reader.items[reader.i];
+ if(entry&&reader.rep<(entry.it.r||1)){
+  reader.chunks=speechChunks(cleanForSpeech(entry.it.ar));speakChunk();return;
+ }
+ reader.rep=0;reader.i++;
+ var next=reader.items[reader.i];
+ if(next)reader.chunks=speechChunks(cleanForSpeech(next.it.ar));
+ setTimeout(speakChunk,350);
+};
+function startReader(items,title,fromIdx){
+ stopReader();
+ reader.items=items;reader.title=title;reader.i=fromIdx||0;reader.rep=0;reader.ci=0;
+ reader.playing=true;reader.paused=false;reader.seq++;
+ var entry=reader.items[reader.i];
+ if(!entry){stopReader();return}
+ reader.chunks=speechChunks(cleanForSpeech(entry.it.ar));
+ readerButtons();speakChunk();
+}
+function skipReader(dir){
+ if(!reader.playing&&!reader.paused)return;
+ var n=reader.i+dir;
+ if(n<0)n=0;
+ if(n>=reader.items.length){stopReader(lang()==="en"?"✓ Finished — may Allah accept it.":"✓ خلصت قراءة القسم — تقبل الله منك.");return}
+ stopSpeechOnly();reader.seq++;reader.i=n;reader.rep=0;reader.ci=0;
+ reader.chunks=speechChunks(cleanForSpeech(reader.items[n].it.ar));
+ reader.paused=false;reader.playing=true;readerButtons();speakChunk();
+}
+function pauseReader(){
+ if(!reader.playing||reader.paused)return;
+ reader.paused=true;stopSpeechOnly();readerButtons();
+}
+function resumeReader(){
+ if(!reader.paused)return;
+ reader.paused=false;reader.seq++;readerButtons();speakChunk();
+}
+function readerBarHtml(title){
+ var en=lang()==="en";
+ return '<div class="hisn-reader" role="group" aria-label="'+esc(title)+'">'
+  +'<button type="button" class="hisn-btn hisn-play-all" id="hisnPlayAll"></button>'
+  +'<button type="button" class="hisn-btn" id="hisnPauseRead" hidden>'+(en?"⏸ Pause":"⏸ إيقاف مؤقت")+'</button>'
+  +'<button type="button" class="hisn-btn" id="hisnStopRead" hidden>'+(en?"⏹ Stop":"⏹ إنهاء")+'</button>'
+  +'<button type="button" class="hisn-btn" id="hisnPrevRead" hidden>'+(en?"⏮ Previous":"⏮ الذكر السابق")+'</button>'
+  +'<button type="button" class="hisn-btn" id="hisnNextRead" hidden>'+(en?"⏭ Next":"⏭ الذكر التالي")+'</button>'
+  +'<div class="hisn-progress" aria-hidden="true"><i id="hisnProgressFill"></i></div>'
+  +'<span class="hisn-reader-status" id="hisnReaderStatus" aria-live="polite"></span></div>';
+}
+function bindReader(host){
+ var play=host.querySelector("#hisnPlayAll"),pause=host.querySelector("#hisnPauseRead"),
+     stop=host.querySelector("#hisnStopRead");
+ if(play)play.addEventListener("click",function(){
+  if(reader.paused)resumeReader();
+  else if(!reader.playing)startReader(lastSel.items,lastSel.title,0);
+ });
+ if(pause)pause.addEventListener("click",pauseReader);
+ if(stop)stop.addEventListener("click",function(){stopReader()});
+ var prev=host.querySelector("#hisnPrevRead"),next=host.querySelector("#hisnNextRead");
+ if(prev)prev.addEventListener("click",function(){skipReader(-1)});
+ if(next)next.addEventListener("click",function(){skipReader(1)});
+ readerButtons();highlightCurrent(false);
+}
+
 function render(){
  var host=document.getElementById("hisnApp");if(!host||!chapters().length)return;
  var en=lang()==="en";
@@ -10757,19 +11126,23 @@ function render(){
    +(found.length?found.slice(0,80).map(function(x){return cardHtml(x[0],x[1],x[2])}).join(""):'<p class="hisn-empty">'+(en?"No results":"لا نتائج")+"</p>");
  }
  var ch=chapter(curCh)||list[0];
+ var part=cat.part||null;
+ var selItems=partItems(ch,part);
+ var selTitle=part?partTitle(cat,en):(en?ch.en:ch.ar);
+ lastSel={items:selItems.map(function(x){var k=ch.n+":"+x.it.n;return{it:x.it,idx:x.idx,ckey:part?k+":"+part:k}}),title:selTitle,ch:ch,part:part};
+ var mainHtml=results||('<section class="hisn-selected"><h3>'+esc(selTitle)+' <small>('+selItems.length+")</small></h3>"+readerBarHtml(selTitle)+selItems.map(function(x){return cardHtml(ch,x.it,x.idx,part)}).join("")+"</section>"
+ +(list.length>1?('<h3>'+(en?"Choose another dhikr":"اختر ذكرًا آخر")+'</h3><div>'+list.map(function(c){return '<button type="button" class="hisn-ch'+(c.n===curCh?" on":"")+'" data-ch="'+c.n+'">'+c.n+". "+esc(en?c.en:c.ar)+' <small>('+c.items.length+")</small></button>"}).join("")+"</div>"):""));
  host.innerHTML='<input class="hisn-search" id="hisnSearch" type="search" placeholder="'+(en?"Search Hisn al-Muslim in Arabic or English…":"ابحث في حصن المسلم بالعربي أو الإنجليزي…")+'" value="'+esc(query)+'">'
- +favHtml()
  +'<div class="hisn-cats">'+CATS.map(function(c){return '<button type="button" class="hisn-cat'+(c.id===curCat?" on":"")+'" data-cat="'+c.id+'">'+esc(en?c.en:c.ar)+"</button>"}).join("")+"</div>"
- +(results||('<section class="hisn-selected"><h3>'+esc(en?ch.en:ch.ar)+"</h3>"+ch.items.map(function(it,i){return cardHtml(ch,it,i)}).join("")+"</section>"
- +'<h3>'+(en?"Choose another dhikr":"اختر ذكرًا آخر")+'</h3><div>'+list.map(function(c){return '<button type="button" class="hisn-ch'+(c.n===curCh?" on":"")+'" data-ch="'+c.n+'">'+c.n+". "+esc(en?c.en:c.ar)+' <small>('+c.items.length+")</small></button>"}).join("")+"</div>"));
+ +mainHtml
+ +favHtml();
  var s=document.getElementById("hisnSearch");
- s.addEventListener("input",function(){query=s.value;var pos=s.selectionStart;render();
+ s.addEventListener("input",function(){stopReader();query=s.value;var pos=s.selectionStart;render();
   var n=document.getElementById("hisnSearch");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}});
  host.querySelectorAll(".hisn-cat").forEach(function(b){b.addEventListener("click",function(){
-  curCat=b.dataset.cat;query="";curCh=CATS.filter(function(c){return c.id===curCat})[0].ch[0];render();});});
- host.querySelectorAll(".hisn-ch").forEach(function(b){b.addEventListener("click",function(){curCh=+b.dataset.ch;render();
-  var sel=host.querySelector(".hisn-selected");if(sel)sel.scrollIntoView({behavior:"smooth",block:"start"});});});
- bindCards(host);
+  stopReader();curCat=b.dataset.cat;query="";curCh=CATS.filter(function(c){return c.id===curCat})[0].ch[0];render();showSelected(host);});});
+ host.querySelectorAll(".hisn-ch").forEach(function(b){b.addEventListener("click",function(){stopReader();curCh=+b.dataset.ch;render();showSelected(host);});});
+ bindCards(host);bindReader(host);
 }
 function loadData(cb){
  if(window.HISN_FULL)return cb();
@@ -10897,10 +11270,10 @@ function boot(){
   if(b)b.addEventListener("click",function(){setTimeout(function(){render();copyright()},80)})});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
-window.ZAD_HISN={render:render,categories:CATS,shareText:shareText,shareImage:shareImage,shareApp:shareApp,appShareText:appShareText,signature:SIG};
+window.ZAD_HISN={render:render,categories:CATS,partItem:partItem,partItems:partItems,openPart:function(p){var c=CATS.filter(function(x){return x.id===p})[0];if(!c)return;curCat=c.id;query="";curCh=c.ch[0];loadData(function(){render();var h=document.getElementById("hisnApp");if(h)showSelected(h);});},shareText:shareText,shareImage:shareImage,playSection:function(){startReader(lastSel.items,lastSel.title,0)},pauseReader:pauseReader,resumeReader:resumeReader,stopReader:stopReader,cleanForSpeech:cleanForSpeech,shareApp:shareApp,appShareText:appShareText,signature:SIG};
 })();
 </script>
-<!-- ZAD-HISN v1.3.2 END -->
+<!-- ZAD-HISN v1.3.7 END -->
 
 
 </body>
