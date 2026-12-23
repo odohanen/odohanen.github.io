@@ -1051,7 +1051,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">إقرار برو<br><small>الإقرار الضريبي الشهري</small></span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.52</span></span>
+            <span><span class="sn-brand">إقرار برو<br><small>الإقرار الضريبي الشهري</small></span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.53</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -1138,9 +1138,26 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
             <h3>بوابة الفواتير الإلكترونية — مصلحة الضرائب المصرية</h3>
           </div></div>
           <div style="padding:12px 14px">
+            <div id="phoneTickPanel" style="border:2px solid #10b981;border-radius:16px;padding:14px;margin:0 0 14px;background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(5,46,34,.35))">
+              <div style="font-size:19px;font-weight:900;margin-bottom:6px">✔️ التشيك والترحيل من التليفون</div>
+              <p style="margin:0 0 12px;line-height:1.9;font-size:14px">١) افتح المنظومة ونزّل الفواتير اللي عايزها (⋮ جنب الفاتورة ← تنزيل)، أو شاركها على «إقرار برو».<br>
+              ٢) ارجع هنا ودوس «اختر الفواتير» وعلّم عليها كلها مرة واحدة — هتظهر في صندوق الوارد معلّم عليها جاهزة.<br>
+              ٣) شيل التعليم من اللي مش عايزه، ودوس «رحّل المعلّم عليها» فتتسجل كل فاتورة في قسمها.</p>
+              <div style="display:grid;grid-template-columns:1fr;gap:10px">
+                <button class="up-btn main" id="btnPhonePortal" type="button" style="min-height:56px;font-size:17px;font-weight:900">🏛️ ١ — افتح المنظومة</button>
+                <button class="up-btn main" id="btnPhonePick" type="button" style="min-height:56px;font-size:17px;font-weight:900">✔️ ٢ — اختر الفواتير من التليفون وعلّم عليها</button>
+                <button class="up-btn" id="btnPhoneTickGo" type="button" style="min-height:56px;font-size:17px;font-weight:900">🚀 ٣ — علّم على الكل ورحّل المعلّم عليها</button>
+              </div>
+              <p id="phoneTickState" style="margin:10px 0 0;font-size:13.5px;opacity:.92"></p>
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-weight:800">تشيك جوه صفحة المنظومة نفسها على التليفون (تجهيز مرة واحدة)</summary>
+                <p style="line-height:1.9;font-size:13.5px;margin:8px 0">دوس «انسخ كود التشيك»، وبعدين اعمل علامة مرجعية جديدة في كروم التليفون اسمها «تشيك المنظومة» والصق الكود مكان عنوانها. وانت فاتح صفحة فواتير المنظومة دوس شريط العنوان واكتب «تشيك» ودوس العلامة — هتظهر مربعات التعليم جنب كل فاتورة وشريط ترحيل تحت، والمعلّم بيتحفظ وانت بتقلب الصفحات، و«رحّل المعلّم عليها» يبعتها للتطبيق على طول وتتسجل في أقسامها.</p>
+                <button class="up-btn" id="btnCopyTickCode" type="button" style="min-height:50px;font-size:15px;font-weight:900">📋 انسخ كود التشيك</button>
+              </details>
+            </div>
             <p style="margin:0 0 10px;line-height:1.9"><b>١)</b> افتح بوابة الفواتير الإلكترونية وسجّل دخولك بنفسك على الموقع الرسمي — التطبيق لا يرى كلمة السر ولا يخزّنها.<br>
-            <b>٢)</b> المنظومة بتفتح جوه البرنامج على التلفون، ومربعات التعليم ✔️ بتظهر جنب كل فاتورة: علّم على اللي عايزها واضغط «رحّل المعلّم عليها لأقسامها» فتترحل بصورها وتتسجل في أقسامها. على الكمبيوتر المنظومة بتمنع الفتح جوه صفحة تانية، فثبّت إضافة مربعات التعليم اللي في حزمة الكمبيوتر مرة واحدة، وبعد الترحيل الفواتير بتوصلك للبرنامج وتتسجل في أقسامها وتدخل جداولها لوحدها — من غير أي خطوة تانية.<br>
-            <b>٣)</b> ارجع هنا: هتلاقي الفواتير في صندوق الوارد تحت، علّم بعلامة صح جنب اللي عايز ترحّله واضغط «رحّل المعلّم عليها لأقسامها» — كل فاتورة تروح قسمها (مشتريات للمشتريات، مبيعات للمبيعات، إيصال إلكتروني لقسمه، مرتجع للمرتجع) وأصلها (صورة/PDF) يتحفظ ويظهر لوحده في التقرير المجمع النهائي. على الكمبيوتر الفواتير المرحّلة من المنظومة بتتسجل في أقسامها لوحدها أول ما ترحّلها، أو اسحب الملفات وسيبها في المربع اللي تحت، أو اخترها بزرار الاستيراد.</p>
+            <b>٢) التشيك والترحيل من التليفون (خطوة 24):</b> على التليفون المنظومة بتفتح في صفحة لوحدها بره التطبيق، والمتصفح بيمنع أي تطبيق يحط مربعات تعليم جوه صفحة المنظومة نفسها — فالتشيك بقى جوه التطبيق نفسه في اللوحة اللي تحت: نزّل الفواتير من المنظومة (من ⋮ جنب كل فاتورة اختر التنزيل PDF أو JSON، أو شاركها على «إقرار برو»)، وبعدين دوس «اختر الفواتير من التليفون» وعلّم عليها كلها مرة واحدة، فتظهر في صندوق الوارد معلّم عليها جاهزة، وشيل التعليم من اللي مش عايزه ودوس «رحّل المعلّم عليها لأقسامها» — كل فاتورة تروح قسمها وتدخل الجداول والحسابات، زي الكمبيوتر بالظبط.<br>
+            <b>٣)</b> على الكمبيوتر التشيك بيظهر جوه صفحة المنظومة نفسها في تطبيق الكمبيوتر، والمعلّم عليها بيترحّل ويتسجل في أقسامه لوحده. وفي الحالتين أصل الفاتورة (صورة/PDF) يتحفظ ويظهر في التقرير المجمع النهائي.</p>
             <div class="up-row" style="margin:0">
               <button class="up-btn main" id="btnEtaOpen">افتح بوابة الفواتير الإلكترونية جوه التطبيق</button>
               <button class="up-btn" id="btnEtaImport">استيراد وثائق بوابة الفواتير الإلكترونية</button>
@@ -4304,7 +4321,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         if (!data || typeof data!=="object") return;
         var c = etaCandFromDoc(data, srcLabel);
         if (c) { out.push(c); return; }
-        ["documents","Documents","items","data","result"].forEach(function(k){
+        ["documents","Documents","items","data","result","etaBundle"].forEach(function(k){
           if (data[k]) etaDocsFromJson(data[k], out, srcLabel);
         });
       }
@@ -4972,6 +4989,127 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
       $("btnEtaOpen").addEventListener("click", function(){
         if (window.Android && Android.openEtaPortal) Android.openEtaPortal();
         else if(window.__portalInside) window.__portalInside();
+      });
+      /* خطوة 24 (23 ديسمبر): التشيك والترحيل في تطبيق الهاتف.
+         تامر فتح المنظومة من أيقونة التليفون فلقى مفيش تشيك:
+         المنظومة على التليفون بتفتح في صفحة لوحدها بره التطبيق،
+         والمتصفح بيمنع حقن مربعات تعليم جوه صفحة eta.gov.eg
+         (على الكمبيوتر تطبيق الكمبيوتر بيحقنها داخليًا). فالتشيك
+         بقى لوحة واضحة جوه التطبيق: اختيار الفواتير المنزلة من
+         التليفون مرة واحدة، تعليم تلقائي على الجديدة الكاملة في
+         صندوق الوارد، وشريط ترحيل ثابت تحت الشاشة على التليفون،
+         واستقبال بالمشاركة (Share Target) من المنظومة، وكود تشيك
+         اختياري يشتغل جوه صفحة المنظومة نفسها ويرحّل مباشرة. */
+      function phoneTickRefresh(){
+        var checks=document.querySelectorAll("[data-inbox-check]");
+        var sel=document.querySelectorAll("[data-inbox-check]:checked");
+        var st=$("phoneTickState");
+        if(st) st.textContent=checks.length
+          ? "في صندوق الوارد "+checks.length+" فاتورة جديدة، معلّم على "+sel.length+" منها للترحيل."
+          : "لسه مفيش فواتير جديدة في صندوق الوارد — اختر الفواتير اللي نزلتها من المنظومة وهتظهر معلّم عليها هنا.";
+        var bar=$("phoneTransferBar");
+        if(bar){
+          bar.style.display=sel.length?"flex":"none";
+          var lbl=$("phoneTransferLabel");
+          if(lbl) lbl.textContent="معلّم على "+sel.length+" فاتورة";
+        }
+      }
+      (function(){
+        var bar=document.createElement("div");
+        bar.id="phoneTransferBar";
+        bar.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:100000;display:none;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:#052e22;color:#fff;border-top:3px solid #10b981;box-shadow:0 -10px 30px rgba(0,0,0,.45);direction:rtl";
+        var lbl=document.createElement("span"); lbl.id="phoneTransferLabel";
+        lbl.style.cssText="font-size:16px;font-weight:900";
+        var go=document.createElement("button"); go.type="button";
+        go.textContent="🚀 رحّل المعلّم عليها لأقسامها";
+        go.style.cssText="background:#16a34a;color:#fff;border:2px solid #bbf7d0;border-radius:14px;padding:14px 22px;font:900 16px inherit;cursor:pointer;min-height:56px";
+        go.onclick=function(){ var b=$("btnInboxTransfer"); if(b) b.click(); };
+        bar.appendChild(lbl); bar.appendChild(go);
+        document.body.appendChild(bar);
+        document.addEventListener("change",function(ev){
+          if(ev.target&&ev.target.hasAttribute&&ev.target.hasAttribute("data-inbox-check"))
+            setTimeout(phoneTickRefresh,0);
+        });
+        setInterval(phoneTickRefresh,1500);
+        setTimeout(phoneTickRefresh,600);
+      })();
+      if($("btnPhonePortal")) $("btnPhonePortal").addEventListener("click",function(){
+        if (window.Android && Android.openEtaPortal) Android.openEtaPortal();
+        else if(window.__portalInside) window.__portalInside();
+      });
+      if($("btnPhonePick")) $("btnPhonePick").addEventListener("click",function(){
+        var inp=$("upEta"); inp.value=""; inp.click();
+      });
+      if($("btnPhoneTickGo")) $("btnPhoneTickGo").addEventListener("click",function(){
+        inboxFilter="new"; renderInbox();
+        var n=0;
+        document.querySelectorAll("[data-inbox-check]").forEach(function(cb){
+          if(!cb.checked){ cb.checked=true; }
+          n++;
+        });
+        updateInboxBulk(); phoneTickRefresh();
+        var card=$("inboxCard");
+        if(card) card.scrollIntoView({behavior:"smooth",block:"start"});
+        if(!n) toast("لسه مفيش فواتير جديدة — دوس «اختر الفواتير من التليفون» الأول", true);
+        else toast("علّمت على "+n+" فاتورة ✔️ شيل التعليم من اللي مش عايزه وبعدين دوس «رحّل المعلّم عليها» تحت");
+      });
+      /* استقبال فواتير بالمشاركة من المنظومة/الملفات (Share Target):
+         الـService Worker بيحفظ الملفات المشتركة في كاش خاص ويحوّل
+         هنا بـ?shared=1، فتتقرأ وتدخل صندوق الوارد معلّم عليها. */
+      (function(){
+        if(!/[?&]shared=1/.test(location.search)) return;
+        try{ history.replaceState(null,"",location.pathname+location.hash); }catch(e){}
+        if(!("caches" in window)) return;
+        caches.open("tax-report-share-v1").then(function(c){
+          return c.keys().then(function(reqs){
+            return Promise.all(reqs.map(function(r){
+              return c.match(r).then(function(res){
+                if(!res) return null;
+                return res.blob().then(function(b){
+                  var name=res.headers.get("x-file-name")||"eta-document.json";
+                  try{ name=decodeURIComponent(name); }catch(e){}
+                  return new File([b],name,{type:b.type||"application/octet-stream"});
+                });
+              });
+            })).then(function(files){
+              return Promise.all(reqs.map(function(r){ return c.delete(r); }))
+                .then(function(){ return files.filter(Boolean); });
+            });
+          });
+        }).then(function(files){
+          if(files.length) handleEtaFiles(files,true,null);
+        }).catch(function(){});
+      })();
+      /* استلام مباشر من كود التشيك جوه صفحة المنظومة على التليفون:
+         الكود يعلّم ويرحّل، والحمولة توصل هنا من أصل المنظومة بس،
+         فتتسجل المعلّم عليها في أقسامها على طول زي الكمبيوتر. */
+      window.addEventListener("message",function(ev){
+        if(ev.origin!=="https://invoicing.eta.gov.eg") return;
+        var d=ev.data;
+        if(!d||d.type!=="eta-phone-bundle"||!Array.isArray(d.docs)||!d.docs.length) return;
+        var file=new File([JSON.stringify({etaBundle:d.docs})],
+          "eta-phone-"+d.docs.length+"-invoices.json",{type:"application/json"});
+        Promise.resolve(handleEtaFiles([file],true,
+          {sec:"auto",force:false,direct:true}))
+          .then(function(res){
+            try{ ev.source.postMessage({type:"eta-phone-ack",
+              added:res?(res.directAdded||res.added||0):0},ev.origin); }catch(e){}
+          }).catch(function(){
+            try{ ev.source.postMessage({type:"eta-phone-ack",added:0},ev.origin); }catch(e){}
+          });
+      });
+      if($("btnCopyTickCode")) $("btnCopyTickCode").addEventListener("click",function(){
+        var code=window.__etaTickBookmarklet||"";
+        function done(){ toast("اتنسخ كود التشيك ✅ اعمل علامة مرجعية اسمها «تشيك المنظومة» والصقه مكان عنوانها"); }
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(code).then(done).catch(function(){ fallback(); });
+        } else fallback();
+        function fallback(){
+          var ta=document.createElement("textarea"); ta.value=code;
+          ta.style.cssText="position:fixed;opacity:0"; document.body.appendChild(ta);
+          ta.select(); try{ document.execCommand("copy"); }catch(e){}
+          ta.remove(); done();
+        }
       });
       $("btnEtaImport").addEventListener("click", function(){
         var inp = $("upEta"); inp.value = ""; inp.click();
@@ -6774,13 +6912,14 @@ window.__portalInside=function(){
   if(!w){ window.location.href=url; }
 };
 </script>
+<script>window.__etaTickBookmarklet="javascript:%28function%28%29%7B%0Aif%28%21%2Feta%5C.gov%5C.eg%24%2F.test%28location.hostname%29%29%7Balert%28%27%D8%A7%D9%81%D8%AA%D8%AD%20%D8%A8%D9%88%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D9%81%D9%88%D8%A7%D8%AA%D9%8A%D8%B1%20%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A3%D9%88%D9%84%20%D9%88%D8%A8%D8%B9%D8%AF%D9%8A%D9%86%20%D8%AF%D9%88%D8%B3%20%C2%AB%D8%AA%D8%B4%D9%8A%D9%83%20%D8%A7%D9%84%D9%85%D9%86%D8%B8%D9%88%D9%85%D8%A9%C2%BB%27%29%3Breturn%3B%7D%0Aif%28window.__etaTick%29%7Bvar%20b0%3Ddocument.getElementById%28%27eta-tick-bar%27%29%3Bif%28b0%29b0.style.display%3D%27flex%27%3Breturn%3B%7D%0Awindow.__etaTick%3D1%3B%0Avar%20auth%3D%27%27%2Cbase%3D%27https%3A%2F%2Fapi.invoicing.eta.gov.eg%27%3B%0Atry%7B%0A%20var%20oO%3DXMLHttpRequest.prototype.open%2CoS%3DXMLHttpRequest.prototype.setRequestHeader%3B%0A%20XMLHttpRequest.prototype.open%3Dfunction%28m%2Cu%29%7Bthis.__u%3Du%3Breturn%20oO.apply%28this%2Carguments%29%3B%7D%3B%0A%20XMLHttpRequest.prototype.setRequestHeader%3Dfunction%28k%2Cv%29%7B%0A%20%20try%7Bif%28%2F%5Eauthorization%24%2Fi.test%28k%29%26%26v%26%26%2Feta%5C.gov%5C.eg%2F.test%28String%28this.__u%7C%7C%27%27%29%29%29%7Bauth%3Dv%3Bvar%20m%3DString%28this.__u%29.match%28%2F%5Ehttps%3A%5C%2F%5C%2F%5B%5E%2F%5D%2B%2F%29%3Bif%28m%29base%3Dm%5B0%5D%3B%7D%7Dcatch%28e%29%7B%7D%0A%20%20return%20oS.apply%28this%2Carguments%29%3B%7D%3B%0A%20var%20oF%3Dwindow.fetch%3B%0A%20window.fetch%3Dfunction%28i%2Cinit%29%7Btry%7Bvar%20u%3D%28i%26%26i.url%29%7C%7CString%28i%7C%7C%27%27%29%2Ch%3D%28init%26%26init.headers%29%7C%7C%28i%26%26i.headers%29%2Ca%3D%27%27%3B%0A%20%20if%28h%29a%3D%28typeof%20h.get%3D%3D%3D%27function%27%29%3F%28h.get%28%27Authorization%27%29%7C%7C%27%27%29%3A%28h.Authorization%7C%7Ch.authorization%7C%7C%27%27%29%3B%0A%20%20if%28a%26%26%2Feta%5C.gov%5C.eg%2F.test%28u%29%29%7Bauth%3Da%3Bvar%20m%3Du.match%28%2F%5Ehttps%3A%5C%2F%5C%2F%5B%5E%2F%5D%2B%2F%29%3Bif%28m%29base%3Dm%5B0%5D%3B%7D%7Dcatch%28e%29%7B%7D%0A%20%20return%20oF.apply%28this%2Carguments%29%3B%7D%3B%0A%7Dcatch%28e%29%7B%7D%0Avar%20sel%3D%7B%7D%3Btry%7Bsel%3DJSON.parse%28localStorage.getItem%28%27etaTickSel%27%29%7C%7C%27%7B%7D%27%29%3B%7Dcatch%28e%29%7B%7D%0Afunction%20save%28%29%7Btry%7BlocalStorage.setItem%28%27etaTickSel%27%2CJSON.stringify%28sel%29%29%3B%7Dcatch%28e%29%7B%7Dcount%28%29%3B%7D%0Afunction%20count%28%29%7Bvar%20b%3Ddocument.getElementById%28%27eta-tick-count%27%29%3Bif%28b%29b.textContent%3DObject.keys%28sel%29.length%3B%7D%0Avar%20bar%3Ddocument.createElement%28%27div%27%29%3Bbar.id%3D%27eta-tick-bar%27%3B%0Abar.style.cssText%3D%27position%3Afixed%3Bbottom%3A0%3Bleft%3A0%3Bright%3A0%3Bz-index%3A2147483647%3Bbackground%3A%23052e22%3Bcolor%3A%23fff%3Bpadding%3A12px%3Bdisplay%3Aflex%3Bgap%3A10px%3Balign-items%3Acenter%3Bjustify-content%3Acenter%3Bflex-wrap%3Awrap%3Bfont-family%3Asans-serif%3Bdirection%3Artl%3Bbox-shadow%3A0%20-4px%2018px%20rgba%280%2C0%2C0%2C.4%29%27%3B%0Abar.innerHTML%3D%27%3Cb%3E%E2%9C%94%EF%B8%8F%20%D8%AA%D8%B4%D9%8A%D9%83%20%D8%A7%D9%84%D9%85%D9%86%D8%B8%D9%88%D9%85%D8%A9%3C%2Fb%3E%3Cspan%3E%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%91%D9%85%20%D9%85%D9%86%20%D9%83%D9%84%20%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A7%D8%AA%3A%20%3Cb%20id%3D%22eta-tick-count%22%3E0%3C%2Fb%3E%3C%2Fspan%3E%27%0A%2B%27%3Cbutton%20id%3D%22eta-tick-all%22%20style%3D%22background%3A%23065f46%3Bcolor%3A%23fff%3Bborder%3A0%3Bborder-radius%3A12px%3Bpadding%3A14px%2016px%3Bfont-size%3A16px%3Bcursor%3Apointer%22%3E%D8%B9%D9%84%D9%91%D9%85%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%83%D9%84%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A9%3C%2Fbutton%3E%27%0A%2B%27%3Cbutton%20id%3D%22eta-tick-go%22%20style%3D%22background%3A%23059669%3Bcolor%3A%23fff%3Bborder%3A0%3Bborder-radius%3A12px%3Bpadding%3A14px%2018px%3Bfont-size%3A16px%3Bfont-weight%3Abold%3Bcursor%3Apointer%22%3E%F0%9F%9A%80%20%D8%B1%D8%AD%D9%91%D9%84%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%91%D9%85%20%D8%B9%D9%84%D9%8A%D9%87%D8%A7%20%D9%84%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%3C%2Fbutton%3E%27%0A%2B%27%3Cbutton%20id%3D%22eta-tick-clear%22%20style%3D%22background%3A%237f1d1d%3Bcolor%3A%23fff%3Bborder%3A0%3Bborder-radius%3A12px%3Bpadding%3A14px%2016px%3Bfont-size%3A16px%3Bcursor%3Apointer%22%3E%D9%85%D8%B3%D8%AD%20%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85%3C%2Fbutton%3E%27%3B%0Adocument.body.appendChild%28bar%29%3B%0Avar%20UUID%3D%2F%5B0-9A-Z%5D%7B26%7D%2F%3B%0Afunction%20scan%28%29%7B%0A%20document.querySelectorAll%28%27a%2Cspan%2Cdiv%2Ctd%27%29.forEach%28function%28e%29%7B%0A%20%20if%28e.closest%26%26e.closest%28%27%23eta-tick-bar%27%29%29return%3B%0A%20%20var%20t%3D%28e.textContent%7C%7C%27%27%29.trim%28%29%3B%0A%20%20if%28t.length%3C26%7C%7Ct.length%3E40%7C%7C%21UUID.test%28t%29%29return%3B%0A%20%20var%20uuid%3Dt.match%28UUID%29%5B0%5D%3B%0A%20%20var%20old%3De.querySelector%26%26e.querySelector%28%27.eta-tick-check%27%29%3B%0A%20%20if%28old%29%7B%0A%20%20%20%20if%28old.getAttribute%28%27data-uuid%27%29%3D%3D%3Duuid%29%7Bold.checked%3D%21%21sel%5Buuid%5D%3Breturn%3B%7D%0A%20%20%20%20old.remove%28%29%3B%0A%20%20%7D%0A%20%20var%20c%3Ddocument.createElement%28%27input%27%29%3Bc.type%3D%27checkbox%27%3Bc.className%3D%27eta-tick-check%27%3B%0A%20%20c.setAttribute%28%27data-uuid%27%2Cuuid%29%3B%0A%20%20c.style.cssText%3D%27width%3A30px%3Bheight%3A30px%3Bmargin%3A0%208px%3Bvertical-align%3Amiddle%3Bcursor%3Apointer%3Baccent-color%3A%23059669%27%3B%0A%20%20c.checked%3D%21%21sel%5Buuid%5D%3B%0A%20%20c.onchange%3Dfunction%28%29%7Bif%28c.checked%29sel%5Buuid%5D%3D1%3Belse%20delete%20sel%5Buuid%5D%3Bsave%28%29%3B%7D%3B%0A%20%20e.insertBefore%28c%2Ce.firstChild%29%3B%0A%20%7D%29%3B%0A%20count%28%29%3B%0A%7D%0AsetInterval%28scan%2C1200%29%3Bscan%28%29%3B%0Adocument.getElementById%28%27eta-tick-all%27%29.onclick%3Dfunction%28%29%7B%0A%20document.querySelectorAll%28%27.eta-tick-check%27%29.forEach%28function%28c%29%7Bif%28%21c.checked%29%7Bc.checked%3Dtrue%3Bc.onchange%28%29%3B%7D%7D%29%3B%7D%3B%0Adocument.getElementById%28%27eta-tick-clear%27%29.onclick%3Dfunction%28%29%7Bsel%3D%7B%7D%3Bsave%28%29%3B%0A%20document.querySelectorAll%28%27.eta-tick-check%27%29.forEach%28function%28c%29%7Bc.checked%3Dfalse%3B%7D%29%3B%7D%3B%0Afunction%20fetchJson%28url%29%7B%0A%20var%20h%3D%7B%27Accept%27%3A%27application%2Fjson%27%7D%3Bif%28auth%29h%5B%27Authorization%27%5D%3Dauth%3B%0A%20var%20ctl%3D%28%27AbortController%27%20in%20window%29%3Fnew%20AbortController%28%29%3Anull%3B%0A%20var%20timer%3Dctl%3FsetTimeout%28function%28%29%7Bctl.abort%28%29%3B%7D%2C6000%29%3Anull%3B%0A%20return%20fetch%28url%2C%7Bcredentials%3A%27include%27%2Cheaders%3Ah%2Csignal%3Actl%3Fctl.signal%3Aundefined%7D%29%0A%20%20.then%28function%28r%29%7Bif%28timer%29clearTimeout%28timer%29%3Bif%28%21r.ok%29throw%200%3Breturn%20r.json%28%29%3B%7D%29%0A%20%20.catch%28function%28e%29%7Bif%28timer%29clearTimeout%28timer%29%3Bthrow%20e%3B%7D%29%3B%0A%7D%0Afunction%20getDoc%28uuid%29%7B%0A%20var%20urls%3D%5Bbase%2B%27%2Fapi%2Fv1.0%2Fdocuments%2F%27%2Buuid%2B%27%2Fraw%27%2C%0A%20%20%27https%3A%2F%2Fapi.invoicing.eta.gov.eg%2Fapi%2Fv1.0%2Fdocuments%2F%27%2Buuid%2B%27%2Fraw%27%2C%0A%20%20%27https%3A%2F%2Fapi-portal.invoicing.eta.gov.eg%2Fapi%2Fv1.0%2Fdocuments%2F%27%2Buuid%2B%27%2Fraw%27%2C%0A%20%20base%2B%27%2Fapi%2Fv1.0%2Fdocuments%2F%27%2Buuid%5D%3B%0A%20var%20seen%3D%7B%7D%2Cuniq%3Durls.filter%28function%28u%29%7Bif%28seen%5Bu%5D%29return%20false%3Bseen%5Bu%5D%3D1%3Breturn%20true%3B%7D%29%3B%0A%20return%20new%20Promise%28function%28resolve%29%7B%0A%20%20var%20left%3Duniq.length%2Cdone%3Dfalse%3B%0A%20%20uniq.forEach%28function%28u%29%7B%0A%20%20%20fetchJson%28u%29.then%28function%28o%29%7B%0A%20%20%20%20if%28done%29return%3B%0A%20%20%20%20if%28o%26%26%28o.document%7C%7Co.issuer%7C%7Co.uuid%7C%7Co.internalID%29%29%7Bdone%3Dtrue%3Bresolve%28o%29%3B%7D%0A%20%20%20%20else%20if%28--left%3D%3D%3D0%29resolve%28null%29%3B%0A%20%20%20%7D%29.catch%28function%28%29%7Bif%28%21done%26%26--left%3D%3D%3D0%29resolve%28null%29%3B%7D%29%3B%0A%20%20%7D%29%3B%0A%20%7D%29%3B%0A%7D%0Adocument.getElementById%28%27eta-tick-go%27%29.onclick%3Dfunction%28%29%7B%0A%20var%20ids%3DObject.keys%28sel%29%3B%0A%20if%28%21ids.length%29%7Balert%28%27%D8%B9%D9%84%D9%91%D9%85%20%D8%B9%D9%84%D9%89%20%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9%20%D9%88%D8%A7%D8%AD%D8%AF%D8%A9%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D8%A3%D9%82%D9%84%20%D8%A7%D9%84%D8%A3%D9%88%D9%84%27%29%3Breturn%3B%7D%0A%20var%20btn%3Dthis%3Bbtn.disabled%3Dtrue%3Bbtn.textContent%3D%27%D8%AC%D8%A7%D8%B1%D9%8D%20%D8%A7%D9%84%D8%AA%D8%B1%D8%AD%D9%8A%D9%84%E2%80%A6%27%3B%0A%20Promise.all%28ids.map%28getDoc%29%29.then%28function%28list%29%7B%0A%20%20var%20docs%3Dlist.filter%28Boolean%29%3B%0A%20%20btn.disabled%3Dfalse%3Bbtn.textContent%3D%27%F0%9F%9A%80%20%D8%B1%D8%AD%D9%91%D9%84%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%91%D9%85%20%D8%B9%D9%84%D9%8A%D9%87%D8%A7%20%D9%84%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%27%3B%0A%20%20if%28%21docs.length%29%7Balert%28%27%D9%85%D8%A7%20%D9%88%D8%B5%D9%84%D8%AA%D8%B4%20%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D8%A7%D9%84%D9%81%D9%88%D8%A7%D8%AA%D9%8A%D8%B1.%20%D8%A7%D9%82%D9%84%D8%A8%20%D8%B5%D9%81%D8%AD%D8%A9%20%D9%88%D8%A7%D8%AD%D8%AF%D8%A9%20%D9%81%D9%8A%20%D8%A7%D9%84%D9%85%D9%86%D8%B8%D9%88%D9%85%D8%A9%20%28%D8%A7%D9%84%D8%AA%D8%A7%D9%84%D9%8A%2F%D8%A7%D9%84%D8%B3%D8%A7%D8%A8%D9%82%29%20%D8%B9%D8%B4%D8%A7%D9%86%20%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A9%20%D8%AA%D8%AA%D9%81%D8%B9%D9%91%D9%84%D8%8C%20%D9%88%D8%A8%D8%B9%D8%AF%D9%8A%D9%86%20%D8%AF%D9%88%D8%B3%20%D8%A7%D9%84%D8%AA%D8%B1%D8%AD%D9%8A%D9%84%20%D8%AA%D8%A7%D9%86%D9%8A.%27%29%3Breturn%3B%7D%0A%20%20var%20app%3D%27https%3A%2F%2Fodohanen.github.io%2Ftax-report%2F%27%3B%0A%20%20var%20w%3Dwindow.open%28app%2C%27_blank%27%29%3B%0A%20%20var%20acked%3Dfalse%2Ctries%3D0%3B%0A%20%20function%20onAck%28ev%29%7B%0A%20%20%20if%28ev.origin%21%3D%3D%27https%3A%2F%2Fodohanen.github.io%27%29return%3B%0A%20%20%20if%28ev.data%26%26ev.data.type%3D%3D%3D%27eta-phone-ack%27%29%7B%0A%20%20%20%20acked%3Dtrue%3Bwindow.removeEventListener%28%27message%27%2ConAck%29%3B%0A%20%20%20%20sel%3D%7B%7D%3Bsave%28%29%3B%0A%20%20%20%20document.querySelectorAll%28%27.eta-tick-check%27%29.forEach%28function%28c%29%7Bc.checked%3Dfalse%3B%7D%29%3B%0A%20%20%20%20alert%28%27%D8%A7%D8%AA%D8%B1%D8%AD%D9%91%D9%84%D8%AA%20%27%2Bdocs.length%2B%27%20%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9%20%D9%84%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%88%D8%A7%D8%AA%D8%B3%D8%AC%D9%84%D8%AA%20%D9%81%D9%8A%20%D8%A3%D9%82%D8%B3%D8%A7%D9%85%D9%87%D8%A7%20%E2%9C%85%27%29%3B%0A%20%20%20%7D%0A%20%20%7D%0A%20%20window.addEventListener%28%27message%27%2ConAck%29%3B%0A%20%20var%20iv%3DsetInterval%28function%28%29%7B%0A%20%20%20if%28acked%7C%7C%2B%2Btries%3E40%29%7BclearInterval%28iv%29%3B%0A%20%20%20%20if%28%21acked%29%7B%0A%20%20%20%20%20window.removeEventListener%28%27message%27%2ConAck%29%3B%0A%20%20%20%20%20var%20blob%3Dnew%20Blob%28%5BJSON.stringify%28%7BetaBundle%3Adocs%7D%29%5D%2C%7Btype%3A%27application%2Fjson%27%7D%29%3B%0A%20%20%20%20%20var%20a%3Ddocument.createElement%28%27a%27%29%3Ba.href%3DURL.createObjectURL%28blob%29%3B%0A%20%20%20%20%20a.download%3D%27eta-bundle-%27%2Bdocs.length%2B%27-invoices.json%27%3Ba.click%28%29%3B%0A%20%20%20%20%20setTimeout%28function%28%29%7BURL.revokeObjectURL%28a.href%29%3B%7D%2C4000%29%3B%0A%20%20%20%20%20alert%28%27%D9%86%D8%B2%D9%84%D8%AA%20%D8%AD%D8%B2%D9%85%D8%A9%20%27%2Bdocs.length%2B%27%20%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AA%D9%86%D8%B2%D9%8A%D9%84%D8%A7%D8%AA%20%E2%80%94%20%D8%A7%D9%81%D8%AA%D8%AD%20%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%88%D8%AF%D9%88%D8%B3%20%C2%AB%D8%A7%D8%AE%D8%AA%D8%B1%20%D8%A7%D9%84%D9%81%D9%88%D8%A7%D8%AA%D9%8A%D8%B1%20%D9%85%D9%86%20%D8%A7%D9%84%D8%AA%D9%84%D9%8A%D9%81%D9%88%D9%86%C2%BB%20%D9%88%D8%A7%D8%AE%D8%AA%D8%A7%D8%B1%D9%87%D8%A7%D8%8C%20%D9%88%D9%87%D8%AA%D8%B8%D9%87%D8%B1%20%D9%85%D8%B9%D9%84%D9%91%D9%85%20%D8%B9%D9%84%D9%8A%D9%87%D8%A7%20%D8%AC%D8%A7%D9%87%D8%B2%D8%A9%20%D9%84%D9%84%D8%AA%D8%B1%D8%AD%D9%8A%D9%84.%27%29%3B%0A%20%20%20%20%7D%0A%20%20%20%20return%3B%7D%0A%20%20%20try%7Bif%28w%29w.postMessage%28%7Btype%3A%27eta-phone-bundle%27%2Cdocs%3Adocs%7D%2C%27https%3A%2F%2Fodohanen.github.io%27%29%3B%7Dcatch%28e%29%7B%7D%0A%20%20%7D%2C700%29%3B%0A%20%7D%29%3B%0A%7D%3B%0Aalert%28%27%D8%AA%D8%B4%D9%8A%D9%83%20%D8%A7%D9%84%D9%85%D9%86%D8%B8%D9%88%D9%85%D8%A9%20%D8%A7%D8%B4%D8%AA%D8%BA%D9%84%20%E2%9C%94%EF%B8%8F%20%D8%B9%D9%84%D9%91%D9%85%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%81%D9%88%D8%A7%D8%AA%D9%8A%D8%B1%20%D9%88%D8%A7%D9%82%D9%84%D8%A8%20%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A7%D8%AA%20%D8%A8%D8%B1%D8%A7%D8%AD%D8%AA%D9%83%3A%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%91%D9%85%20%D8%A8%D9%8A%D8%AA%D8%AD%D9%81%D8%B8%20%D9%85%D9%86%20%D9%83%D9%84%20%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A7%D8%AA%D8%8C%20%D9%88%D8%A8%D8%B9%D8%AF%D9%8A%D9%86%20%D8%AF%D9%88%D8%B3%20%C2%AB%D8%B1%D8%AD%D9%91%D9%84%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%91%D9%85%20%D8%B9%D9%84%D9%8A%D9%87%D8%A7%20%D9%84%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%C2%BB.%27%29%3B%0A%7D%29%28%29%3B%0A";</script>
 
 <script>
 (function(){
   /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
      وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
      بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
-  var APP_VERSION='1.5.52';
+  var APP_VERSION='1.5.53';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});
   }
@@ -6958,7 +7097,7 @@ window.__portalInside=function(){
   t.className='tb-title'; t.textContent='🧾 إقرار برو — الإقرار الضريبي الشهري';
   bar.appendChild(t);
   var v=document.createElement('span');
-  v.className='tb-ver'; v.textContent='إصدار 1.5.52';
+  v.className='tb-ver'; v.textContent='إصدار 1.5.53';
   bar.appendChild(v);
   btn('⬅ رجوع','رجوع للخلف',function(){ history.back(); });
   btn('➡ تقدم','تقدم للأمام',function(){ history.forward(); });

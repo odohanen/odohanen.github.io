@@ -55,5 +55,35 @@
       "url": "https://odohanen.github.io/tax-report/manifest.json"
     }
   ],
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "invoices",
+          "accept": [
+            "application/pdf",
+            "application/json",
+            "text/xml",
+            "application/xml",
+            "application/zip",
+            "text/csv",
+            ".pdf",
+            ".json",
+            ".xml",
+            ".zip",
+            ".csv",
+            ".xlsx",
+            ".xls"
+          ]
+        }
+      ]
+    }
+  }
 }
