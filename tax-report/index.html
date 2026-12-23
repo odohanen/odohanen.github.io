@@ -1051,7 +1051,7 @@ body{background:radial-gradient(1100px 520px at 85% -10%,rgba(20,83,45,.4),trans
         <div class="sn-top">
           <div class="sn-logo">
             <span class="sn-logo-tile">🧾</span>
-            <span><span class="sn-brand">إقرار برو<br><small>الإقرار الضريبي الشهري</small></span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.51</span></span>
+            <span><span class="sn-brand">إقرار برو<br><small>الإقرار الضريبي الشهري</small></span><br><span class="sn-sub">نسخة الكمبيوتر · إصدار 1.5.52</span></span>
           </div>
         </div>
         <div class="sn-links">
@@ -6760,40 +6760,18 @@ input[type="checkbox"]:checked{background:#10b981 url("data:image/svg+xml,%3Csvg
 </script>
 
 <script id="portal-inside-script">
-/* خطوة 6: المنظومة جوه التطبيق دائمًا ولا تفتح بره أبدًا.
-   جوه تطبيق الكمبيوتر: التطبيق يعترض الفتح ويعرض المنظومة في نفس
-   النافذة (window.open بيرجع null لأنه اتعترض). في متصفح عادي:
-   أي نافذة خارجية تتقفل فورًا ونوجّه لتطبيق الكمبيوتر، وممنوع
-   تنقيل صفحة البرنامج نفسها للمنظومة. */
+/* خطوة 23 (23 ديسمبر): حذف منع فتح المنظومة نهائيًا بأمر تامر.
+   لا رسالة منع ولا زر تحميل تطبيق كمبيوتر في أي حالة
+   (كمبيوتر/تليفون/متصفح). زر فتح المنظومة يشتغل مباشرة:
+   جوه تطبيق الكمبيوتر يعترضه التطبيق ويعرضها في نفس النافذة،
+   وبره يفتحها مباشرة في نافذة/تاب جديد، ولو المتصفح منع
+   النافذة ينتقل لها مباشرة. */
 window.__portalInside=function(){
   var url='https://invoicing.eta.gov.eg/documents';
-  function guide(){
-    var old=document.getElementById('etaInsideGuide');
-    if(old) old.remove();
-    var o=document.createElement('div');
-    o.id='etaInsideGuide';
-    o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(2,20,14,.82);display:flex;align-items:center;justify-content:center;padding:20px';
-    o.innerHTML='<div style="max-width:520px;width:100%;background:#0a3527;border:2px solid #c9a227;border-radius:22px;padding:28px 24px;text-align:center;color:#fff;font-family:inherit">'
-      +'<div style="font-size:26px;font-weight:900;line-height:1.6">المنظومة بتفتح جوه التطبيق بس</div>'
-      +'<p style="font-size:18px;line-height:1.9;color:#d9f2e4">انت فاتح البرنامج من المتصفح، فالمنظومة مش هتفتح بره. اقفل الصفحة دي وافتح أيقونة «إقرار برو» على سطح المكتب، ودوس زر فتح المنظومة — هتفتح جوه التطبيق بالتشيك ومن غير اكستنشن.</p>'
-      +'<a href="download.html" style="display:block;background:#16a34a;color:#fff;text-decoration:none;font-size:21px;font-weight:bold;padding:17px 14px;border-radius:15px;margin:18px 0 10px;border:2px solid #bbf7d0">⬇️ نزّل تطبيق الكمبيوتر</a>'
-      +'<button type="button" id="etaInsideGuideClose" style="background:transparent;color:#f5d76e;border:1px solid #c9a227;font-size:17px;font-weight:bold;padding:12px 22px;border-radius:13px;cursor:pointer">تمام، فهمت</button>'
-      +'</div>';
-    document.body.appendChild(o);
-    document.getElementById('etaInsideGuideClose').onclick=function(){ o.remove(); };
-    o.addEventListener('click',function(ev){ if(ev.target===o) o.remove(); });
-  }
   if(window.__taxDesktopApp){ window.open(url,'etaPortal'); return; }
   var w=null;
-  try{ w=window.open(url,'etaPortal','width=1400,height=950'); }catch(e){}
-  if(w){
-    /* متصفح عادي فتحها بره: اقفلها في نفس اللحظة ووجّه للتطبيق */
-    try{ w.close(); }catch(e){}
-    guide();
-    return;
-  }
-  /* w فاضي: تطبيق الكمبيوتر اعترض الفتح وعرضها جوه نافذته.
-     لا fallback بتنقيل الصفحة، عشان ما تخرجش بره أبدًا. */
+  try{ w=window.open(url,'_blank'); }catch(e){}
+  if(!w){ window.location.href=url; }
 };
 </script>
 
@@ -6802,7 +6780,7 @@ window.__portalInside=function(){
   /* خطوة 11 (23 ديسمبر): تثبيت الأيقونة زي زاد المؤمن بالضبط،
      وأي تعديل ينزل يظهر زر «تحديث التطبيق» — تحديث في مكانه
      بدوسة واحدة، من غير تحميل ولا فك ضغط كل شوية. */
-  var APP_VERSION='1.5.51';
+  var APP_VERSION='1.5.52';
   if(('serviceWorker' in navigator) && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});
   }
@@ -6980,7 +6958,7 @@ window.__portalInside=function(){
   t.className='tb-title'; t.textContent='🧾 إقرار برو — الإقرار الضريبي الشهري';
   bar.appendChild(t);
   var v=document.createElement('span');
-  v.className='tb-ver'; v.textContent='إصدار 1.5.51';
+  v.className='tb-ver'; v.textContent='إصدار 1.5.52';
   bar.appendChild(v);
   btn('⬅ رجوع','رجوع للخلف',function(){ history.back(); });
   btn('➡ تقدم','تقدم للأمام',function(){ history.forward(); });
