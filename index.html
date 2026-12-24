@@ -2325,7 +2325,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.2";
+        var APP_VERSION = "1.4.5";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -10788,7 +10788,8 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
-<!-- ZAD-HISN v1.4.2 START -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- ZAD-HISN v1.4.5 START -->
 <style>
 #hisnApp{margin-top:12px}.hisn-search{width:100%;padding:13px 15px;border-radius:15px;border:1px solid rgba(201,162,39,.55);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700}
 /* v1.3.4 — dhikr text directly under its tab: the 28 tabs are one
@@ -10805,9 +10806,15 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 .hisn-reader{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;padding:12px;border:1px solid rgba(201,162,39,.55);border-radius:16px;background:rgba(201,162,39,.08)}.hisn-play-all{background:linear-gradient(180deg,#f3d98b,#d9b45c);color:#231a04;font-size:16px;padding:12px 18px}.hisn-reader-status{font-weight:800;opacity:.9}.hisn-progress{flex:1 1 100%;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.hisn-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a227,#f3d98b);transition:width .4s}.hisn-card.reading{border-color:#f3d98b;box-shadow:0 0 0 2px rgba(243,217,139,.55),0 0 22px rgba(201,162,39,.35);background:rgba(201,162,39,.12)}@media(max-width:430px){.hisn-ar{font-size:21px}.hisn-cat{padding:10px 13px}}
 
 /* v1.3.9 — proportionate smaller 3D icons in official Zad gold/dark */
-.hisn-reader{position:sticky;top:64px;z-index:5;background:rgba(10,16,10,.96);backdrop-filter:blur(8px);box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(243,217,139,.35)}
+.hisn-reader{position:sticky;bottom:10px;z-index:6; /* zadReaderBottom143 */background:rgba(10,16,10,.96);backdrop-filter:blur(8px);box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(243,217,139,.35)}
 .hisn-play-all{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;border-radius:16px;font-size:17px;border:1px solid #ffe9a8;box-shadow:0 6px 0 #8a6d1d,0 14px 26px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 6px rgba(120,85,0,.45)}
 .hisn-play-all:active{transform:translateY(3px);box-shadow:0 3px 0 #8a6d1d,0 8px 16px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.75)}
+
+/* v1.4.3 zadReaderBottom143: ثابت التحكم تحت الذكر مش فوقه */
+.hisn-reader{position:sticky;top:auto;bottom:10px;z-index:6;margin:14px 0 6px}
+.hisn-selected{padding-bottom:8px}
+.hisn-voice-note summary{cursor:pointer;font-weight:800;color:#d9b45c;padding:6px 2px}.hisn-voice-note p{margin:4px 0 8px}
+.hisn-card{scroll-margin-bottom:190px;scroll-margin-top:84px}
 .hisn-reader .hisn-btn:not(.hisn-play-all){flex:1 1 40%;min-height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px}
 .hisn-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
 .hisn-tools .hisn-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:7px 9px;border-radius:15px;font-size:15px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));box-shadow:0 5px 0 rgba(0,0,0,.55),0 10px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
@@ -11020,7 +11027,7 @@ function bindCards(host){
    var btn=card.querySelector(".hisn-count"),en=lang()==="en";
    btn.innerHTML=hisnIco("check")+"<span>"+(left[ckey]<=0?(en?"Done":"تمت بحمد الله"):(en?"I said it ":"قُلتها ")+left[ckey]+"/"+it.r)+"</span>";
    if(left[ckey]<=0){card.classList.add("done");var next=card.nextElementSibling;
-    if(next&&next.classList.contains("hisn-card"))setTimeout(function(){next.scrollIntoView({behavior:"smooth",block:"center"})},250);}
+    if(next&&next.classList.contains("hisn-card"))setTimeout(function(){next.scrollIntoView({behavior:"smooth",block:"start"})},250);}
   }
   card.querySelector(".hisn-count").addEventListener("click",function(e){e.stopPropagation();count()});
   card.addEventListener("click",function(e){if(!e.target.closest("button"))count()});
@@ -11138,7 +11145,7 @@ function highlightCurrent(scroll){
  if(!reader.playing&&!reader.paused)return;
  var card=document.querySelector('.hisn-card[data-ckey="'+reader.ckey+'"]');
  if(card){card.classList.add("reading");
-  if(scroll)card.scrollIntoView({behavior:"smooth",block:"center"});}
+  if(scroll)card.scrollIntoView({behavior:"smooth",block:"start"}) /* zadScrollDhikr145: land on dhikr text */;}
 }
 function stopSpeechOnly(){
  try{if(zadQuranAudio){zadQuranAudio.pause();zadQuranAudio.removeAttribute("src");zadQuranAudio.load()}}catch(e){}
@@ -11229,8 +11236,6 @@ function resumeReader(){
 function readerBarHtml(title){
  var en=lang()==="en";
  return '<div class="hisn-reader" role="group" aria-label="'+esc(title)+'">'
-  +'<p class="hisn-voice-note">'+(en?"Basmala and Quran recitation: Mishary Rashid Alafasy (real recordings). Adhkar: a different calm Arabic voice with clear pauses between sentences, repetitions and adhkar — not an imitation of any sheikh."
-    :"البسملة وتلاوة القرآن بصوت مشاري راشد العفاسي (تسجيلات حقيقية)، وقراءة الأذكار بصوت عربي آخر مختلف هادئ بأسلوب الترتيل مع سكوت واضح بين الجمل والتكرارات والأذكار — مش تقليد لصوت شيخ.")+'</p>'
   +'<button type="button" class="hisn-btn hisn-play-all" id="hisnPlayAll"></button>'
   +'<button type="button" class="hisn-btn" id="hisnPauseRead" hidden>'+hisnIco("pause")+'<span>'+(en?"Pause":"إيقاف مؤقت")+'</span></button>'
   +'<button type="button" class="hisn-btn" id="hisnStopRead" hidden>'+hisnIco("stop")+'<span>'+(en?"Stop":"إنهاء")+'</span></button>'
@@ -11272,7 +11277,9 @@ function render(){
  var selItems=partItems(ch,part);
  var selTitle=part?partTitle(cat,en):(en?ch.en:ch.ar);
  lastSel={items:selItems.map(function(x){var k=ch.n+":"+x.it.n;return{it:x.it,idx:x.idx,ckey:part?k+":"+part:k}}),title:selTitle,ch:ch,part:part};
- var mainHtml=results||('<section class="hisn-selected"><h3>'+esc(selTitle)+' <small>('+selItems.length+")</small></h3>"+readerBarHtml(selTitle)+selItems.map(function(x){return cardHtml(ch,x.it,x.idx,part)}).join("")+"</section>"
+ var mainHtml=results||('<section class="hisn-selected"><h3>'+esc(selTitle)+' <small>('+selItems.length+")</small></h3>"
+ +'<details class="hisn-voice-note zadNoteDrop144"><summary>'+(en?"ℹ️ About the reading voice":"ℹ️ توضيح صوت القراءة")+'</summary><p>'+(en?"Basmala and Quran recitation: Mishary Rashid Alafasy (real recordings). Adhkar: a different calm Arabic voice with clear pauses — not an imitation of any sheikh. Each surah is separate with its own repeat count.":"البسملة وتلاوة القرآن بصوت مشاري راشد العفاسي (تسجيلات حقيقية)، وقراءة الأذكار بصوت عربي آخر مختلف هادئ مع سكوت واضح — مش تقليد لصوت شيخ. وكل سورة منفردة برقم التكرار بتاعها.")+'</p></details>'
+ +selItems.map(function(x){return cardHtml(ch,x.it,x.idx,part)}).join("")+readerBarHtml(selTitle)+"</section>"
  +(list.length>1?('<h3>'+(en?"Choose another dhikr":"اختر ذكرًا آخر")+'</h3><div>'+list.map(function(c){return '<button type="button" class="hisn-ch'+(c.n===curCh?" on":"")+'" data-ch="'+c.n+'">'+c.n+". "+esc(en?c.en:c.ar)+' <small>('+c.items.length+")</small></button>"}).join("")+"</div>"):""));
  host.innerHTML='<input class="hisn-search" id="hisnSearch" type="search" placeholder="'+(en?"Search Hisn al-Muslim in Arabic or English…":"ابحث في حصن المسلم بالعربي أو الإنجليزي…")+'" value="'+esc(query)+'">'
  +'<div class="hisn-cats">'+CATS.map(function(c){return '<button type="button" class="hisn-cat'+(c.id===curCat?" on":"")+'" data-cat="'+c.id+'">'+esc(en?c.en:c.ar)+"</button>"}).join("")+"</div>"
@@ -11415,7 +11422,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.ZAD_HISN={render:render,categories:CATS,partItem:partItem,partItems:partItems,openPart:function(p){var c=CATS.filter(function(x){return x.id===p})[0];if(!c)return;curCat=c.id;query="";curCh=c.ch[0];loadData(function(){render();var h=document.getElementById("hisnApp");if(h)showSelected(h);});},shareText:shareText,shareImage:shareImage,playSection:function(){startReader(lastSel.items,lastSel.title,0)},pauseReader:pauseReader,resumeReader:resumeReader,stopReader:stopReader,cleanForSpeech:cleanForSpeech,shareApp:shareApp,appShareText:appShareText,signature:SIG};
 })();
 </script>
-<!-- ZAD-HISN v1.4.2 END -->
+<!-- ZAD-HISN v1.4.5 END -->
 
 
 </body>
