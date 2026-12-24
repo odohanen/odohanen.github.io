@@ -2325,7 +2325,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.5";
+        var APP_VERSION = "1.4.6";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -10789,7 +10789,8 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
-<!-- ZAD-HISN v1.4.5 START -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- ZAD-HISN v1.4.6 START -->
 <style>
 #hisnApp{margin-top:12px}.hisn-search{width:100%;padding:13px 15px;border-radius:15px;border:1px solid rgba(201,162,39,.55);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700}
 /* v1.3.4 — dhikr text directly under its tab: the 28 tabs are one
@@ -10841,6 +10842,11 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 .hisn-ico::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,233,168,.38),rgba(255,255,255,0) 45%,rgba(0,0,0,.55));pointer-events:none}
 .hisn-ico svg{position:relative;z-index:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 0 3px rgba(217,180,92,.45))}
 @media(max-width:430px){.hisn-tools .hisn-btn{font-size:14.5px;gap:7px;min-height:48px}.hisn-ico{width:24px;height:24px;border-radius:8px}.hisn-ico svg{width:14px;height:14px}.hisn-play-all{font-size:16.5px;min-height:50px}.hisn-tools .hisn-read-from{font-size:16px;min-height:52px}}
+
+/* v1.4.6 zadCardPause146: إيقاف/استئناف داخل بطاقة الذكر */
+.hisn-tools .hisn-card-pause,.hisn-tools .hisn-card-stop{min-height:50px}
+.hisn-tools .hisn-card-pause{color:#231a04;background:linear-gradient(180deg,#f7e3a1,#d9b45c);box-shadow:0 5px 0 #8a6d1d,0 10px 20px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.7)}
+.hisn-tools .hisn-btn[hidden]{display:none!important}
 </style>
 <script>
 (function(){
@@ -11014,6 +11020,8 @@ function cardHtml(ch,it,idx,part){
    +(it.ref?'<p class="hisn-ref" dir="ltr" style="text-align:left">Reference: '+esc(it.ref)+'</p>':"")
    +'</div>' 
  +'<div class="hisn-tools"><button type="button" class="hisn-btn hisn-read-from">'+hisnIco("play")+'<span>'+(en?"Play this dhikr":"تشغيل الذكر")+'</span></button>'
+ +'<button type="button" class="hisn-btn hisn-card-pause" hidden>'+hisnIco("pause")+'<span>'+(en?"Pause":"إيقاف مؤقت")+'</span></button>'
+ +'<button type="button" class="hisn-btn hisn-card-stop" hidden>'+hisnIco("stop")+'<span>'+(en?"Stop":"إنهاء")+'</span></button>'
  +'<button type="button" class="hisn-btn hisn-count">'+hisnIco("check")+'<span>'+(left[ckey]<=0?(en?"Done":"تمت بحمد الله"):(en?"I said it ":"قُلتها ")+left[ckey]+"/"+it.r)+'</span></button>'
  +'<button type="button" class="hisn-btn hisn-fav'+(fav?" on":"")+'">'+hisnIco("pin")+'<span>'+(en?"Pin":"تثبيت")+'</span></button>'
  +'<button type="button" class="hisn-btn hisn-share-t">'+hisnIco("share-t")+'<span>'+(en?"Share text":"مشاركة نصية")+'</span></button>'
@@ -11038,7 +11046,11 @@ function bindCards(host){
    shareImage(part?(lang()==="en"?(part==="morning"?"Morning Adhkar":"Evening Adhkar"):(part==="morning"?"أذكار الصباح":"أذكار المساء")):(lang()==="en"?ch.en:ch.ar),it.ar+(lang()==="en"&&it.en?"\n"+it.en:""),it.ref)});
   var rf=card.querySelector(".hisn-read-from");
   if(rf)rf.addEventListener("click",function(e){e.stopPropagation();
-   startReader([{it:it,idx:+card.dataset.i,ckey:ckey}],part?(part==="morning"?"أذكار الصباح":"أذكار المساء"):(lang()==="en"?ch.en:ch.ar),0);});
+   startReader([{it:it,idx:+card.dataset.i,ckey:ckey,sub:card.dataset.sub}],part?(part==="morning"?"أذكار الصباح":"أذكار المساء"):(lang()==="en"?ch.en:ch.ar),0);});
+  var cp=card.querySelector(".hisn-card-pause"),cs=card.querySelector(".hisn-card-stop");
+  if(cp)cp.addEventListener("click",function(e){e.stopPropagation();
+   if(reader.paused)resumeReader();else pauseReader();});
+  if(cs)cs.addEventListener("click",function(e){e.stopPropagation();stopReader();});
   var tg=card.querySelector(".hisn-tr-toggle");
   if(tg)tg.addEventListener("click",function(e){e.stopPropagation();var b=card.querySelector(".bi-translation");
    b.hidden=!b.hidden;tg.setAttribute("aria-expanded",String(!b.hidden));
@@ -11138,7 +11150,19 @@ function readerButtons(){
  var fill=document.getElementById("hisnProgressFill");
  if(fill)fill.style.width=(reader.items.length&& (reader.playing||reader.paused)
    ?Math.round((reader.i+(reader.rep+1)/((reader.items[reader.i]||{it:{r:1}}).it.r||1))/reader.items.length*100):0)+"%";
- readerStatus();
+ readerStatus();cardReaderButtons();
+}
+function cardReaderButtons(){ /* zadCardPause146 */
+ var en=lang()==="en",entry=reader.items[reader.i],active=reader.playing||reader.paused;
+ document.querySelectorAll(".hisn-card").forEach(function(card){
+  var mine=active&&entry&&card.dataset.ckey===entry.ckey&&
+   String(card.dataset.sub||"")===String(entry.sub===undefined?"":entry.sub);
+  var p=card.querySelector(".hisn-card-pause"),s=card.querySelector(".hisn-card-stop");
+  if(p){p.hidden=!mine;
+   p.innerHTML=hisnIco(reader.paused?"play":"pause")+"<span>"+
+    (reader.paused?(en?"Resume":"استئناف"):(en?"Pause":"إيقاف مؤقت"))+"</span>";}
+  if(s)s.hidden=!mine;
+ });
 }
 function highlightCurrent(scroll){
  document.querySelectorAll(".hisn-card.reading").forEach(function(c){c.classList.remove("reading")});
@@ -11422,7 +11446,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.ZAD_HISN={render:render,categories:CATS,partItem:partItem,partItems:partItems,openPart:function(p){var c=CATS.filter(function(x){return x.id===p})[0];if(!c)return;curCat=c.id;query="";curCh=c.ch[0];loadData(function(){render();var h=document.getElementById("hisnApp");if(h)showSelected(h);});},shareText:shareText,shareImage:shareImage,playSection:function(){startReader(lastSel.items,lastSel.title,0)},pauseReader:pauseReader,resumeReader:resumeReader,stopReader:stopReader,cleanForSpeech:cleanForSpeech,shareApp:shareApp,appShareText:appShareText,signature:SIG};
 })();
 </script>
-<!-- ZAD-HISN v1.4.5 END -->
+<!-- ZAD-HISN v1.4.6 END -->
 
 
 </body>
