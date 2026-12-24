@@ -2325,7 +2325,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.6";
+        var APP_VERSION = "1.4.7";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -10790,7 +10790,8 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
-<!-- ZAD-HISN v1.4.6 START -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- ZAD-HISN v1.4.7 START -->
 <style>
 #hisnApp{margin-top:12px}.hisn-search{width:100%;padding:13px 15px;border-radius:15px;border:1px solid rgba(201,162,39,.55);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700}
 /* v1.3.4 — dhikr text directly under its tab: the 28 tabs are one
@@ -10847,6 +10848,24 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 .hisn-tools .hisn-card-pause,.hisn-tools .hisn-card-stop{min-height:50px}
 .hisn-tools .hisn-card-pause{color:#231a04;background:linear-gradient(180deg,#f7e3a1,#d9b45c);box-shadow:0 5px 0 #8a6d1d,0 10px 20px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.7)}
 .hisn-tools .hisn-btn[hidden]{display:none!important}
+
+/* v1.4.7 zadSectionDrop147: تابات تشغيل القسم دروب ليست مطوية */
+.hisn-reader{padding:8px 10px;gap:7px}
+.hisn-section-toggle{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:14px;font-size:16px;color:#231a04;background:linear-gradient(180deg,#ffe9a8,#e8c96a 55%,#c9a227);border:1px solid #ffe9a8;box-shadow:0 5px 0 #8a6d1d,0 10px 20px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.8)}
+.hisn-section-toggle:active{transform:translateY(3px);box-shadow:0 2px 0 #8a6d1d,0 6px 12px rgba(0,0,0,.4)}
+.hisn-section-toggle .hisn-chev{font-size:13px;transition:transform .25s}
+.hisn-section-toggle[aria-expanded="true"] .hisn-chev{transform:rotate(180deg)}
+.hisn-quick-pause{flex:0 0 auto;min-width:52px;min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#231a04;background:linear-gradient(180deg,#f7e3a1,#d9b45c);border:1px solid #ffe9a8;box-shadow:0 5px 0 #8a6d1d,0 10px 20px rgba(0,0,0,.4)}
+.hisn-quick-pause[hidden]{display:none!important}
+.hisn-section-menu{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hisn-section-menu[hidden]{display:none!important}
+.hisn-section-menu .hisn-play-all{grid-column:1/-1;flex:none;min-height:48px}
+.hisn-section-menu .hisn-btn:not(.hisn-play-all){flex:none;min-height:44px}
+.hisn-section-menu .hisn-btn[hidden]{display:none!important}
+.hisn-reader .hisn-progress{height:5px}
+.hisn-reader-status{flex:1 1 100%;font-size:13px;text-align:center}
+.hisn-reader-status:empty{display:none}
+.hisn-card{scroll-margin-bottom:120px}
 </style>
 <script>
 (function(){
@@ -11143,7 +11162,13 @@ function readerButtons(){
      stop=document.getElementById("hisnStopRead"),en=lang()==="en";
  if(play)play.innerHTML=hisnIco("play")+"<span>"+(reader.paused?(en?"Resume":"استئناف القراءة")
    :(reader.playing?(en?"Reading…":"جارٍ القراءة…"):(en?"Play the whole section":"تشغيل القسم كله صوتيًا")))+"</span>";
- if(pause)pause.hidden=!reader.playing||reader.paused;
+ if(pause){pause.hidden=!reader.playing&&!reader.paused;
+  pause.innerHTML=hisnIco(reader.paused?"play":"pause")+"<span>"+
+   (reader.paused?(en?"Resume":"استئناف"):(en?"Pause":"إيقاف مؤقت"))+"</span>";}
+ var qp=document.getElementById("hisnQuickPause");
+ if(qp){qp.hidden=!reader.playing&&!reader.paused;
+  qp.innerHTML=hisnIco(reader.paused?"play":"pause");
+  qp.setAttribute("aria-label",reader.paused?(en?"Resume":"استئناف"):(en?"Pause":"إيقاف مؤقت"));}
  if(stop)stop.hidden=!reader.playing&&!reader.paused;
  ["hisnPrevRead","hisnNextRead"].forEach(function(id){var b=document.getElementById(id);
   if(b)b.hidden=!reader.playing&&!reader.paused;});
@@ -11257,29 +11282,52 @@ function resumeReader(){
  if(!reader.paused)return;
  reader.paused=false;reader.seq++;readerButtons();speakChunk();
 }
-function readerBarHtml(title){
+function readerBarHtml(title){ /* zadSectionDrop147 */
  var en=lang()==="en";
  return '<div class="hisn-reader" role="group" aria-label="'+esc(title)+'">'
+  +'<button type="button" class="hisn-btn hisn-section-toggle" id="hisnSectionToggle" aria-expanded="false" aria-haspopup="true">'+hisnIco("play")+'<span>'+(en?"Play section":"تشغيل القسم")+'</span><span class="hisn-chev" aria-hidden="true">▾</span></button>'
+  +'<button type="button" class="hisn-btn hisn-quick-pause" id="hisnQuickPause" hidden aria-label="'+(en?"Pause":"إيقاف مؤقت")+'">'+hisnIco("pause")+'</button>'
+  +'<div class="hisn-section-menu" id="hisnSectionMenu" hidden>'
   +'<button type="button" class="hisn-btn hisn-play-all" id="hisnPlayAll"></button>'
   +'<button type="button" class="hisn-btn" id="hisnPauseRead" hidden>'+hisnIco("pause")+'<span>'+(en?"Pause":"إيقاف مؤقت")+'</span></button>'
   +'<button type="button" class="hisn-btn" id="hisnStopRead" hidden>'+hisnIco("stop")+'<span>'+(en?"Stop":"إنهاء")+'</span></button>'
   +'<button type="button" class="hisn-btn" id="hisnPrevRead" hidden>'+hisnIco("prev")+'<span>'+(en?"Previous":"الذكر السابق")+'</span></button>'
   +'<button type="button" class="hisn-btn" id="hisnNextRead" hidden>'+hisnIco("next")+'<span>'+(en?"Next":"الذكر التالي")+'</span></button>'
+  +'</div>'
   +'<div class="hisn-progress" aria-hidden="true"><i id="hisnProgressFill"></i></div>'
   +'<span class="hisn-reader-status" id="hisnReaderStatus" aria-live="polite"></span></div>';
 }
-function bindReader(host){
+function closeSectionMenu(){
+ var m=document.getElementById("hisnSectionMenu"),t=document.getElementById("hisnSectionToggle");
+ if(m)m.hidden=true;
+ if(t)t.setAttribute("aria-expanded","false");
+}
+function bindReader(host){ /* zadSectionDrop147 */
  var play=host.querySelector("#hisnPlayAll"),pause=host.querySelector("#hisnPauseRead"),
-     stop=host.querySelector("#hisnStopRead");
+     stop=host.querySelector("#hisnStopRead"),
+     toggle=host.querySelector("#hisnSectionToggle"),
+     menu=host.querySelector("#hisnSectionMenu"),
+     quick=host.querySelector("#hisnQuickPause");
+ if(toggle&&menu)toggle.addEventListener("click",function(){
+  menu.hidden=!menu.hidden;
+  toggle.setAttribute("aria-expanded",menu.hidden?"false":"true");
+ });
  if(play)play.addEventListener("click",function(){
+  closeSectionMenu();
   if(reader.paused)resumeReader();
   else if(!reader.playing)startReader(lastSel.items,lastSel.title,0);
  });
- if(pause)pause.addEventListener("click",pauseReader);
- if(stop)stop.addEventListener("click",function(){stopReader()});
+ if(pause)pause.addEventListener("click",function(){
+  closeSectionMenu();
+  if(reader.paused)resumeReader();else pauseReader();
+ });
+ if(quick)quick.addEventListener("click",function(){
+  if(reader.paused)resumeReader();else pauseReader();
+ });
+ if(stop)stop.addEventListener("click",function(){closeSectionMenu();stopReader()});
  var prev=host.querySelector("#hisnPrevRead"),next=host.querySelector("#hisnNextRead");
- if(prev)prev.addEventListener("click",function(){skipReader(-1)});
- if(next)next.addEventListener("click",function(){skipReader(1)});
+ if(prev)prev.addEventListener("click",function(){closeSectionMenu();skipReader(-1)});
+ if(next)next.addEventListener("click",function(){closeSectionMenu();skipReader(1)});
  readerButtons();highlightCurrent(false);
 }
 
@@ -11446,7 +11494,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.ZAD_HISN={render:render,categories:CATS,partItem:partItem,partItems:partItems,openPart:function(p){var c=CATS.filter(function(x){return x.id===p})[0];if(!c)return;curCat=c.id;query="";curCh=c.ch[0];loadData(function(){render();var h=document.getElementById("hisnApp");if(h)showSelected(h);});},shareText:shareText,shareImage:shareImage,playSection:function(){startReader(lastSel.items,lastSel.title,0)},pauseReader:pauseReader,resumeReader:resumeReader,stopReader:stopReader,cleanForSpeech:cleanForSpeech,shareApp:shareApp,appShareText:appShareText,signature:SIG};
 })();
 </script>
-<!-- ZAD-HISN v1.4.6 END -->
+<!-- ZAD-HISN v1.4.7 END -->
 
 
 </body>
