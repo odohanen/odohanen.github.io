@@ -2325,7 +2325,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.1";
+        var APP_VERSION = "1.4.2";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -10787,7 +10787,8 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
-<!-- ZAD-HISN v1.4.1 START -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- ZAD-HISN v1.4.2 START -->
 <style>
 #hisnApp{margin-top:12px}.hisn-search{width:100%;padding:13px 15px;border-radius:15px;border:1px solid rgba(201,162,39,.55);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700}
 /* v1.3.4 — dhikr text directly under its tab: the 28 tabs are one
@@ -10938,10 +10939,40 @@ function partItem(it,part){
  return o;
 }
 function partTitle(cat,en){return en?cat.en:cat.ar.replace(/^\S+\s/,"")}
+
+/* v1.4.2 zadSplitSurahs142: كل سورة منفردة برقم التكرار بتاعها —
+   combined Ikhlas/Falaq/Nas items split into one card per surah. */
+function splitSurahs(it){
+ var ar=String(it.ar||"");
+ var plain=ar.replace(/[\u064B-\u065F\u0670\u0640]/g,"");
+ if(!(/قل هو الله أحد/.test(plain)&&/قل أعوذ برب الفلق/.test(plain)&&/قل أعوذ برب الناس/.test(plain)))return[it];
+ var names=[["سورة الإخلاص","Surah Al-Ikhlas"],["سورة الفلق","Surah Al-Falaq"],["سورة الناس","Surah An-Nas"]];
+ var map=[],plain2="";
+ for(var k=0;k<ar.length;k++){if(!/[\u064B-\u065F\u0670\u0640]/.test(ar[k])){map.push(k);plain2+=ar[k]}}
+ var segs=[],first=-1,lastEnd=0,pos=0;
+ while(true){var bi=plain2.indexOf("بسم الله الرحمن الرحيم",pos);if(bi<0)break;
+  var start=map[bi],close=ar.indexOf("}",start);if(close<0)break;
+  if(first<0)first=start;segs.push(ar.slice(start,close+1));lastEnd=close+1;pos=bi+10}
+ if(segs.length!==3)return[it];
+ var prefix=ar.slice(0,first).trim(),suffix=ar.slice(lastEnd).trim();
+ var rep=/ثلاث مرات/.test(plain)?3:(it.r||1);
+ return segs.map(function(seg,i){
+  var o={n:it.n+"abcd"[i],baseN:it.n,sub:i,r:rep,ar:seg,en:it.en,tr:it.tr,ref:it.ref,
+         surahAr:names[i][0],surahEn:names[i][1]};
+  if(i===0&&prefix)o.ar=prefix+" "+seg;
+  if(i===2&&suffix)o.ar=seg+" "+suffix;
+  return o;
+ });
+}
+function expandItems(list){ /* [{it,idx}] -> split surahs, same idx */
+ var out=[];
+ list.forEach(function(x){splitSurahs(x.it).forEach(function(s){out.push({it:s,idx:x.idx})})});
+ return out;
+}
 function partItems(ch,part){
  var out=[];
  ch.items.forEach(function(it,i){var d=partItem(it,part);if(d)out.push({it:d,idx:i})});
- return out;
+ return expandItems(out); /* zadSplitSurahs142 */
 }
 function itemText(ch,it){
  var en=lang()==="en";
@@ -10967,7 +10998,7 @@ function hisnIco(name){
 function cardHtml(ch,it,idx,part){
  var en=lang()==="en",key=ch.n+":"+it.n,ckey=part?key+":"+part:key,fav=favs.indexOf(key)>-1;
  if(left[ckey]===undefined)left[ckey]=it.r;
- return '<article class="hisn-card'+(left[ckey]<=0?" done":"")+'" data-key="'+key+'" data-ckey="'+ckey+'" data-part="'+(part||"")+'" data-ch="'+ch.n+'" data-i="'+idx+'">'
+ return '<article class="hisn-card'+(left[ckey]<=0?" done":"")+'" data-key="'+key+'" data-ckey="'+ckey+'" data-part="'+(part||"")+'" data-ch="'+ch.n+'" data-i="'+idx+'" data-sub="'+(it.sub===undefined?"":it.sub)+'">'
  +'<div class="hisn-ref">'+(en?"Hisn al-Muslim":"حصن المسلم")+" • "+esc(part?(en?(part==="morning"?"Morning Adhkar":"Evening Adhkar"):(part==="morning"?"أذكار الصباح":"أذكار المساء")):(en?ch.en:ch.ar))+" • "+it.n+'</div>'
  +'<p class="hisn-ar" dir="rtl">'+esc(it.ar)+'</p>'
  +'<button type="button" class="bi-toggle hisn-tr-toggle" aria-expanded="false">'+hisnIco("globe")+'<span>'+(en?"Show English & reference":"إظهار الإنجليزي والتخريج")+'</span></button><div class="bi-translation" hidden>'
@@ -10983,7 +11014,7 @@ function cardHtml(ch,it,idx,part){
 }
 function bindCards(host){
  host.querySelectorAll(".hisn-card").forEach(function(card){
-  var ch=chapter(+card.dataset.ch),part=card.dataset.part||null,it=partItem(ch.items[+card.dataset.i],part)||ch.items[+card.dataset.i],key=card.dataset.key,ckey=card.dataset.ckey||key;
+  var ch=chapter(+card.dataset.ch),part=card.dataset.part||null,_base=partItem(ch.items[+card.dataset.i],part)||ch.items[+card.dataset.i],it=(card.dataset.sub===""||card.dataset.sub===undefined)?_base:(splitSurahs(_base)[+card.dataset.sub]||_base),key=card.dataset.key,ckey=card.dataset.ckey||key;
   function count(){
    if(left[ckey]<=0)return;left[ckey]--;if(navigator.vibrate)navigator.vibrate(14);
    var btn=card.querySelector(".hisn-count"),en=lang()==="en";
@@ -11011,7 +11042,7 @@ function favHtml(){
  if(!favs.length)return "";
  var en=lang()==="en",html='<h3>📌 '+(en?"Pinned favorites":"المفضلة المثبتة")+'</h3>';
  favs.forEach(function(key){var p=key.split(":"),ch=chapter(+p[0]);if(!ch)return;
-  var idx=ch.items.findIndex(function(x){return String(x.n)===p[1]});if(idx>-1)html+=cardHtml(ch,ch.items[idx],idx);});
+  var idx=ch.items.findIndex(function(x){return String(x.n)===p[1]});if(idx>-1)splitSurahs(ch.items[idx]).forEach(function(s){html+=cardHtml(ch,s,idx)});});
  return html;
 }
 function showSelected(host){
@@ -11084,6 +11115,7 @@ function readerStatus(){
  var it=reader.items[reader.i];
  el.textContent=(reader.paused?(en?"⏸ Paused — ":"⏸ إيقاف مؤقت — "):"🔊 ")
   +(en?"Dhikr ":"الذكر ")+(reader.i+1)+(en?" of ":" من ")+reader.items.length
+  +(it&&it.it.surahAr?" • "+(en?it.it.surahEn:it.it.surahAr):"")
   +(it&&it.it.r>1?((en?" • repetition ":" • مرة ")+(reader.rep+1)+"/"+it.it.r):"")
   +" — "+reader.title;
 }
@@ -11233,7 +11265,7 @@ function render(){
   chapters().forEach(function(ch){ch.items.forEach(function(it,i){
    if(norm(ch.ar+" "+ch.en+" "+it.ar+" "+it.en+" "+it.tr).indexOf(q)>-1)found.push([ch,it,i]);});});
   results='<h3>'+(en?"Search results":"نتائج البحث")+" ("+found.length+")</h3>"
-   +(found.length?found.slice(0,80).map(function(x){return cardHtml(x[0],x[1],x[2])}).join(""):'<p class="hisn-empty">'+(en?"No results":"لا نتائج")+"</p>");
+   +(found.length?found.slice(0,80).map(function(x){return splitSurahs(x[1]).map(function(s){return cardHtml(x[0],s,x[2])}).join("")}).join(""):'<p class="hisn-empty">'+(en?"No results":"لا نتائج")+"</p>");
  }
  var ch=chapter(curCh)||list[0];
  var part=cat.part||null;
@@ -11383,7 +11415,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.ZAD_HISN={render:render,categories:CATS,partItem:partItem,partItems:partItems,openPart:function(p){var c=CATS.filter(function(x){return x.id===p})[0];if(!c)return;curCat=c.id;query="";curCh=c.ch[0];loadData(function(){render();var h=document.getElementById("hisnApp");if(h)showSelected(h);});},shareText:shareText,shareImage:shareImage,playSection:function(){startReader(lastSel.items,lastSel.title,0)},pauseReader:pauseReader,resumeReader:resumeReader,stopReader:stopReader,cleanForSpeech:cleanForSpeech,shareApp:shareApp,appShareText:appShareText,signature:SIG};
 })();
 </script>
-<!-- ZAD-HISN v1.4.1 END -->
+<!-- ZAD-HISN v1.4.2 END -->
 
 
 </body>
