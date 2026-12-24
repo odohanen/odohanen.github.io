@@ -2056,7 +2056,7 @@
       <!-- ================= LISTENING (v1.1.27): Egyptian reciters, mp3quran.net ================= -->
       <section class="tab-page" id="page-listen">
         <h2 class="sec-title" data-i18n>🎧 الاستماع للقرآن الكريم</h2>
-        <p class="sec-sub" data-i18n>بأصوات مشايخ مصر — اختر القارئ ثم السورة، واسمع بالنت أو نزّل السورة واسمعها من غير نت.</p>
+        <p class="sec-sub" data-i18n>التلاوة الافتراضية بصوت مشاري راشد العفاسي، وبأصوات مشايخ مصر كمان — اختر القارئ ثم السورة، واسمع بالنت أو نزّل السورة واسمعها من غير نت.</p>
         <div class="sel-reader">
           <p class="sr-lbl" data-i18n>الشيخ المختار</p>
           <p class="sr-name" id="selReaderName"></p>
@@ -2325,7 +2325,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.3.9";
+        var APP_VERSION = "1.4.0";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -2402,7 +2402,7 @@
           "المصدر: إذاعة القرآن الكريم mp3quran.net — البث والتنزيل بجودة 64k الخفيفة، وتوقيتات الآيات لتعلّمها من نفس المصدر، وآيات المصحف المعلّم آيةً آيةً من everyayah.com. السور المنزّلة بتتحفظ داخل التطبيق على جهازك بس.": "Source: mp3quran.net — streaming and downloads in light 64k quality, ayah timings for learning from the same source, and the teaching mushaf ayah by ayah from everyayah.com. Downloaded surahs are stored inside the app on your device only.",
           "الخروج إلى الرئيسية": "Exit to home", "الرئيسية": "Home",
           "🎧 الاستماع للقرآن الكريم": "🎧 Listen to the Holy Quran",
-          "بأصوات مشايخ مصر — اختر القارئ ثم السورة، واسمع بالنت أو نزّل السورة واسمعها من غير نت.": "Voices of Egypt's reciters — pick a reciter then a surah; stream online or download and listen offline.",
+          "التلاوة الافتراضية بصوت مشاري راشد العفاسي، وبأصوات مشايخ مصر كمان — اختر القارئ ثم السورة، واسمع بالنت أو نزّل السورة واسمعها من غير نت.": "Voices of Egypt's reciters — pick a reciter then a surah; stream online or download and listen offline.",
           "⏮ السورة السابقة": "⏮ Previous surah", "السورة التالية ⏭": "Next surah ⏭",
           "⏪ ١٠ ثوانٍ": "⏪ 10 seconds", "١٠ ثوانٍ ⏩": "10 seconds ⏩", "▶️ تشغيل": "▶️ Play",
           "⬇ تنزيل السورة من غير نت": "⬇ Download surah for offline",
@@ -9047,6 +9047,9 @@
            is marked clearly; every other entry is murattal. */
         var SURA_NAMES = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","ابراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبإ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الانسان","المرسلات","النبإ","النازعات","عبس","التكوير","الإنفطار","المطففين","الإنشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
         var READERS = [
+          { id: "alafasy", name: "مشاري راشد العفاسي", kind: "مرتّل ⭐",
+            desc: "تلاوة مرتلة مضبوطة المخارج بصوت الشيخ مشاري راشد العفاسي — تسجيلات حقيقية من mp3quran.net، وهي الصوت الافتراضي.",
+            code: "mishary-alafasy/r1", base: "https://server8.mp3quran.net/afs/" },
           { id: "minshawi-muallim", name: "محمد صديق المنشاوي", kind: "المصحف المعلّم ⭐", star: true,
             desc: "المصحف المعلّم الحقيقي — الشيخ يقرأ والأطفال يردّدون خلفه، مثالي للحفظ والتلقين.",
             code: "muhammad-minshawi/r3", base: "https://server10.mp3quran.net/minsh/Almusshaf-Al-Mo-lim/" },
@@ -9111,7 +9114,8 @@
           return (hh ? hh + ":" + pad2(mm) : mm) + ":" + pad2(ss);
         }
         function fmtMB(bytes) { return (bytes / 1048576).toFixed(1) + " MB"; }
-        var listenState = { reader: readerById(store.get("listenReader", "minshawi-muallim")), surah: 0, blobUrl: null, speed: 1, inited: false };
+        if (!store.get("zadAlafasyDefault140", false)) { store.set("listenReader", "alafasy"); store.set("zadAlafasyDefault140", true); }
+        var listenState = { reader: readerById(store.get("listenReader", "alafasy")), surah: 0, blobUrl: null, speed: 1, inited: false };
         function listenStatus(msg) { var el = $("listenStatus"); if (el) el.textContent = msg || ""; }
         /* v1.1.36: searchable surah dropdown in the player. Search is
            forgiving: hamza/alef forms, teh marbuta, alef maksura,
@@ -10774,7 +10778,15 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
-<!-- ZAD-HISN v1.3.9 START -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- ZAD-HISN v1.4.0 START -->
 <style>
 #hisnApp{margin-top:12px}.hisn-search{width:100%;padding:13px 15px;border-radius:15px;border:1px solid rgba(201,162,39,.55);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700}
 /* v1.3.4 — dhikr text directly under its tab: the 28 tabs are one
@@ -10802,20 +10814,23 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 .hisn-tools .hisn-count{color:#231a04;background:linear-gradient(180deg,#f7e3a1,#d9b45c);box-shadow:0 5px 0 #8a6d1d,0 10px 20px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.7)}
 .hisn-tools .hisn-fav.on{background:linear-gradient(180deg,#f7e3a1,#c9a227);color:#231a04}
 .hisn-tr-toggle{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:11px;border-radius:15px;font-size:15px;font-weight:900;border:1px solid rgba(201,162,39,.6);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));color:inherit;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.55),0 10px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
-.hisn-ico{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;transform:perspective(120px) rotateX(8deg);box-shadow:0 3px 0 rgba(0,0,0,.5),0 5px 10px rgba(0,0,0,.35),inset 0 1px 2px rgba(255,255,255,.65),inset 0 -3px 5px rgba(0,0,0,.35)}
-.hisn-ico svg{width:15px;height:15px;fill:none;stroke:#231a04;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
-.hisn-ico.play{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
-.hisn-ico.play svg{fill:#231a04;stroke:none}
-.hisn-ico.check{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
+.hisn-ico{background:linear-gradient(145deg,#2a2a2a,#000 60%,#111);border:1px solid rgba(217,180,92,.75);flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;transform:perspective(120px) rotateX(8deg);box-shadow:0 3px 0 rgba(0,0,0,.5),0 5px 10px rgba(0,0,0,.35),inset 0 1px 2px rgba(255,255,255,.65),inset 0 -3px 5px rgba(0,0,0,.35)}
+.hisn-ico svg{width:15px;height:15px;fill:none;stroke:#d9b45c;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.hisn-ico.play{background:linear-gradient(145deg,#2a2a2a,#000 60%,#111);border:1px solid rgba(217,180,92,.75)}
+.hisn-ico.play svg{fill:#d9b45c;stroke:none}
+.hisn-ico.check{background:linear-gradient(145deg,#2a2a2a,#000 60%,#111);border:1px solid rgba(217,180,92,.75)}
 .hisn-ico.check svg{stroke:#231a04}
-.hisn-ico.pin{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
-.hisn-ico.share-t{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
-.hisn-ico.share-i{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
-.hisn-ico.globe{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
-.hisn-ico.pause{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
-.hisn-ico.stop{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
-.hisn-ico.skip,.hisn-ico.prev,.hisn-ico.next{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
-.hisn-ico.skip svg,.hisn-ico.prev svg,.hisn-ico.next svg{fill:#231a04}
+.hisn-ico.pin{background:linear-gradient(145deg,#2a2a2a,#000 60%,#111);border:1px solid rgba(217,180,92,.75)}
+.hisn-ico.share-t{background:linear-gradient(145deg,#2a2a2a,#000 60%,#111);border:1px solid rgba(217,180,92,.75)}
+.hisn-ico.share-i{background:linear-gradient(145deg,#2a2a2a,#000 60%,#111);border:1px solid rgba(217,180,92,.75)}
+.hisn-ico.globe{background:linear-gradient(145deg,#2a2a2a,#000 60%,#111);border:1px solid rgba(217,180,92,.75)}
+.hisn-ico.pause{background:linear-gradient(145deg,#2a2a2a,#000 60%,#111);border:1px solid rgba(217,180,92,.75)}
+.hisn-ico.stop{background:linear-gradient(145deg,#2a2a2a,#000 60%,#111);border:1px solid rgba(217,180,92,.75)}
+.hisn-ico.skip,.hisn-ico.prev,.hisn-ico.next{background:linear-gradient(145deg,#2a2a2a,#000 60%,#111);border:1px solid rgba(217,180,92,.75)}
+.hisn-ico.skip svg,.hisn-ico.prev svg,.hisn-ico.next svg{fill:#d9b45c}
+.hisn-ico{position:relative;overflow:hidden;box-shadow:0 4px 0 #000,0 7px 14px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,233,168,.55),inset 0 -4px 6px rgba(0,0,0,.9)}
+.hisn-ico::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,233,168,.38),rgba(255,255,255,0) 45%,rgba(0,0,0,.55));pointer-events:none}
+.hisn-ico svg{position:relative;z-index:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 0 3px rgba(217,180,92,.45))}
 @media(max-width:430px){.hisn-tools .hisn-btn{font-size:14.5px;gap:7px;min-height:48px}.hisn-ico{width:24px;height:24px;border-radius:8px}.hisn-ico svg{width:14px;height:14px}.hisn-play-all{font-size:16.5px;min-height:50px}.hisn-tools .hisn-read-from{font-size:16px;min-height:52px}}
 </style>
 <script>
@@ -11014,19 +11029,52 @@ var reader={items:[],i:0,rep:0,chunks:[],ci:0,playing:false,paused:false,seq:0,t
 var lastSel={items:[],title:"",ch:null,part:null};
 function cleanForSpeech(t){
  return String(t||"")
-  .replace(/\([^)]*\)/g," ")            /* (ثلاث مرات) etc: instructions, not spoken */
+  .replace(/\((?![^)]*(?:أعوذ|بسم الله))[^)]*\)/g," ")
   .replace(/\[[^\]]*\]/g," ")
-  .replace(/[﴿﴾«»*]/g," ")
+  .replace(/[\u0640]/g,"")               /* tatweel: never spoken, can distort TTS */
+  .replace(/[﴿﴾«»*{}]/g," ")
   .replace(/\s+/g," ").trim();
 }
-function speechChunks(t){
- var parts=t.split(/(?<=[.،؛؟!])\s+/),out=[],cur="";
- parts.forEach(function(p){
-  if((cur+" "+p).length>170&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p;
- });
- if(cur)out.push(cur);
- return out.length?out:[t];
+/* STRICT: Quranic text is NEVER spoken by TTS (makharij/tashkeel must be
+   exact). Known Quran segments inside adhkar play Mishary Rashid
+   Alafasy's real per-ayah recordings (everyayah.com Alafasy_128kbps,
+   verified); unmapped bracketed Quran is skipped, never machine-read. */
+function quranAyahUrls(seg){
+ var s=seg.replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
+ var base="https://everyayah.com/data/Alafasy_128kbps/";
+ function u(n){return base+n+".mp3"}
+ if(/الحي القيوم/.test(s))return[u("002255")];
+ if(/امن الرسول|آمن الرسول|ءامن الرسول/.test(s))return[u("002285"),u("002286")];
+ if(/قل هو الله احد/.test(s))return[u("112001"),u("112002"),u("112003"),u("112004")];
+ if(/قل اعوذ برب الفلق/.test(s))return[u("113001"),u("113002"),u("113003"),u("113004"),u("113005")];
+ if(/قل اعوذ برب الناس/.test(s))return[u("114001"),u("114002"),u("114003"),u("114004"),u("114005"),u("114006")];
+ if(/سبحان الذي سخر/.test(s))return[u("043013"),u("043014")];
+ if(/فتبارك الله احسن الخالقين/.test(s))return[u("023014")];
+ if(/ربنا اتنا في الدنيا/.test(s))return[u("002201")];
+ if(/ان الصفا والمروة/.test(s))return[u("002158")];
+ return null;
 }
+function speechChunks(raw){
+ var t=String(raw||""),out=[];
+ var tokens=t.split(/(﴿[^﴾]*﴾|\{[^}]*\}|\(\([^)]*\)\))/g);
+ tokens.forEach(function(tok){
+  if(!tok)return;
+  if(/^[﴿{]/.test(tok)||/^\(\(/.test(tok)){
+   var urls=quranAyahUrls(tok);
+   if(urls)urls.forEach(function(x){out.push({a:x})});
+   return; /* unmapped Quran: skip, never TTS */
+  }
+  var clean=cleanForSpeech(tok);
+  if(!clean)return;
+  var parts=clean.split(/(?<=[.،؛؟!])\s+/),cur="";
+  parts.forEach(function(p){
+   if((cur+" "+p).length>110&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p;
+  });
+  if(cur)out.push(cur);
+ });
+ return out.length?out:[cleanForSpeech(t)];
+}
+var zadQuranAudio=null;
 function readerStatus(){
  var el=document.getElementById("hisnReaderStatus");if(!el)return;
  var en=lang()==="en";
@@ -11059,6 +11107,7 @@ function highlightCurrent(scroll){
   if(scroll)card.scrollIntoView({behavior:"smooth",block:"center"});}
 }
 function stopSpeechOnly(){
+ try{if(zadQuranAudio){zadQuranAudio.pause();zadQuranAudio.removeAttribute("src");zadQuranAudio.load()}}catch(e){}
  try{if(window.Android&&Android.stopDhikr)Android.stopDhikr()}catch(e){}
  try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
 }
@@ -11073,15 +11122,27 @@ function speakChunk(){
  if(!entry){stopReader(lang()==="en"?"✓ Finished — may Allah accept it.":"✓ خلصت قراءة القسم — تقبل الله منك.");return}
  reader.ckey=entry.ckey;
  highlightCurrent(reader.ci===0&&reader.rep===0);readerButtons();
- var text=reader.chunks[reader.ci],id="z"+reader.seq+"-"+reader.i+"-"+reader.rep+"-"+reader.ci;
+ var chunk=reader.chunks[reader.ci],id="z"+reader.seq+"-"+reader.i+"-"+reader.rep+"-"+reader.ci;
  reader.curId=id;
+ if(chunk&&chunk.a){ /* real Alafasy ayah recording */
+  try{
+   if(!zadQuranAudio)zadQuranAudio=new Audio();
+   zadQuranAudio.src=chunk.a;
+   zadQuranAudio.onended=function(){window.__zadDhikrDone(id,true)};
+   zadQuranAudio.onerror=function(){window.__zadDhikrDone(id,false)};
+   zadQuranAudio.play().catch(function(){window.__zadDhikrDone(id,false)});
+  }catch(e){window.__zadDhikrDone(id,false)}
+  return;
+ }
+ var text=chunk;
  try{
   if(window.Android&&typeof Android.speakDhikr==="function"&&Android.speakDhikr(text,id))return;
  }catch(e){}
  if(window.speechSynthesis){
   var u=new SpeechSynthesisUtterance(text);
-  u.lang="ar-SA";u.rate=0.82;u.pitch=0.95;
+  u.lang="ar-SA";u.rate=0.74;u.pitch=0.9; /* tarteel pace */
   var vs=speechSynthesis.getVoices().filter(function(v){return /^ar/i.test(v.lang)});
+  vs.sort(function(a,b){return (/ar[-_]SA/i.test(b.lang)?1:0)-(/ar[-_]SA/i.test(a.lang)?1:0)});
   if(vs.length)u.voice=vs[0];
   u.onend=function(){window.__zadDhikrDone(id,true)};
   u.onerror=function(){window.__zadDhikrDone(id,false)};
@@ -11094,16 +11155,16 @@ function speakChunk(){
 window.__zadDhikrDone=function(id,ok){
  if(id!==reader.curId||!reader.playing||reader.paused)return;
  reader.ci++;
- if(reader.ci<reader.chunks.length){speakChunk();return}
+ if(reader.ci<reader.chunks.length){setTimeout(speakChunk,500);return}
  reader.ci=0;reader.rep++;
  var entry=reader.items[reader.i];
  if(entry&&reader.rep<(entry.it.r||1)){
-  reader.chunks=speechChunks(cleanForSpeech(entry.it.ar));speakChunk();return;
+  reader.chunks=speechChunks(entry.it.ar);setTimeout(speakChunk,800);return;
  }
  reader.rep=0;reader.i++;
  var next=reader.items[reader.i];
- if(next)reader.chunks=speechChunks(cleanForSpeech(next.it.ar));
- setTimeout(speakChunk,350);
+ if(next)reader.chunks=speechChunks(next.it.ar);
+ setTimeout(speakChunk,900);
 };
 function startReader(items,title,fromIdx){
  stopReader();
@@ -11111,7 +11172,7 @@ function startReader(items,title,fromIdx){
  reader.playing=true;reader.paused=false;reader.seq++;
  var entry=reader.items[reader.i];
  if(!entry){stopReader();return}
- reader.chunks=speechChunks(cleanForSpeech(entry.it.ar));
+ reader.chunks=speechChunks(entry.it.ar);
  readerButtons();speakChunk();
 }
 function skipReader(dir){
@@ -11120,7 +11181,7 @@ function skipReader(dir){
  if(n<0)n=0;
  if(n>=reader.items.length){stopReader(lang()==="en"?"✓ Finished — may Allah accept it.":"✓ خلصت قراءة القسم — تقبل الله منك.");return}
  stopSpeechOnly();reader.seq++;reader.i=n;reader.rep=0;reader.ci=0;
- reader.chunks=speechChunks(cleanForSpeech(reader.items[n].it.ar));
+ reader.chunks=speechChunks(reader.items[n].it.ar);
  reader.paused=false;reader.playing=true;readerButtons();speakChunk();
 }
 function pauseReader(){
@@ -11134,6 +11195,8 @@ function resumeReader(){
 function readerBarHtml(title){
  var en=lang()==="en";
  return '<div class="hisn-reader" role="group" aria-label="'+esc(title)+'">'
+  +'<p class="hisn-voice-note">'+(en?"Quran recitation: Mishary Rashid Alafasy (real recordings, mp3quran.net). Adhkar: calm tarteel-style Arabic voice from your device — not an imitation of any sheikh."
+    :"تلاوة القرآن بصوت مشاري راشد العفاسي (تسجيلات حقيقية من mp3quran.net)، وقراءة الأذكار بصوت عربي فصيح هادئ بأسلوب الترتيل من جهازك — مش تقليد لصوت شيخ.")+'</p>'
   +'<button type="button" class="hisn-btn hisn-play-all" id="hisnPlayAll"></button>'
   +'<button type="button" class="hisn-btn" id="hisnPauseRead" hidden>'+hisnIco("pause")+'<span>'+(en?"Pause":"إيقاف مؤقت")+'</span></button>'
   +'<button type="button" class="hisn-btn" id="hisnStopRead" hidden>'+hisnIco("stop")+'<span>'+(en?"Stop":"إنهاء")+'</span></button>'
@@ -11318,7 +11381,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.ZAD_HISN={render:render,categories:CATS,partItem:partItem,partItems:partItems,openPart:function(p){var c=CATS.filter(function(x){return x.id===p})[0];if(!c)return;curCat=c.id;query="";curCh=c.ch[0];loadData(function(){render();var h=document.getElementById("hisnApp");if(h)showSelected(h);});},shareText:shareText,shareImage:shareImage,playSection:function(){startReader(lastSel.items,lastSel.title,0)},pauseReader:pauseReader,resumeReader:resumeReader,stopReader:stopReader,cleanForSpeech:cleanForSpeech,shareApp:shareApp,appShareText:appShareText,signature:SIG};
 })();
 </script>
-<!-- ZAD-HISN v1.3.9 END -->
+<!-- ZAD-HISN v1.4.0 END -->
 
 
 </body>
