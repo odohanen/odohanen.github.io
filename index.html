@@ -2325,7 +2325,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.0";
+        var APP_VERSION = "1.4.1";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -10786,7 +10786,8 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
-<!-- ZAD-HISN v1.4.0 START -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- ZAD-HISN v1.4.1 START -->
 <style>
 #hisnApp{margin-top:12px}.hisn-search{width:100%;padding:13px 15px;border-radius:15px;border:1px solid rgba(201,162,39,.55);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700}
 /* v1.3.4 — dhikr text directly under its tab: the 28 tabs are one
@@ -11056,9 +11057,10 @@ function quranAyahUrls(seg){
 }
 function speechChunks(raw){
  var t=String(raw||""),out=[];
- var tokens=t.split(/(﴿[^﴾]*﴾|\{[^}]*\}|\(\([^)]*\)\))/g);
+ var tokens=t.split(/(﴿[^﴾]*﴾|\{[^}]*\}|\(\([^)]*\)\)|بِسْمِ\s+اللَّهِ\s+الرَّحْمَٰنِ\s+الرَّحِيمِ|بسم الله الرحمن الرحيم)/g);
  tokens.forEach(function(tok){
   if(!tok)return;
+  if(/بسم الله الرحمن الرحيم/.test(tok.replace(/[\u064B-\u065F\u0670]/g,""))){out.push({a:"https://everyayah.com/data/Alafasy_128kbps/001001.mp3",basmala:true});return}
   if(/^[﴿{]/.test(tok)||/^\(\(/.test(tok)){
    var urls=quranAyahUrls(tok);
    if(urls)urls.forEach(function(x){out.push({a:x})});
@@ -11068,7 +11070,7 @@ function speechChunks(raw){
   if(!clean)return;
   var parts=clean.split(/(?<=[.،؛؟!])\s+/),cur="";
   parts.forEach(function(p){
-   if((cur+" "+p).length>110&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p;
+   if((cur+" "+p).length>80&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p;
   });
   if(cur)out.push(cur);
  });
@@ -11140,10 +11142,10 @@ function speakChunk(){
  }catch(e){}
  if(window.speechSynthesis){
   var u=new SpeechSynthesisUtterance(text);
-  u.lang="ar-SA";u.rate=0.74;u.pitch=0.9; /* tarteel pace */
+  u.lang="ar-EG";u.rate=0.68;u.pitch=1.06; /* different adhkar voice, tarteel pace */
   var vs=speechSynthesis.getVoices().filter(function(v){return /^ar/i.test(v.lang)});
-  vs.sort(function(a,b){return (/ar[-_]SA/i.test(b.lang)?1:0)-(/ar[-_]SA/i.test(a.lang)?1:0)});
-  if(vs.length)u.voice=vs[0];
+  vs.sort(function(a,b){return (/ar[-_]EG/i.test(b.lang)?1:0)-(/ar[-_]EG/i.test(a.lang)?1:0)});
+  if(vs.length)u.voice=(/ar[-_]EG/i.test(vs[0].lang)||vs.length===1)?vs[0]:vs[vs.length-1]; /* not the old ar-SA voice */
   u.onend=function(){window.__zadDhikrDone(id,true)};
   u.onerror=function(){window.__zadDhikrDone(id,false)};
   speechSynthesis.speak(u);
@@ -11155,16 +11157,16 @@ function speakChunk(){
 window.__zadDhikrDone=function(id,ok){
  if(id!==reader.curId||!reader.playing||reader.paused)return;
  reader.ci++;
- if(reader.ci<reader.chunks.length){setTimeout(speakChunk,500);return}
+ if(reader.ci<reader.chunks.length){setTimeout(speakChunk,900);return} /* clear silence between sentences */
  reader.ci=0;reader.rep++;
  var entry=reader.items[reader.i];
  if(entry&&reader.rep<(entry.it.r||1)){
-  reader.chunks=speechChunks(entry.it.ar);setTimeout(speakChunk,800);return;
+  reader.chunks=speechChunks(entry.it.ar);setTimeout(speakChunk,1400);return; /* clear silence between repetitions */
  }
  reader.rep=0;reader.i++;
  var next=reader.items[reader.i];
  if(next)reader.chunks=speechChunks(next.it.ar);
- setTimeout(speakChunk,900);
+ setTimeout(speakChunk,2000); /* clear silence between adhkar */
 };
 function startReader(items,title,fromIdx){
  stopReader();
@@ -11172,7 +11174,7 @@ function startReader(items,title,fromIdx){
  reader.playing=true;reader.paused=false;reader.seq++;
  var entry=reader.items[reader.i];
  if(!entry){stopReader();return}
- reader.chunks=speechChunks(entry.it.ar);
+ reader.chunks=[{a:"https://everyayah.com/data/Alafasy_128kbps/001001.mp3",basmala:true}].concat(speechChunks(entry.it.ar)); /* zadBasmala141: basmala in Mishary Alafasy real voice */
  readerButtons();speakChunk();
 }
 function skipReader(dir){
@@ -11195,8 +11197,8 @@ function resumeReader(){
 function readerBarHtml(title){
  var en=lang()==="en";
  return '<div class="hisn-reader" role="group" aria-label="'+esc(title)+'">'
-  +'<p class="hisn-voice-note">'+(en?"Quran recitation: Mishary Rashid Alafasy (real recordings, mp3quran.net). Adhkar: calm tarteel-style Arabic voice from your device — not an imitation of any sheikh."
-    :"تلاوة القرآن بصوت مشاري راشد العفاسي (تسجيلات حقيقية من mp3quran.net)، وقراءة الأذكار بصوت عربي فصيح هادئ بأسلوب الترتيل من جهازك — مش تقليد لصوت شيخ.")+'</p>'
+  +'<p class="hisn-voice-note">'+(en?"Basmala and Quran recitation: Mishary Rashid Alafasy (real recordings). Adhkar: a different calm Arabic voice with clear pauses between sentences, repetitions and adhkar — not an imitation of any sheikh."
+    :"البسملة وتلاوة القرآن بصوت مشاري راشد العفاسي (تسجيلات حقيقية)، وقراءة الأذكار بصوت عربي آخر مختلف هادئ بأسلوب الترتيل مع سكوت واضح بين الجمل والتكرارات والأذكار — مش تقليد لصوت شيخ.")+'</p>'
   +'<button type="button" class="hisn-btn hisn-play-all" id="hisnPlayAll"></button>'
   +'<button type="button" class="hisn-btn" id="hisnPauseRead" hidden>'+hisnIco("pause")+'<span>'+(en?"Pause":"إيقاف مؤقت")+'</span></button>'
   +'<button type="button" class="hisn-btn" id="hisnStopRead" hidden>'+hisnIco("stop")+'<span>'+(en?"Stop":"إنهاء")+'</span></button>'
@@ -11381,7 +11383,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.ZAD_HISN={render:render,categories:CATS,partItem:partItem,partItems:partItems,openPart:function(p){var c=CATS.filter(function(x){return x.id===p})[0];if(!c)return;curCat=c.id;query="";curCh=c.ch[0];loadData(function(){render();var h=document.getElementById("hisnApp");if(h)showSelected(h);});},shareText:shareText,shareImage:shareImage,playSection:function(){startReader(lastSel.items,lastSel.title,0)},pauseReader:pauseReader,resumeReader:resumeReader,stopReader:stopReader,cleanForSpeech:cleanForSpeech,shareApp:shareApp,appShareText:appShareText,signature:SIG};
 })();
 </script>
-<!-- ZAD-HISN v1.4.0 END -->
+<!-- ZAD-HISN v1.4.1 END -->
 
 
 </body>
