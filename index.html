@@ -2325,7 +2325,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.3.8";
+        var APP_VERSION = "1.3.9";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -10773,7 +10773,8 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
 <!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
-<!-- ZAD-HISN v1.3.8 START -->
+<!-- Copyright © 2026 Zad Al-Mumin — Created & Owned by Tamer Elghamrawi. All rights reserved. -->
+<!-- ZAD-HISN v1.3.9 START -->
 <style>
 #hisnApp{margin-top:12px}.hisn-search{width:100%;padding:13px 15px;border-radius:15px;border:1px solid rgba(201,162,39,.55);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700}
 /* v1.3.4 — dhikr text directly under its tab: the 28 tabs are one
@@ -10789,33 +10790,33 @@ window.ZAD_BI={shareCard:shareCard,playAyah:playAyah,fetchSurahEn:fetchSurahEn,
 .zad-share-app{display:block;width:100%;margin:18px 0 10px;padding:15px 18px;border:1px solid #c9a227;border-radius:16px;background:linear-gradient(180deg,#f3d98b,#d9b45c);color:#231a04;font:inherit;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(201,162,39,.22)}.zad-share-app:active{transform:translateY(1px)}.zad-share-status{min-height:22px;text-align:center;font-size:13px;opacity:.85;margin:2px 0 8px}.zad-copyright{text-align:center;font-size:12.5px;opacity:.72;line-height:1.8;margin:26px 8px 8px}.zad-about{margin-top:14px;border:1px solid rgba(201,162,39,.45);border-radius:16px;padding:15px;line-height:1.9}
 .hisn-reader{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;padding:12px;border:1px solid rgba(201,162,39,.55);border-radius:16px;background:rgba(201,162,39,.08)}.hisn-play-all{background:linear-gradient(180deg,#f3d98b,#d9b45c);color:#231a04;font-size:16px;padding:12px 18px}.hisn-reader-status{font-weight:800;opacity:.9}.hisn-progress{flex:1 1 100%;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.hisn-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a227,#f3d98b);transition:width .4s}.hisn-card.reading{border-color:#f3d98b;box-shadow:0 0 0 2px rgba(243,217,139,.55),0 0 22px rgba(201,162,39,.35);background:rgba(201,162,39,.12)}@media(max-width:430px){.hisn-ar{font-size:21px}.hisn-cat{padding:10px 13px}}
 
-/* v1.3.8 — modern 3D action icons + always-visible play buttons */
+/* v1.3.9 — proportionate smaller 3D icons in official Zad gold/dark */
 .hisn-reader{position:sticky;top:64px;z-index:5;background:rgba(10,16,10,.96);backdrop-filter:blur(8px);box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(243,217,139,.35)}
-.hisn-play-all{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:60px;border-radius:18px;font-size:19px;border:1px solid #ffe9a8;box-shadow:0 6px 0 #8a6d1d,0 14px 26px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 6px rgba(120,85,0,.45)}
+.hisn-play-all{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;border-radius:16px;font-size:17px;border:1px solid #ffe9a8;box-shadow:0 6px 0 #8a6d1d,0 14px 26px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 6px rgba(120,85,0,.45)}
 .hisn-play-all:active{transform:translateY(3px);box-shadow:0 3px 0 #8a6d1d,0 8px 16px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.75)}
-.hisn-reader .hisn-btn:not(.hisn-play-all){flex:1 1 40%;min-height:50px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px}
-.hisn-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.hisn-tools .hisn-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:8px 10px;border-radius:17px;font-size:16px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));box-shadow:0 5px 0 rgba(0,0,0,.55),0 10px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
+.hisn-reader .hisn-btn:not(.hisn-play-all){flex:1 1 40%;min-height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px}
+.hisn-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.hisn-tools .hisn-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:7px 9px;border-radius:15px;font-size:15px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));box-shadow:0 5px 0 rgba(0,0,0,.55),0 10px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
 .hisn-tools .hisn-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.55),0 6px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
-.hisn-tools .hisn-read-from{grid-column:1/-1;min-height:64px;font-size:19px;color:#231a04;background:linear-gradient(180deg,#ffe9a8,#e8c96a 55%,#c9a227);border-color:#ffe9a8;box-shadow:0 6px 0 #8a6d1d,0 14px 26px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.8),inset 0 -3px 6px rgba(120,85,0,.45)}
+.hisn-tools .hisn-read-from{grid-column:1/-1;min-height:54px;font-size:17px;color:#231a04;background:linear-gradient(180deg,#ffe9a8,#e8c96a 55%,#c9a227);border-color:#ffe9a8;box-shadow:0 6px 0 #8a6d1d,0 14px 26px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.8),inset 0 -3px 6px rgba(120,85,0,.45)}
 .hisn-tools .hisn-count{color:#231a04;background:linear-gradient(180deg,#f7e3a1,#d9b45c);box-shadow:0 5px 0 #8a6d1d,0 10px 20px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.7)}
 .hisn-tools .hisn-fav.on{background:linear-gradient(180deg,#f7e3a1,#c9a227);color:#231a04}
-.hisn-tr-toggle{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:12px;border-radius:17px;font-size:16px;font-weight:900;border:1px solid rgba(201,162,39,.6);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));color:inherit;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.55),0 10px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
-.hisn-ico{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;transform:perspective(120px) rotateX(8deg);box-shadow:0 4px 0 rgba(0,0,0,.5),0 8px 14px rgba(0,0,0,.4),inset 0 2px 2px rgba(255,255,255,.65),inset 0 -4px 6px rgba(0,0,0,.35)}
-.hisn-ico svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
-.hisn-ico.play{background:linear-gradient(145deg,#7ee2a8,#1e9e5a 55%,#0d6e3c)}
-.hisn-ico.play svg{fill:#fff;stroke:none}
-.hisn-ico.check{background:linear-gradient(145deg,#ffe9a8,#d9a92c 55%,#9a7414)}
+.hisn-tr-toggle{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:11px;border-radius:15px;font-size:15px;font-weight:900;border:1px solid rgba(201,162,39,.6);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));color:inherit;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.55),0 10px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
+.hisn-ico{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;transform:perspective(120px) rotateX(8deg);box-shadow:0 3px 0 rgba(0,0,0,.5),0 5px 10px rgba(0,0,0,.35),inset 0 1px 2px rgba(255,255,255,.65),inset 0 -3px 5px rgba(0,0,0,.35)}
+.hisn-ico svg{width:15px;height:15px;fill:none;stroke:#231a04;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.hisn-ico.play{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
+.hisn-ico.play svg{fill:#231a04;stroke:none}
+.hisn-ico.check{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
 .hisn-ico.check svg{stroke:#231a04}
-.hisn-ico.pin{background:linear-gradient(145deg,#ffb3c2,#e5537a 55%,#a81f47)}
-.hisn-ico.share-t{background:linear-gradient(145deg,#8be9e2,#159a94 55%,#0a6560)}
-.hisn-ico.share-i{background:linear-gradient(145deg,#d3b8ff,#8b5cf6 55%,#5b21b6)}
-.hisn-ico.globe{background:linear-gradient(145deg,#a8d8ff,#2f7fe0 55%,#174f96)}
-.hisn-ico.pause{background:linear-gradient(145deg,#ffd28b,#e08a1e 55%,#9a5a08)}
-.hisn-ico.stop{background:linear-gradient(145deg,#ffb3a8,#e04a2f 55%,#96220f)}
-.hisn-ico.skip{background:linear-gradient(145deg,#c9d6ff,#5a6fe0 55%,#2c3a96)}
-.hisn-ico.skip svg{fill:#fff}
-@media(max-width:430px){.hisn-tools .hisn-btn{font-size:15px;gap:8px}.hisn-ico{width:34px;height:34px;border-radius:11px}.hisn-play-all{font-size:18px}}
+.hisn-ico.pin{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
+.hisn-ico.share-t{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
+.hisn-ico.share-i{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
+.hisn-ico.globe{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
+.hisn-ico.pause{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
+.hisn-ico.stop{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
+.hisn-ico.skip,.hisn-ico.prev,.hisn-ico.next{background:linear-gradient(145deg,#ffe9a8,#d9b45c 55%,#b98f2e)}
+.hisn-ico.skip svg,.hisn-ico.prev svg,.hisn-ico.next svg{fill:#231a04}
+@media(max-width:430px){.hisn-tools .hisn-btn{font-size:14.5px;gap:7px;min-height:48px}.hisn-ico{width:24px;height:24px;border-radius:8px}.hisn-ico svg{width:14px;height:14px}.hisn-play-all{font-size:16.5px;min-height:50px}.hisn-tools .hisn-read-from{font-size:16px;min-height:52px}}
 </style>
 <script>
 (function(){
@@ -11317,7 +11318,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.ZAD_HISN={render:render,categories:CATS,partItem:partItem,partItems:partItems,openPart:function(p){var c=CATS.filter(function(x){return x.id===p})[0];if(!c)return;curCat=c.id;query="";curCh=c.ch[0];loadData(function(){render();var h=document.getElementById("hisnApp");if(h)showSelected(h);});},shareText:shareText,shareImage:shareImage,playSection:function(){startReader(lastSel.items,lastSel.title,0)},pauseReader:pauseReader,resumeReader:resumeReader,stopReader:stopReader,cleanForSpeech:cleanForSpeech,shareApp:shareApp,appShareText:appShareText,signature:SIG};
 })();
 </script>
-<!-- ZAD-HISN v1.3.8 END -->
+<!-- ZAD-HISN v1.3.9 END -->
 
 
 </body>
