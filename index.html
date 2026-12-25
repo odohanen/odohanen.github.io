@@ -2329,7 +2329,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.9";
+        var APP_VERSION = "1.4.10";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -6571,7 +6571,9 @@
           }
           if (animateDir) {
             rt.style.transition = "none";
-            rt.style.transform = "translateX(" + (pageDirSign() * animateDir * 36) + "px)";
+            /* v1.4.10 zadPageFlip1410: flipping right-to-left
+               (Arabic mushaf direction) — sign reversed. */
+            rt.style.transform = "translateX(" + (-pageDirSign() * animateDir * 36) + "px)";
             rt.style.opacity = ".25";
             void rt.offsetWidth;
             rt.style.transition = "";
@@ -6673,9 +6675,10 @@
             if (!tracking) return; tracking = false;
             var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
             if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-              /* RTL mushaf: swipe left = next page, right = previous
-                 (mirrored in the English interface). */
-              flipPage((dx < 0 ? 1 : -1) * pageDirSign());
+              /* v1.4.10 zadPageFlip1410: flipping right-to-left
+                 like a printed Arabic mushaf — swipe right = next
+                 page, swipe left = previous (mirrored in English). */
+              flipPage((dx > 0 ? 1 : -1) * pageDirSign());
             }
           }, { passive: true });
           frame.addEventListener("click", function (e) {
