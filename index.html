@@ -2409,7 +2409,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.15";
+        var APP_VERSION = "1.4.16";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -9220,7 +9220,14 @@
             desc: "تلاوات خاشعة للشيخ إبراهيم محمد البلوشي — المتاح الموثّق سورتين بس: الفاتحة والبقرة (من أرشيف الإنترنت)، والقائمة بتظهرهم بس.",
             code: "ibrahim-balushi/archive", base: "https://archive.org/download/EBRAHEEM-----mohammad-alballoshy-------IS---REEDING-----QURAN---MP3----TELAWAT/",
             urlTemplate: "https://archive.org/download/EBRAHEEM-----mohammad-alballoshy-------IS---REEDING-----QURAN---MP3----TELAWAT/{SSS}.mp3",
-            surahs: [1,2] }
+            surahs: [1,2] },
+          { id: "islam-sobhi", name: "إسلام صبحي", kind: "مرتّل",
+            desc: "التلاوة الخاشعة للشيخ إسلام صبحي — ١٠٩ سور متاحة من mp3quran.net (لسه ما سجّلش المصحف كاملًا، والقائمة بتظهر المتاح بس).",
+            code: "islam-sobhi/r1", base: "https://cdn.mp3quran.net/audio/islam-sobhi/r1/",
+            surahs: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,38,41,42,43,44,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114] },
+          { id: "ahmad-ajmi", name: "أحمد بن علي العجمي", kind: "مرتّل",
+            desc: "التلاوة المرتلة الخاشعة للشيخ أحمد بن علي العجمي — المصحف كاملًا من mp3quran.net.",
+            code: "ahmad-ajmi/r1", base: "https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/" } /* zadSobhiAjmi1416 */
         ];
         function readerById(id) { for (var i = 0; i < READERS.length; i++) if (READERS[i].id === id) return READERS[i]; return READERS[0]; }
         /* v1.4.13 zadListenRuqya1413 */
