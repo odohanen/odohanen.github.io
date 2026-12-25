@@ -590,6 +590,28 @@
       }
       #quranReaderView .bismillah { margin: 0 0 2px; line-height: 1.65; font-size: 1.05em; }
       .page-inner > .surah-band:first-child { margin-top: 0; }
+      /* v1.4.12 zadMushafBand1412: surah + hizb + rub band in the
+         reserved top space beside the home icon, same ornamental
+         style as .surah-band at a surah's first page. */
+      .mushaf-headband {
+        position: absolute; z-index: 8;
+        top: calc(max(env(safe-area-inset-top, 0px), 0px) + 8px);
+        inset-inline-start: 12px; inset-inline-end: 66px; height: 46px;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        text-align: center; font-family: "Amiri", serif; font-weight: 700;
+        font-size: 19px; line-height: 1.3; color: var(--ink);
+        padding: 2px 4px 5px; white-space: nowrap; overflow: hidden;
+        pointer-events: none;
+      }
+      /* v1.4.12b: each label inside the ayah-marker frame ﴿ ﴾ */
+      .mushaf-headband .mh-frame { display: inline-flex; align-items: center; gap: 3px; }
+      .mushaf-headband .mh-bracket { color: var(--gold); font-size: 30px; font-weight: 700; line-height: 1; }
+      .mushaf-headband .mh-part { color: var(--gold); font-size: 16px; }
+      @media (max-width: 420px) {
+        .mushaf-headband { font-size: 16.5px; gap: 7px; inset-inline-start: 8px; }
+        .mushaf-headband .mh-part { font-size: 14px; }
+      }
+
       .reader-chrome {
         position: absolute; inset-inline: 8px; z-index: 6;
         background: var(--wash); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -1967,6 +1989,7 @@
           <!-- v1.1.22: one complete Madani mushaf page (1-604)
                fills the screen; the bars overlay it and slide
                away while reading. -->
+          <div class="mushaf-headband" id="mushafHeadband" aria-live="polite"></div>
           <button class="reader-home-float" id="readerHomeBtn" type="button" aria-label="الخروج إلى الرئيسية" title="الرئيسية" data-i18n-aria data-i18n-title>🏠</button>
           <div class="mushaf-frame" id="mushafFrame">
             <div class="mushaf-clip"><div class="quran-text" id="rdText"></div></div>
@@ -2329,7 +2352,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.11";
+        var APP_VERSION = "1.4.12";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -2526,6 +2549,7 @@
           "إظهار أو إخفاء الأدوات": "Show or hide the tools", "⚙️ أدوات": "⚙️ Tools",
           "صفحة {p} من {t}": "Page {p} of {t}",
           "صفحة {p} من ٦٠٤ • الجزء {j}": "Page {p} of 604 • Juz {j}",
+          "الحزب {h}": "Hizb {h}", "الربع {r}": "Quarter {r}",
           "📖 افتح صفحة {p} من المصحف": "📖 Open page {p} of the Mushaf",
           "🔖 احفظ مكاني": "🔖 Save my place",
           "اقرأ بصوتك والتطبيق هيسمعك ويمشي معاك كلمة كلمة ويظلّل الكلمة اللي وصلتلها، ولما تخلّص الصفحة هيقلب لوحده على اللي بعدها والمتابعة تكمّل. واضغط على أي آية عشان تحفظ مكانك عندها.": "Read aloud and the app will listen and follow you word by word, highlighting the word you have reached; when you finish the page it turns to the next one by itself and keeps following. Tap any ayah to save your place at it.",
@@ -6432,11 +6456,25 @@
         }
         function pageOfAyah(s, a) { return startIndexOf(MUSHAF_PAGES, s, a); }
         function juzOf(s, a) { return startIndexOf(JUZ_STARTS, s, a); }
+        /* v1.4.12 zadMushafBand1412: 240 hizb-quarter starts (Tanzil
+           quran-data, CC-BY 3.0); hizb = ceil(q/4), rub = quarter in hizb. */
+        var HIZB_QUARTERS = [[1,1],[2,26],[2,44],[2,60],[2,75],[2,92],[2,106],[2,124],[2,142],[2,158],[2,177],[2,189],[2,203],[2,219],[2,233],[2,243],[2,253],[2,263],[2,272],[2,283],[3,15],[3,33],[3,52],[3,75],[3,93],[3,113],[3,133],[3,153],[3,171],[3,186],[4,1],[4,12],[4,24],[4,36],[4,58],[4,74],[4,88],[4,100],[4,114],[4,135],[4,148],[4,163],[5,1],[5,12],[5,27],[5,41],[5,51],[5,67],[5,82],[5,97],[5,109],[6,13],[6,36],[6,59],[6,74],[6,95],[6,111],[6,127],[6,141],[6,151],[7,1],[7,31],[7,47],[7,65],[7,88],[7,117],[7,142],[7,156],[7,171],[7,189],[8,1],[8,22],[8,41],[8,61],[9,1],[9,19],[9,34],[9,46],[9,60],[9,75],[9,93],[9,111],[9,122],[10,11],[10,26],[10,53],[10,71],[10,90],[11,6],[11,24],[11,41],[11,61],[11,84],[11,108],[12,7],[12,30],[12,53],[12,77],[12,101],[13,5],[13,19],[13,35],[14,10],[14,28],[15,1],[15,50],[16,1],[16,30],[16,51],[16,75],[16,90],[16,111],[17,1],[17,23],[17,50],[17,70],[17,99],[18,17],[18,32],[18,51],[18,75],[18,99],[19,22],[19,59],[20,1],[20,55],[20,83],[20,111],[21,1],[21,29],[21,51],[21,83],[22,1],[22,19],[22,38],[22,60],[23,1],[23,36],[23,75],[24,1],[24,21],[24,35],[24,53],[25,1],[25,21],[25,53],[26,1],[26,52],[26,111],[26,181],[27,1],[27,27],[27,56],[27,82],[28,12],[28,29],[28,51],[28,76],[29,1],[29,26],[29,46],[30,1],[30,31],[30,54],[31,22],[32,11],[33,1],[33,18],[33,31],[33,51],[33,60],[34,10],[34,24],[34,46],[35,15],[35,41],[36,28],[36,60],[37,22],[37,83],[37,145],[38,21],[38,52],[39,8],[39,32],[39,53],[40,1],[40,21],[40,41],[40,66],[41,9],[41,25],[41,47],[42,13],[42,27],[42,51],[43,24],[43,57],[44,17],[45,12],[46,1],[46,21],[47,10],[47,33],[48,18],[49,1],[49,14],[50,27],[51,31],[52,24],[53,26],[54,9],[55,1],[56,1],[56,75],[57,16],[58,1],[58,14],[59,11],[60,7],[62,1],[63,4],[65,1],[66,1],[67,1],[68,1],[69,1],[70,19],[72,1],[73,20],[75,1],[76,19],[78,1],[80,1],[82,1],[84,1],[87,1],[90,1],[94,1],[100,9]];
+        function hizbRubOf(s, a) { var q = startIndexOf(HIZB_QUARTERS, s, a); return { hizb: Math.ceil(q / 4), rub: ((q - 1) % 4) + 1 }; }
+        function updateMushafBand() {
+          var band = $("mushafHeadband"); if (!band) return;
+          var st = MUSHAF_PAGES[curPage - 1]; if (!st) return;
+          var s = surahByNum(st[0]); if (!s) return;
+          var hr = hizbRubOf(st[0], st[1]);
+          var fr = function (t) { return '<span class="mh-frame"><span class="mh-bracket">﴿</span>' + t + '<span class="mh-bracket">﴾</span></span>'; };
+          band.innerHTML = fr(Tf("سورة {name}", { name: s.name })) +
+            fr('<span class="mh-part">' + Tf("الحزب {h}", { h: toAr(hr.hizb) }) + "</span>") +
+            fr('<span class="mh-part">' + Tf("الربع {r}", { r: toAr(hr.rub) }) + "</span>");
+        }
         function ayaEl(s, i) { return $("aya-" + s + "-" + i); }
         function updatePageInd() {
           var st = MUSHAF_PAGES[curPage - 1];
           var ind = $("pageInd");
-          if (ind) ind.textContent = Tf("صفحة {p}/٦٠٤", { p: toAr(curPage) }); /* v1.1.25 short belt label; juz is in the reader head */
+          if (ind) ind.textContent = Tf("صفحة {p}/٦٠٤", { p: toAr(curPage) }); updateMushafBand(); /* v1.1.25 short belt label; juz is in the reader head */
           var pv = $("pagePrevBtn"), nx = $("pageNextBtn");
           if (pv) pv.disabled = curPage <= 1;
           if (nx) nx.disabled = curPage >= 604;
