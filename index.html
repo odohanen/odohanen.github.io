@@ -1146,6 +1146,10 @@
       .occ-row .oc-src { display: block; margin: 6px 0 0; font-size: 13.5px; font-weight: 800; color: var(--green); }
       .occ-row .oc-act { display: block; margin: 6px 0 0; font-size: 14.5px; line-height: 1.9; font-weight: 600; }
       .occ-row .oc-act b { color: #b08d1e; }
+      /* v1.4.9 zadOccGift149: shareable «لا تنسَ» gift post —
+         share pill always visible, not hidden in the detail. */
+      .oc-share-main, .ot-share { display: inline-block; margin-top: 8px; font-size: 13.5px; font-weight: 900; color: #1a1408; background: linear-gradient(160deg, #e8c25a, #c9a227); border-radius: 999px; padding: 5px 14px; }
+      .occ-today .ot-share { cursor: pointer; }
       .occ-note { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); font-weight: 600; line-height: 1.8; }
       .toast {
         position: fixed; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -1762,7 +1766,7 @@
 
         <div class="occ-box" id="occBox">
           <p class="occ-head" data-i18n>🌙 المناسبات والفضائل</p>
-          <p class="occ-sub" data-i18n>أيام لها فضل عظيم في السنة — دوس على أي مناسبة عشان تشوف فضلها ومصدره وإيه اللي يُستحب تعمله فيها، والتذكير بيوصلك قبلها وصباح يومها.</p>
+          <p class="occ-sub" data-i18n>أيام لها فضل عظيم في السنة — دوس على أي مناسبة عشان تشوف فضلها ومصدره وإيه اللي يُستحب تعمله فيها، والتذكير بيوصلك قبلها وصباح يومها على شاشة تليفونك رسالة هدية «🎁 لا تنسَ»، وتقدر تشارك أي مناسبة بوست جاهز بزرار «شارك البوست».</p>
           <div id="occToday"></div>
           <div class="occ-list" id="occList"></div>
           <p class="occ-note" data-i18n>المواعيد بالحساب الفلكي وقد تختلف بيوم حسب رؤية الهلال</p>
@@ -1923,7 +1927,7 @@
         <div class="set-row">
           <div>
             <p class="st" data-i18n>🌙 تذكير المناسبات والفضائل</p>
-            <p class="sd" data-i18n>تذكير بفضل يوم الجمعة وصيام الاتنين والخميس والأيام البيض، وبالمناسبات السنوية زي عاشوراء ورمضان والعشر الأوائل من ذي الحجة ويوم عرفة والأعياد — بيوصلك قبل المناسبة وصباح يومها، وقائمة المناسبات القريبة موجودة في صفحة المواقيت تحت مواعيد الصلاة</p>
+            <p class="sd" data-i18n>تذكير بفضل يوم الجمعة وصيام الاتنين والخميس والأيام البيض، وبالمناسبات السنوية زي عاشوراء ورمضان والعشر الأوائل من ذي الحجة ويوم عرفة والأعياد — بيوصلك قبل المناسبة وصباح يومها على شاشة القفل رسالة هدية «🎁 لا تنسَ» وفيه زرار «شارك البوست» يشاركه على طول، وقائمة المناسبات القريبة موجودة في صفحة المواقيت تحت مواعيد الصلاة</p>
           </div>
           <button class="tgl" id="occTgl" type="button" aria-label="تشغيل أو إيقاف تذكير المناسبات والفضائل" data-i18n-aria aria-pressed="true"></button>
         </div>
@@ -2325,7 +2329,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.8";
+        var APP_VERSION = "1.4.9";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -2827,11 +2831,15 @@
           "تشغيل أو إيقاف هذا المنبه": "Turn this alarm on or off",
           "ملف صوتي من الجهاز": "Audio file from the device",
           "🌙 المناسبات والفضائل": "🌙 Occasions & Virtues",
-          "أيام لها فضل عظيم في السنة — دوس على أي مناسبة عشان تشوف فضلها ومصدره وإيه اللي يُستحب تعمله فيها، والتذكير بيوصلك قبلها وصباح يومها.": "Days of great virtue through the year — tap any occasion to see its virtue, its source, and what is recommended in it; reminders reach you before it and on its morning.",
+          "أيام لها فضل عظيم في السنة — دوس على أي مناسبة عشان تشوف فضلها ومصدره وإيه اللي يُستحب تعمله فيها، والتذكير بيوصلك قبلها وصباح يومها على شاشة تليفونك رسالة هدية «🎁 لا تنسَ»، وتقدر تشارك أي مناسبة بوست جاهز بزرار «شارك البوست».": "Days of great virtue through the year — tap any occasion to see its virtue, its source, and what is recommended in it; reminders reach you before it and on its morning.",
           "المواعيد بالحساب الفلكي وقد تختلف بيوم حسب رؤية الهلال": "Dates are astronomical and may differ by a day depending on the moon sighting",
           "🌙 تذكير المناسبات والفضائل": "🌙 Occasion & Virtue Reminders",
-          "تذكير بفضل يوم الجمعة وصيام الاتنين والخميس والأيام البيض، وبالمناسبات السنوية زي عاشوراء ورمضان والعشر الأوائل من ذي الحجة ويوم عرفة والأعياد — بيوصلك قبل المناسبة وصباح يومها، وقائمة المناسبات القريبة موجودة في صفحة المواقيت تحت مواعيد الصلاة": "Reminders for the virtue of Friday, Monday & Thursday fasting and the white days, and for annual occasions like Ashura, Ramadan, the first ten of Dhul-Hijjah, Arafah and the Eids — reaching you before each occasion and on its morning. The upcoming-occasions list is on the Prayer Times page, under the prayer times",
+          "تذكير بفضل يوم الجمعة وصيام الاتنين والخميس والأيام البيض، وبالمناسبات السنوية زي عاشوراء ورمضان والعشر الأوائل من ذي الحجة ويوم عرفة والأعياد — بيوصلك قبل المناسبة وصباح يومها على شاشة القفل رسالة هدية «🎁 لا تنسَ» وفيه زرار «شارك البوست» يشاركه على طول، وقائمة المناسبات القريبة موجودة في صفحة المواقيت تحت مواعيد الصلاة": "Reminders for the virtue of Friday, Monday & Thursday fasting and the white days, and for annual occasions like Ashura, Ramadan, the first ten of Dhul-Hijjah, Arafah and the Eids — reaching you before each occasion and on its morning. The upcoming-occasions list is on the Prayer Times page, under the prayer times",
           "تشغيل أو إيقاف تذكير المناسبات والفضائل": "Turn occasion reminders on or off",
+          "لا تنسَ": "Don't forget",
+          "📤 شارك البوست": "📤 Share this post",
+          "أيام لها فضل عظيم في السنة — دوس على أي مناسبة عشان تشوف فضلها ومصدره وإيه اللي يُستحب تعمله فيها، والتذكير بيوصلك قبلها وصباح يومها على شاشة تليفونك رسالة هدية «🎁 لا تنسَ»، وتقدر تشارك أي مناسبة بوست جاهز بزرار «شارك البوست».": "Days of great virtue through the year — tap any occasion to see its virtue, its source, and what is recommended in it; the reminder reaches your phone screen before it and on its morning as a gift message, and you can share any occasion as a ready post with the Share button.",
+          "تذكير بفضل يوم الجمعة وصيام الاتنين والخميس والأيام البيض، وبالمناسبات السنوية زي عاشوراء ورمضان والعشر الأوائل من ذي الحجة ويوم عرفة والأعياد — بيوصلك قبل المناسبة وصباح يومها على شاشة القفل رسالة هدية «🎁 لا تنسَ» وفيه زرار «شارك البوست» يشاركه على طول، وقائمة المناسبات القريبة موجودة في صفحة المواقيت تحت مواعيد الصلاة": "Reminders for the virtue of Friday, Monday & Thursday fasting and the white days, and for annual occasions like Ashura, Ramadan, the first ten of Dhul-Hijjah, Arafah and the Eids — reaching your lock screen before each occasion and on its morning as a gift message with a Share button. The upcoming-occasions list is on the Prayer Times page, under the prayer times",
           "✨ لوحات فضائل الأعمال": "✨ Virtues of Deeds Cards",
           "لوحة سوداء وذهبية منبثقة تطلعلك من وقت للتاني وانت فاتح التطبيق، فيها حديث صحيح قصير في فضل عمل من الأعمال ومصدره — وحديث مختلف كل مرة بالتناوب. عمرها ما بتظهر مع «رسالة من الله» أو شريط الأذكار في نفس الوقت، ومش بتظهر وانت بتقرأ قرآن أو بتعدّ في أذكار الصباح أو المساء": "A black-and-gold pop-up card that appears from time to time while the app is open, carrying a short authentic hadith on the virtue of a deed with its source — a different hadith each time, in rotation. It never appears together with “A Message from Allah” or the azkar strip, and never while you are reading the Quran or counting the morning or evening azkar",
           "تشغيل أو إيقاف لوحات فضائل الأعمال": "Turn the Virtues of Deeds cards on or off",
@@ -5806,8 +5814,9 @@
           var todayHtml = "";
           insts.forEach(function (inst) {
             if (today >= inst.date && today <= inst.end) {
-              todayHtml += '<div class="occ-today"><p class="ot-t">' + inst.occ.icon + " " +
-                Tf("النهاردة: {title}", { title: occTitle(inst.occ) }) + '</p><p class="ot-b">' + occAct(inst.occ) + "</p></div>";
+              todayHtml += '<div class="occ-today"><p class="ot-t">🎁 ' + T("لا تنسَ") + ": " + inst.occ.icon + " " +
+                Tf("النهاردة: {title}", { title: occTitle(inst.occ) }) + '</p><p class="ot-b">' + occAct(inst.occ) + "</p>" +
+                '<span class="ot-share" data-occ-share="' + inst.occ.id + '">' + T("📤 شارك البوست") + "</span></div>";
             }
           });
           if (todayBox) todayBox.innerHTML = todayHtml;
@@ -5817,12 +5826,21 @@
               '<span class="oc-top"><span class="oc-name">' + o.icon + " " + occTitle(o) + '</span>' +
               '<span class="oc-when">' + occCountdown(inst, today) + "</span></span>" +
               '<span class="oc-dates">' + fmtHijriDate(inst.hijri) + " • " + fmtGregDate(inst.date) + "</span>" +
+              '<span class="oc-share-main" data-occ-share="' + o.id + '">' + T("📤 شارك البوست") + "</span>" +
               '<span class="oc-detail"><span class="oc-virtue">' + o.virtue + "</span>" +
               '<span class="oc-src">' + o.src + "</span>" +
               '<span class="oc-act"><b>' + T("المستحب:") + "</b> " + occAct(o) + "</span>" +
               '<span class="oc-share" data-occ-share="' + o.id + '">' + T("📤 شارك الفضيلة") + "</span></span></button>";
           }).join("");
         }
+        if ($("occToday")) $("occToday").addEventListener("click", function (e) {
+          var sh = e.target;
+          while (sh && !(sh.getAttribute && sh.getAttribute("data-occ-share"))) sh = sh.parentNode;
+          if (!sh) return;
+          var occ = null;
+          OCCASIONS.forEach(function (o) { if (o.id === sh.getAttribute("data-occ-share")) occ = o; });
+          if (occ) shareFadail({ title: occ.icon + " " + occTitle(occ), virtue: occ.virtue, src: occ.src, act: occAct(occ) });
+        });
         if ($("occList")) $("occList").addEventListener("click", function (e) {
           var sh = e.target;
           while (sh && !(sh.getAttribute && sh.getAttribute("data-occ-share"))) sh = sh.parentNode;
@@ -5856,14 +5874,17 @@
               } else {
                 suffix = String(inst.hijri.y);
               }
-              var title = kind === "morn"
+              /* v1.4.9 zadOccGift149: gift message on the phone
+                 screen — «🎁 لا تنسَ» title, recommended act first
+                 so the lock-screen glance carries the reminder. */
+              var title = "🎁 " + T("لا تنسَ") + ": " + (kind === "morn"
                 ? Tf("☀️ النهاردة: {title}", { title: occTitle(o) })
                 : (kind === "sameEve"
                   ? Tf("🌙 الليلة: {title}", { title: occTitle(o) })
-                  : Tf("🌙 بكرة: {title}", { title: occTitle(o) }));
+                  : Tf("🌙 بكرة: {title}", { title: occTitle(o) })));
               rems.push({
                 id: o.id + "-" + suffix + "-" + (kind === "morn" ? "morning" : "evening"),
-                at: at.getTime(), title: title, body: o.virtue + "\n" + o.src + "\n" + occAct(o), target: "occasions"
+                at: at.getTime(), title: title, body: occAct(o) + "\n\n" + o.virtue + "\n" + o.src, target: "occasions"
               });
             });
           });
@@ -6051,7 +6072,7 @@
            download counter, never any personal/location data. Long
            virtues shrink the font until everything fits the card. */
         function fadailShareText(f) {
-          return f.title + "\n\n" + f.virtue + "\n" + f.src +
+          return "🎁 " + T("لا تنسَ") + "\n" + f.title + "\n\n" + f.virtue + "\n" + f.src +
             "\n\n" + T("الخلاصة:") + " " + f.act +
             "\n\n— من تطبيق «زاد المؤمن»\nhttps://drive.google.com/file/d/1Jm9WlLYFl0C7Y4B4sRo8hwtHITDmDEEp/view?usp=sharing";
         }
