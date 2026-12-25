@@ -1944,7 +1944,7 @@
           <div class="explain-body" id="explainBody" hidden>
             <p data-i18n-k="ex.p1"><b>الشغل في الخلفية:</b> لما تفعّلها من الإعدادات، التطبيق بيجدول إشعارات نظام عند مواعيد الصلوات والأذكار للأيام الجاية عن طريق عامل خدمة — الإشعارات دي بتوصل في ميعادها حتى لو قفلت التطبيق خالص من «التطبيقات الأخيرة» وحتى لو الشاشة مقفولة، من غير ما تحتاج تفتح التطبيق تاني. بتشتغل على أندرويد من متصفح كروم، والأفضل بعد تثبيت التطبيق على الشاشة الرئيسية.</p>
             <p data-i18n-k="ex.p2"><b>اختبار الإشعار بعد دقيقة:</b> اضغط الزرار من الإعدادات، واقفل التطبيق خالص من «التطبيقات الأخيرة»، واستنّى دقيقة — الإشعار هيوصلك لوحده وانت قافل. ملحوظة صريحة: الإشعار اللي بيوصلك وانت قافل التطبيق بييجي بصوت إشعارات النظام وبيقولك «حان الآن أذان…»، ولما تدوس عليه بيفتح التطبيق ويسمّعك التنبيه بصوت عالٍ وبعده الأذان كامل — دي حدود صفحات الويب في كل المتصفحات.</p>
-            <p data-i18n-k="ex.p3"><b>المواقيت والجدولة:</b> المواقيت محسوبة فلكيًا من موقعك بطريقة الهيئة المصرية العامة للمساحة (الفجر 19.5° — العشاء 17.5°). مع تفعيل «الشغل في الخلفية» من الإعدادات، تنبيهات الصلاة والأذكار بتتجدول كإشعارات نظام وبتوصلك في ميعادها حتى لو التطبيق مقفول خالص والشاشة مطفية — وكل ما تفتح التطبيق الجدولة بتتجدّد لأيام جديدة تلقائيًا.</p>
+            <p data-i18n-k="ex.p3"><b>المواقيت والجدولة:</b> المواقيت محسوبة فلكيًا كل يوم بطريقة الهيئة المصرية العامة للمساحة (الفجر 19.5° — العشاء 17.5°)، وفي القاهرة الكبرى على جدول القاهرة الرسمي زي أذان الراديو بالظبط. مع تفعيل «الشغل في الخلفية» من الإعدادات، تنبيهات الصلاة والأذكار بتتجدول كإشعارات نظام وبتوصلك في ميعادها حتى لو التطبيق مقفول خالص والشاشة مطفية — وكل ما تفتح التطبيق الجدولة بتتجدّد لأيام جديدة تلقائيًا.</p>
           </div>
         </div>
       </section>
@@ -2325,7 +2325,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.7";
+        var APP_VERSION = "1.4.8";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -2911,8 +2911,8 @@
             en: "<b>The one-minute notification test:</b> tap the button in Settings, close the app completely from “Recent apps”, and wait a minute — the notification will reach you on its own while you are closed. An honest note: the notification that reaches you while the app is closed comes with the system's notification sound and tells you “It's time for the Adhan…”, and when you tap it, it opens the app and plays the announcement out loud followed by the full adhan — these are the limits of web pages in every browser."
           },
           "ex.p3": {
-            ar: "<b>المواقيت والجدولة:</b> المواقيت محسوبة فلكيًا من موقعك بطريقة الهيئة المصرية العامة للمساحة (الفجر 19.5° — العشاء 17.5°). مع تفعيل «الشغل في الخلفية» من الإعدادات، تنبيهات الصلاة والأذكار بتتجدول كإشعارات نظام وبتوصلك في ميعادها حتى لو التطبيق مقفول خالص والشاشة مطفية — وكل ما تفتح التطبيق الجدولة بتتجدّد لأيام جديدة تلقائيًا.",
-            en: "<b>Times and scheduling:</b> the times are computed astronomically from your location using the Egyptian General Authority of Survey method (Fajr 19.5° — Isha 17.5°). With “Background mode” on in Settings, prayer and azkar alerts are scheduled as system notifications and reach you on time even if the app is fully closed and the screen is off — and every time you open the app, the schedule renews itself for new days automatically."
+            ar: "<b>المواقيت والجدولة:</b> المواقيت محسوبة فلكيًا كل يوم بطريقة الهيئة المصرية العامة للمساحة (الفجر 19.5° — العشاء 17.5°)، وفي القاهرة الكبرى على جدول القاهرة الرسمي زي أذان الراديو بالظبط. مع تفعيل «الشغل في الخلفية» من الإعدادات، تنبيهات الصلاة والأذكار بتتجدول كإشعارات نظام وبتوصلك في ميعادها حتى لو التطبيق مقفول خالص والشاشة مطفية — وكل ما تفتح التطبيق الجدولة بتتجدّد لأيام جديدة تلقائيًا.",
+            en: "<b>Times and scheduling:</b> the times are computed astronomically every day using the Egyptian General Authority of Survey method (Fajr 19.5° — Isha 17.5°), and in Greater Cairo they follow the official Cairo table, matching the radio adhan. With “Background mode” on in Settings, prayer and azkar alerts are scheduled as system notifications and reach you on time even if the app is fully closed and the screen is off — and every time you open the app, the schedule renews itself for new days automatically."
           },
           "native.note": {
             ar: "<b>في نسخة التطبيق المثبّت:</b> الأذان بيشتغل في الخلفية بمنبهات نظام أندرويد حتى لو التطبيق مقفول تمامًا — بس لازم تمنح إذن الإشعارات والمنبه الدقيق من الأزرار اللي فوق. الكلام اللي تحت ده بيشرح نسخة الويب في المتصفح.",
@@ -4064,8 +4064,24 @@
           var h12 = c.h % 12; if (h12 === 0) h12 = 12;
           return toAr(h12 + ":" + pad2(c.min)) + " " + ap;
         }
+        /* v1.4.8 zadPrayerCairo148: inside Greater Cairo the times
+           follow the published Egyptian General Authority of Survey
+           Cairo table (the radio adhan), computed daily from the
+           Cairo reference point — NOT from the exact GPS point, which
+           in east Cairo fired the adhan 1-2 minutes before the radio.
+           Outside Greater Cairo the exact location is used. Qibla
+           always uses the exact location. */
+        var CAIRO_TABLE_REF = { lat: 29.99, lon: 31.21 };
+        function prayerRefPoint() {
+          try {
+            var gov = governorateAt(state.lat, state.lon);
+            if (gov && (gov.ar === "القاهرة" || gov.ar === "الجيزة" || gov.ar === "القليوبية")) return CAIRO_TABLE_REF;
+          } catch (e) {}
+          return { lat: state.lat, lon: state.lon };
+        }
         function dayTimes(date) {
-          var lat = state.lat, lng = state.lon;
+          var ref = prayerRefPoint();
+          var lat = ref.lat, lng = ref.lon;
           var c = cairoParts(date);
           var offsetMin = cairoOffsetMinutes(c.y, c.m, c.d);
           var tz = offsetMin / 60;
