@@ -562,7 +562,7 @@
         position: relative; flex: 1; min-height: 0; overflow: hidden;
         background: var(--surface); border: 1.5px solid var(--gold); border-radius: 18px;
         box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4.5px rgb(193 154 61 / .40), var(--shadow);
-        padding: 8px 8px 46px; /* v1.1.25: 46 = belt 40 + offset 5 + gap 5 - reader pad 4 */
+        padding: 58px 8px 46px; /* v1.4.11 zadHomeIcon1411: 58 top reserves band for floating home icon so it never covers first line; 46 bottom belt */
         touch-action: pan-y;
       }
       .mushaf-clip { height: 100%; overflow: hidden; }
@@ -2329,7 +2329,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.10";
+        var APP_VERSION = "1.4.11";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
