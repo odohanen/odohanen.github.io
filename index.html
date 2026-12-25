@@ -1603,6 +1603,37 @@
       .sel-reader { text-align: center; margin: 2px 0 8px; }
       .sel-reader .sr-lbl { font-size: 13px; font-weight: 900; color: var(--ink-2); margin: 0; }
       .sel-reader .sr-name { font-family: "Amiri", serif; font-size: 27px; font-weight: 700; line-height: 1.5; margin: 0; color: var(--gold); }
+      /* zadListenMerge1417: one merged listening card, smaller ordered icons */
+      #listenPlayer{position:static}
+      #listenPlayer .pl-btns{flex-wrap:nowrap;gap:6px}
+      #listenPlayer .pl-btn{flex:1 1 0;min-width:0;padding:5px 2px;min-height:46px;font-size:11px;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:normal;text-align:center}
+      #listenPlayer .pl-btn.main{flex:1.35 1 0;font-size:15px;padding:7px 8px}
+      #listenPlayer .zad-ico{width:22px;height:22px;border-radius:7px}
+      #listenPlayer .zad-ico svg{width:13px;height:13px}
+      #listenPlayer .pl-btn.main .zad-ico{width:26px;height:26px;border-radius:8px}
+      #listenPlayer .pl-btn.main .zad-ico svg{width:15px;height:15px}
+      #listenPlayer .surah-picker .sp-toggle .zad-ico{width:28px;height:28px;border-radius:9px}
+      .listen-sep{border:none;border-top:1px solid rgb(227 188 85 / .35);margin:14px 0 4px}
+      .sr-desc{font-size:13px;color:var(--ink-2);font-weight:600;line-height:1.8;margin:4px 0 0}
+      #listenPlayer .dl-head{margin-top:12px}
+      /* zadListenV3_1417: play in seek bar, prev/next adjacent, split 10s */
+      #listenPlayer .pl-seekrow{display:flex;align-items:center;gap:10px;margin-top:4px}
+      #listenPlayer .pl-seekrow .pl-seek{flex:1 1 auto;min-width:0}
+      #listenPlayer .pl-playfab{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--gold);
+        background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#1d1503;
+        display:inline-flex;align-items:center;justify-content:center;padding:0;
+        box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,246,220,.9)}
+      #listenPlayer .pl-playfab .zad-ico{width:auto;height:auto;background:none;border:none;box-shadow:none;color:#1d1503}
+      #listenPlayer .pl-playfab .zad-ico::after{display:none}
+      #listenPlayer .pl-playfab .zad-ico svg{width:20px;height:20px}
+      #listenPlayer .pl-btn.split10{position:relative;flex:1.7 1 0;overflow:hidden}
+      #listenPlayer .split10 .split-half{position:absolute;top:0;bottom:0;width:50%;background:transparent;border:none;padding:0;z-index:2;cursor:pointer}
+      #listenPlayer .split10 .split-half.right{right:0}
+      #listenPlayer .split10 .split-half.left{left:0}
+      #listenPlayer .split10 .split-arrow{position:absolute;top:50%;transform:translateY(-50%);display:inline-flex;pointer-events:none;color:#f3d98b}
+      #listenPlayer .split10 .split-arrow.right{right:10px}
+      #listenPlayer .split10 .split-arrow.left{left:10px}
+      #listenPlayer .split10 .split-arrow svg{width:14px;height:14px;fill:currentColor;stroke:none}
       .learn-card { background: var(--surface); border: 1.5px solid var(--gold); border-radius: 18px;
         padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
       .learn-card .lc-t { font-size: 17px; font-weight: 900; margin: 0 0 4px; }
@@ -2125,6 +2156,7 @@
             <p class="ls-lbl" data-i18n>١) اختر المقرئ</p>
             <select id="listenReaderSelect" aria-label="اختر المقرئ"></select>
             <p class="sr-name" id="selReaderName"></p>
+            <p class="sr-desc" id="selReaderDesc"></p>
           </div>
           <div class="listen-step">
             <p class="ls-lbl" data-i18n>٢) اختر السورة من المشغّل تحت</p>
@@ -2150,22 +2182,23 @@
             </div>
             <div class="sp-list" id="listenSurahList" role="listbox" hidden></div>
           </div>
-          <input class="pl-seek" id="listenSeek" type="range" min="0" max="1000" value="0" aria-label="تقديم وتأخير" data-i18n-aria />
+          <div class="pl-seekrow">
+            <button class="pl-playfab" id="listenPlay" type="button" aria-label="تشغيل / إيقاف مؤقت" data-i18n-aria><span class="zad-ico play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.2v13.6c0 .8.9 1.3 1.6.9l10.4-6.8c.6-.4.6-1.4 0-1.8L10.1 4.3c-.7-.4-1.6.1-1.6.9z"/></svg></span></button>
+            <input class="pl-seek" id="listenSeek" type="range" min="0" max="1000" value="0" aria-label="تقديم وتأخير" data-i18n-aria />
+          </div>
           <div class="pl-times"><span id="listenCur">0:00</span><span id="listenDur">0:00</span></div>
           <div class="pl-btns">
-            <button class="pl-btn" id="listenPrev" type="button"><span class="zad-ico prev" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="2.6" height="14" rx="1.2"/><path d="M19.5 5.6v12.8c0 .8-.9 1.3-1.6.9L9.6 13a1.05 1.05 0 0 1 0-1.8l8.3-6.5c.7-.5 1.6 0 1.6.9z"/></svg></span><span data-i18n>السورة السابقة</span></button>
-            <button class="pl-btn" id="listenBack10" type="button"><span class="zad-ico back10" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 9.5A8 8 0 1 1 4 14"/><path d="M4 4.5v5h5"/></svg></span><span data-i18n>١٠ ثوانٍ</span></button>
-            <button class="pl-btn main" id="listenPlay" type="button"><span class="zad-ico play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.2v13.6c0 .8.9 1.3 1.6.9l10.4-6.8c.6-.4.6-1.4 0-1.8L10.1 4.3c-.7-.4-1.6.1-1.6.9z"/></svg></span><span data-i18n>تشغيل</span></button>
-            <button class="pl-btn" id="listenFwd10" type="button"><span data-i18n>١٠ ثوانٍ</span><span class="zad-ico fwd10" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.5 9.5A8 8 0 1 0 20 14"/><path d="M20 4.5v5h-5"/></svg></span></button>
-            <button class="pl-btn" id="listenNext" type="button"><span data-i18n>السورة التالية</span><span class="zad-ico next" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="16.4" y="5" width="2.6" height="14" rx="1.2"/><path d="M4.5 5.6v12.8c0 .8.9 1.3 1.6.9l8.3-6.3a1.05 1.05 0 0 0 0-1.8L6.1 4.7c-.7-.5-1.6 0-1.6.9z"/></svg></span></button>
+            <button class="pl-btn" id="listenPrev" type="button"><span class="zad-ico prev" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="2.6" height="14" rx="1.2"/><path d="M19.5 5.6v12.8c0 .8-.9 1.3-1.6.9L9.6 13a1.05 1.05 0 0 1 0-1.8l8.3-6.5c.7-.5 1.6 0 1.6.9z"/></svg></span><span data-i18n>السابقة</span></button>
+            <button class="pl-btn" id="listenNext" type="button"><span data-i18n>التالية</span><span class="zad-ico next" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="16.4" y="5" width="2.6" height="14" rx="1.2"/><path d="M4.5 5.6v12.8c0 .8.9 1.3 1.6.9l8.3-6.3a1.05 1.05 0 0 0 0-1.8L6.1 4.7c-.7-.5-1.6 0-1.6.9z"/></svg></span></button>
+            <div class="pl-btn split10" role="group" aria-label="١٠ ثوانٍ"><button class="split-half right" id="listenFwd10" type="button" aria-label="تقديم ١٠ ثوانٍ" data-i18n-aria></button><button class="split-half left" id="listenBack10" type="button" aria-label="تأخير ١٠ ثوانٍ" data-i18n-aria></button><span class="split-arrow right" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span><span data-i18n>١٠ ثوانٍ</span><span class="split-arrow left" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 4.5v15L4 12z"/></svg></span></div>
           </div>
           <div class="pl-btns">
             <button class="pl-btn" id="listenSpeed" type="button"><span class="zad-ico gauge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 19a9 9 0 1 1 15 0"/><path d="M12 15.5 15.8 9"/><circle cx="12" cy="15.5" r="1.5"/></svg></span><span>السرعة ×١</span></button>
             <button class="pl-btn" id="listenDl" type="button"><span class="zad-ico download" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v10.5"/><path d="m7.2 10.4 4.8 4.8 4.8-4.8"/><path d="M4.5 19.5h15"/></svg></span><span data-i18n>تنزيل السورة من غير نت</span></button>
           </div>
           <p class="pl-status" id="listenStatus"></p>
-        </div>
-        <div class="learn-card" id="learnCard">
+          <hr class="listen-sep" />
+          <div class="listen-learn-in">
           <p class="lc-t" data-i18n>📚 تعلّم الآيات وحفظها</p>
           <p class="lc-s" data-i18n>حدّد عدد الآيات اللي عايز تتعلمها من السورة المختارة، وعدد مرات التكرار، واضغط تشغيل — هيتكرر المقطع لحد ما تحفظه.</p>
           <div class="learn-row">
@@ -2195,15 +2228,12 @@
             <button class="btn-soft" id="learnStop" type="button"><span class="zad-ico stop" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.2" y="6.2" width="11.6" height="11.6" rx="2.4"/></svg></span><span data-i18n>إيقاف التعلّم</span></button>
           </div>
           <p class="learn-status" id="learnStatus"></p>
-        </div>
-        <p class="dl-head" data-i18n>🎙️ اختر الشيخ</p>
-        <div class="reader-grid" id="readerGrid"></div>
-        <label class="auto-next"><input type="checkbox" id="listenAutoNext" checked /> <span data-i18n>تشغيل السورة التالية تلقائيًا</span></label>
-        <input class="search-in" id="listenSearch" type="search" placeholder="ابحث باسم السورة أو رقمها…" data-i18n-ph aria-label="بحث في السور للاستماع" data-i18n-aria />
-        <div id="listenList"></div>
-        <p class="dl-head" data-i18n>📥 السور المنزّلة على جهازك (تشتغل من غير نت)</p>
+          </div>
+          <label class="auto-next"><input type="checkbox" id="listenAutoNext" checked /> <span data-i18n>تشغيل السورة التالية تلقائيًا</span></label>
+          <p class="dl-head" data-i18n>📥 السور المنزّلة على جهازك (تشتغل من غير نت)</p>
         <div id="listenDownloads"><p class="loading" data-i18n>لسه ما نزّلتش أي سورة.</p></div>
         <p class="src-note" data-i18n>المصدر: إذاعة القرآن الكريم mp3quran.net — البث والتنزيل بجودة 64k الخفيفة، وتوقيتات الآيات لتعلّمها من نفس المصدر، وآيات المصحف المعلّم آيةً آيةً من everyayah.com. السور المنزّلة بتتحفظ داخل التطبيق على جهازك بس.</p>
+        </div>
         <audio id="listenAudio" preload="none"></audio>
       </section>
 
@@ -2409,7 +2439,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.16";
+        var APP_VERSION = "1.4.17" /* zadListenMerge1417 */;
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -9263,7 +9293,7 @@
           sel.value=listenState.reader.id;
           sel.addEventListener("change",function(){ var r=readerById(sel.value);
             listenState.reader=r; store.set("listenReader",r.id);
-            renderReaderGrid(); renderListenList($("listenSearch").value.trim()); paintListenPlayer(); paintListenMode(); });
+            renderReaderGrid(); renderListenList(($("listenSearch")?$("listenSearch").value.trim():"")); paintListenPlayer(); paintListenMode(); });
           var nb=$("listenModeNormal"), tb=$("listenModeTeach");
           if(nb) nb.addEventListener("click",function(){setListenMode("normal");});
           if(tb) tb.addEventListener("click",function(){setListenMode("teach");});
@@ -9408,6 +9438,7 @@
           $("listenTitle").textContent = n ? Tf("سورة {name}", { name: SURA_NAMES[n - 1] }) : T("اختر سورة للاستماع");
           var sn = $("selReaderName");
           if (sn) sn.textContent = r.name + " — " + r.kind;
+          var sd = $("selReaderDesc"); if (sd) sd.textContent = r.desc || "";
           $("listenSub").textContent = r.name + " — " + r.kind +
             (n && listenDlKeys[dlKey(r.id, n)] ? " • " + T("منزّلة — تشتغل من غير نت ✓") : "");
           var dl = $("listenDl");
@@ -9437,7 +9468,7 @@
             b.addEventListener("click", function () {
               listenState.reader = r;
               store.set("listenReader", r.id);
-              renderReaderGrid(); renderListenList($("listenSearch").value.trim()); paintListenPlayer();
+              renderReaderGrid(); renderListenList(($("listenSearch")?$("listenSearch").value.trim():"")); paintListenPlayer();
             });
             g.appendChild(b);
           });
@@ -9490,7 +9521,7 @@
             main.querySelector(".sa").textContent = r.name + " — " + r.kind + " • " + fmtMB(rec.size || 0);
             main.addEventListener("click", function () {
               listenState.reader = r; store.set("listenReader", r.id);
-              renderReaderGrid(); renderListenList($("listenSearch").value.trim());
+              renderReaderGrid(); renderListenList(($("listenSearch")?$("listenSearch").value.trim():""));
               playSurah(r, rec.surah);
             });
             var del = document.createElement("button");
@@ -9499,7 +9530,7 @@
               idbOp("readwrite", function (st) { return st.delete(rec.key); }).then(function () {
                 return refreshDlKeys();
               }).then(function (rows2) {
-                renderDownloads(rows2); renderListenList($("listenSearch").value.trim()); paintListenPlayer();
+                renderDownloads(rows2); renderListenList(($("listenSearch")?$("listenSearch").value.trim():"")); paintListenPlayer();
                 toast(T("اتحذفت السورة من جهازك."));
               }).catch(function () { toast(T("معرفناش نحذف — حاول تاني.")); });
             });
@@ -9559,7 +9590,7 @@
             }).then(function () { return blob; });
           }).then(function (blob) {
             return refreshDlKeys().then(function (rows) {
-              renderDownloads(rows); renderListenList($("listenSearch").value.trim()); paintListenPlayer();
+              renderDownloads(rows); renderListenList(($("listenSearch")?$("listenSearch").value.trim():"")); paintListenPlayer();
               listenStatus(Tf("✓ اتنزّلت سورة {name} ({size}) — دلوقتي تشتغل من غير نت.", { name: SURA_NAMES[n - 1], size: fmtMB(blob.size) }));
               toast(T("✓ اتنزّلت السورة — تشتغل من غير نت."));
             });
@@ -9588,7 +9619,8 @@
             dur.textContent = fmtAudioTime(audio.duration);
             if (!seeking && isFinite(audio.duration) && audio.duration > 0)
               seek.value = Math.round(audio.currentTime * 1000 / audio.duration);
-            play.innerHTML = zadIco1415(audio.paused ? "play" : "pause") + "<span>" + (audio.paused ? T("تشغيل") : T("إيقاف مؤقت")) + "</span>";
+            play.innerHTML = zadIco1415(audio.paused ? "play" : "pause") + (play.id === "listenPlay" ? "" : "<span>" + (audio.paused ? T("تشغيل") : T("إيقاف مؤقت")) + "</span>"); /* zadListenV3_1417 */
+            if (play.id === "listenPlay") play.setAttribute("aria-label", audio.paused ? T("تشغيل") : T("إيقاف مؤقت"));
           };
           audio.addEventListener("timeupdate", paint);
           audio.addEventListener("loadedmetadata", paint);
@@ -9773,9 +9805,9 @@
           renderListenList("");
           paintListenPlayer();
           refreshDlKeys().then(function (rows) {
-            renderDownloads(rows); renderListenList($("listenSearch").value.trim()); paintListenPlayer();
+            renderDownloads(rows); renderListenList(($("listenSearch")?$("listenSearch").value.trim():"")); paintListenPlayer();
           });
-          $("listenSearch").addEventListener("input", function () { renderListenList(this.value.trim()); });
+          if($("listenSearch"))$("listenSearch").addEventListener("input", function () { renderListenList(this.value.trim()); });
           document.addEventListener("click", function (e) {
             var pk = $("listenSurahPicker");
             if (pk && !pk.contains(e.target)) closeListenSurahPicker();
