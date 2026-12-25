@@ -590,6 +590,17 @@
       }
       #quranReaderView .bismillah { margin: 0 0 2px; line-height: 1.65; font-size: 1.05em; }
       .page-inner > .surah-band:first-child { margin-top: 0; }
+      /* v1.4.13 zadListenRuqya1413: numbered easy steps */
+      .listen-steps{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+      .listen-step{background:var(--surface);border:1.5px solid var(--gold);border-radius:14px;padding:10px 12px}
+      .listen-step .ls-lbl{font-weight:700;color:var(--gold);margin:0 0 8px;font-size:16px}
+      .listen-step select{width:100%;min-height:52px;font-size:17px;border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);border:1px solid var(--gold)}
+      .mode-seg{display:flex;gap:8px}
+      .mode-seg button{flex:1;min-height:52px;font-size:16px;font-weight:700;border-radius:10px;border:1.5px solid var(--gold);background:var(--bg);color:var(--ink)}
+      .mode-seg button.active{background:linear-gradient(180deg,#ffe9a8,#d9b45c);color:#3a2a05}
+      .ruqya-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+      .ruqya-tools select,.ruqya-tools button{min-height:48px;font-size:15px;border-radius:10px;padding:6px 10px;border:1.5px solid var(--gold);background:var(--surface);color:var(--ink)}
+
       /* v1.4.12 zadMushafBand1412: surah + hizb + rub band in the
          reserved top space beside the home icon, same ornamental
          style as .surah-band at a surah's first page. */
@@ -2084,9 +2095,23 @@
       <section class="tab-page" id="page-listen">
         <h2 class="sec-title" data-i18n>🎧 الاستماع للقرآن الكريم</h2>
         <p class="sec-sub" data-i18n>التلاوة الافتراضية بصوت مشاري راشد العفاسي، وبأصوات مشايخ مصر كمان — اختر القارئ ثم السورة، واسمع بالنت أو نزّل السورة واسمعها من غير نت.</p>
-        <div class="sel-reader">
-          <p class="sr-lbl" data-i18n>الشيخ المختار</p>
-          <p class="sr-name" id="selReaderName"></p>
+        <div class="listen-steps">
+          <div class="listen-step">
+            <p class="ls-lbl" data-i18n>١) اختر المقرئ</p>
+            <select id="listenReaderSelect" aria-label="اختر المقرئ"></select>
+            <p class="sr-name" id="selReaderName"></p>
+          </div>
+          <div class="listen-step">
+            <p class="ls-lbl" data-i18n>٢) اختر السورة من المشغّل تحت</p>
+          </div>
+          <div class="listen-step">
+            <p class="ls-lbl" data-i18n>٣) نوع التلاوة</p>
+            <div class="mode-seg" id="listenModeSeg">
+              <button type="button" id="listenModeNormal" data-i18n>🎧 تلاوة عادية</button>
+              <button type="button" id="listenModeTeach" data-i18n>📚 تلاوة تعليمية</button>
+            </div>
+            <p class="pl-status" id="listenModeNote"></p>
+          </div>
         </div>
         <div class="player-card" id="listenPlayer">
           <p class="pl-title" id="listenTitle">اختر سورة للاستماع</p>
@@ -2172,6 +2197,13 @@
             <button class="pl-btn" id="ruqyaFwd10" type="button" data-i18n>١٠ ثوانٍ ⏩</button>
           </div>
           <p class="pl-status" id="ruqyaStatus"></p>
+        </div>
+        <div class="ruqya-tools">
+          <label data-i18n>تكرار الرقية</label>
+          <select id="ruqyaRepeat"><option value="1">مرة واحدة</option><option value="3">٣ مرات</option><option value="7">٧ مرات</option></select>
+          <label data-i18n>مؤقّت الإيقاف</label>
+          <select id="ruqyaSleep"><option value="0">بدون مؤقّت</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="60">ساعة</option></select>
+          <button type="button" id="ruqyaShare" data-i18n>📤 شارك نص الرقية</button>
         </div>
         <div class="ruqya-track">
           <p class="rt-t" data-i18n>الرقية الشرعية — أحمد بن علي العجمي</p>
@@ -2352,7 +2384,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.12";
+        var APP_VERSION = "1.4.13";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -9133,7 +9165,7 @@
             code: "muhammad-minshawi/r3", base: "https://server10.mp3quran.net/minsh/Almusshaf-Al-Mo-lim/" },
           { id: "minshawi", name: "محمد صديق المنشاوي", kind: "مرتّل",
             desc: "التلاوة المرتلة الخاشعة للشيخ المنشاوي رحمه الله.",
-            code: "muhammad-minshawi/r1", base: "https://server10.mp3quran.net/minsh/" },
+            code: "muhammad-minshawi/r1", teachCode: "muhammad-minshawi/r3", base: "https://server10.mp3quran.net/minsh/" },
           { id: "abdulbasit", name: "عبد الباسط عبد الصمد", kind: "مرتّل",
             desc: "صوت مكة — التلاوة المرتلة للشيخ عبد الباسط رحمه الله.",
             code: "abdulbasit-abdulsamad/r3", base: "https://server7.mp3quran.net/basit/" },
@@ -9145,12 +9177,49 @@
             code: "mustafa-ismail/r1", base: "https://server8.mp3quran.net/mustafa/" },
           { id: "husary", name: "محمود خليل الحصري", kind: "مرتّل",
             desc: "شيخ المقارئ — التلاوة المرتلة المتقنة للشيخ الحصري رحمه الله.",
-            code: "mahmoud-husary/r1", base: "https://server13.mp3quran.net/husr/" }
+            code: "mahmoud-husary/r1", teachCode: "mahmoud-husary/r6", base: "https://server13.mp3quran.net/husr/" },
+          { id: "salimi", name: "منصور السالمي", kind: "مرتّل",
+            desc: "التلاوة المرتلة الخاشعة للشيخ منصور السالمي — المصحف كاملًا من mp3quran.net.",
+            code: "mansour-salimi/r1", base: "https://server14.mp3quran.net/mansor/" },
+          { id: "yasser-dosari", name: "ياسر الدوسري", kind: "مرتّل",
+            desc: "التلاوة المرتلة للشيخ ياسر الدوسري إمام الحرم — المصحف كاملًا من mp3quran.net.",
+            code: "yasser-dosari/r1", base: "https://server11.mp3quran.net/yasser/" },
+          { id: "maher-muaiqly", name: "ماهر المعيقلي", kind: "مرتّل",
+            desc: "التلاوة المرتلة للشيخ ماهر المعيقلي إمام الحرم — المصحف كاملًا، وله مصحف معلّم لجزء عمّ وتبارك.",
+            code: "maher-muaiqly/r1", teachCode: "maher-muaiqly/r2", base: "https://server12.mp3quran.net/maher/" }
         ];
         function readerById(id) { for (var i = 0; i < READERS.length; i++) if (READERS[i].id === id) return READERS[i]; return READERS[0]; }
+        /* v1.4.13 zadListenRuqya1413 */
+        var listenMode = store.get("listenMode1413", "normal");
         function surahAudioUrl(reader, n) {
           var s = ("00" + n).slice(-3);
-          return "https://cdn.mp3quran.net/audio/" + reader.code + "/" + s + "-64k.mp3";
+          var code = (listenMode === "teach" && reader.teachCode) ? reader.teachCode : reader.code;
+          return "https://cdn.mp3quran.net/audio/" + code + "/" + s + "-64k.mp3";
+        }
+        function paintListenMode() {
+          var nb=$("listenModeNormal"), tb=$("listenModeTeach"), note=$("listenModeNote");
+          if(nb) nb.classList.toggle("active", listenMode!=="teach");
+          if(tb) tb.classList.toggle("active", listenMode==="teach");
+          if(note){ var r=listenState.reader;
+            note.textContent = listenMode!=="teach" ? "" :
+              (r.teachCode ? T("الوضع التعليمي: مصحف معلّم بصوت الشيخ نفسه — يقرأ وتردّد خلفه، وبطاقة تعلّم الآيات تحت للتكرار آيةً آيةً.")
+                           : T("الوضع التعليمي: استخدم بطاقة «تعلّم الآيات وحفظها» تحت — حدّد الآيات وعدد التكرار واضغط تشغيل.")); }
+          var sel=$("listenReaderSelect"); if(sel && sel.value!==listenState.reader.id) sel.value=listenState.reader.id;
+        }
+        function setListenMode(m){ listenMode=m; store.set("listenMode1413",m); paintListenMode();
+          if(listenState.surah) playSurah(listenState.reader, listenState.surah); }
+        function initListenSteps1413(){
+          var sel=$("listenReaderSelect"); if(!sel || sel.dataset.done) return; sel.dataset.done="1";
+          READERS.forEach(function(r){ var o=document.createElement("option"); o.value=r.id;
+            o.textContent=r.name+" — "+r.kind; sel.appendChild(o); });
+          sel.value=listenState.reader.id;
+          sel.addEventListener("change",function(){ var r=readerById(sel.value);
+            listenState.reader=r; store.set("listenReader",r.id);
+            renderReaderGrid(); renderListenList($("listenSearch").value.trim()); paintListenPlayer(); paintListenMode(); });
+          var nb=$("listenModeNormal"), tb=$("listenModeTeach");
+          if(nb) nb.addEventListener("click",function(){setListenMode("normal");});
+          if(tb) tb.addEventListener("click",function(){setListenMode("teach");});
+          paintListenMode();
         }
         /* ---- IndexedDB store for downloaded surahs (inside the app) ---- */
         var audioDbP = null;
@@ -9305,6 +9374,7 @@
           syncLearnBounds();
         }
         function renderReaderGrid() {
+          try{initListenSteps1413();paintListenMode();}catch(e){}
           var g = $("readerGrid"); if (!g) return;
           g.innerHTML = "";
           READERS.forEach(function (r) {
@@ -9806,6 +9876,23 @@
           rp.audio.addEventListener("error", function () {
             if (rp.audio.src) ruqyaStatus(T("⚠️ الصوت ده محفوظ داخل نسخة التطبيق المثبّت — افتح «زاد المؤمن» من التطبيق نفسه واسمعه من غير نت."));
           });
+          /* v1.4.13 zadListenRuqya1413: repeat + sleep timer + share */
+          var rqLeft=0, rqTimer=null;
+          rp.audio.addEventListener("ended",function(){
+            if(rqLeft>0){ rqLeft--; rp.audio.currentTime=0; rp.audio.play().catch(function(){});
+              ruqyaStatus(Tf("🔁 باقي {n} من التكرار",{n:toAr(rqLeft+1)})); } });
+          var rep=$("ruqyaRepeat");
+          if(rep) rep.addEventListener("change",function(){ rqLeft=Math.max(0,(+rep.value||1)-1); });
+          var slp=$("ruqyaSleep");
+          if(slp) slp.addEventListener("change",function(){ if(rqTimer)clearTimeout(rqTimer);
+            var m=+slp.value||0; if(m>0){ rqTimer=setTimeout(function(){ rp.audio.pause();
+              ruqyaStatus(T("⏰ وقفت الرقية بالمؤقّت — تقبّل الله.")); },m*60000);
+              ruqyaStatus(Tf("⏰ هتقف الرقية بعد {n} دقيقة",{n:toAr(m)})); } });
+          var shr=$("ruqyaShare");
+          if(shr) shr.addEventListener("click",function(){
+            var txt=T("🛡️ الرقية الشرعية من تطبيق «زاد المؤمن» — رقية وسورة البقرة من غير نت، وآيات وأدعية الرقية مكتوبة بمصادرها.")+"\nhttps://odohanen.github.io/";
+            if(navigator.share) navigator.share({text:txt}).catch(function(){});
+            else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){toast(T("اتنسخ نص المشاركة ✓"));}); });
           renderRuqyaTexts();
         }
 
