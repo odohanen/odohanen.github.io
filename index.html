@@ -2384,7 +2384,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.13";
+        var APP_VERSION = "1.4.14";
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -9186,13 +9186,29 @@
             code: "yasser-dosari/r1", base: "https://server11.mp3quran.net/yasser/" },
           { id: "maher-muaiqly", name: "ماهر المعيقلي", kind: "مرتّل",
             desc: "التلاوة المرتلة للشيخ ماهر المعيقلي إمام الحرم — المصحف كاملًا، وله مصحف معلّم لجزء عمّ وتبارك.",
-            code: "maher-muaiqly/r1", teachCode: "maher-muaiqly/r2", base: "https://server12.mp3quran.net/maher/" }
+            code: "maher-muaiqly/r1", teachCode: "maher-muaiqly/r2", base: "https://server12.mp3quran.net/maher/" },
+          { id: "hazza-balushi", name: "هزاع البلوشي", kind: "مرتّل",
+            desc: "التلاوة الخاشعة للشيخ هزاع البلوشي — ٩١ سورة متاحة من mp3quran.net (لسه ما سجّلش المصحف كاملًا، والقائمة بتظهر المتاح بس).",
+            code: "hazza-balushi/r1", base: "https://cdn.mp3quran.net/audio/hazza-balushi/r1/",
+            surahs: [1,6,8,12,13,14,15,17,18,19,20,21,22,25,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,49,50,51,52,53,54,55,56,57,61,63,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114] },
+          { id: "ibrahim-balushi", name: "إبراهيم محمد البلوشي", kind: "تلاوات خاشعة",
+            desc: "تلاوات خاشعة للشيخ إبراهيم محمد البلوشي — المتاح الموثّق سورتين بس: الفاتحة والبقرة (من أرشيف الإنترنت)، والقائمة بتظهرهم بس.",
+            code: "ibrahim-balushi/archive", base: "https://archive.org/download/EBRAHEEM-----mohammad-alballoshy-------IS---REEDING-----QURAN---MP3----TELAWAT/",
+            urlTemplate: "https://archive.org/download/EBRAHEEM-----mohammad-alballoshy-------IS---REEDING-----QURAN---MP3----TELAWAT/{SSS}.mp3",
+            surahs: [1,2] }
         ];
         function readerById(id) { for (var i = 0; i < READERS.length; i++) if (READERS[i].id === id) return READERS[i]; return READERS[0]; }
         /* v1.4.13 zadListenRuqya1413 */
         var listenMode = store.get("listenMode1413", "normal");
+        /* v1.4.14 zadBalushi1414: partial readers (available surahs only) */
+        function readerHasSurah(reader, n) { return !reader.surahs || reader.surahs.indexOf(n) !== -1; }
+        function nextAvailableSurah(reader, n, dir) {
+          for (var k = n + dir; k >= 1 && k <= 114; k += dir) if (readerHasSurah(reader, k)) return k;
+          return 0;
+        }
         function surahAudioUrl(reader, n) {
           var s = ("00" + n).slice(-3);
+          if (reader.urlTemplate) return reader.urlTemplate.replace("{SSS}", s);
           var code = (listenMode === "teach" && reader.teachCode) ? reader.teachCode : reader.code;
           return "https://cdn.mp3quran.net/audio/" + code + "/" + s + "-64k.mp3";
         }
@@ -9304,6 +9320,7 @@
           var r = listenState.reader, shown = 0;
           SURA_NAMES.forEach(function (name, i) {
             var n = i + 1;
+            if (!readerHasSurah(r, n)) return;
             if (!surahMatchesSearch(name, n, filter || "")) return;
             shown++;
             var opt = document.createElement("button");
@@ -9399,6 +9416,7 @@
           var r = listenState.reader;
           SURA_NAMES.forEach(function (name, i) {
             var n = i + 1;
+            if (!readerHasSurah(r, n)) return;
             if (filter && !surahMatchesSearch(name, n, filter)) return;
             var row = document.createElement("div");
             row.className = "listen-row" + (n === listenState.surah ? " playing" : "");
@@ -9755,8 +9773,10 @@
               return;
             }
             if (learnState.active) return;
-            if ($("listenAutoNext").checked && listenState.surah >= 1 && listenState.surah < 114)
-              playSurah(listenState.reader, listenState.surah + 1);
+            if ($("listenAutoNext").checked && listenState.surah >= 1) {
+              var nx = nextAvailableSurah(listenState.reader, listenState.surah, 1);
+              if (nx) playSurah(listenState.reader, nx);
+            }
           });
           var lf = store.get("learnFrom", 1), lt = store.get("learnTo", 5), lr = store.get("learnRepeat", 3);
           if (lf >= 1) $("learnFrom").value = lf;
@@ -9767,14 +9787,16 @@
           $("learnStop").addEventListener("click", function () { stopLearn(false); });
           $("listenPlay").addEventListener("click", function () {
             var audio = lp.audio;
-            if (!audio.src) { if (listenState.surah) playSurah(listenState.reader, listenState.surah); else playSurah(listenState.reader, 1); return; }
+            if (!audio.src) { if (listenState.surah) playSurah(listenState.reader, listenState.surah); else playSurah(listenState.reader, nextAvailableSurah(listenState.reader, 0, 1) || 1); return; }
             if (audio.paused) audio.play().catch(function () {}); else audio.pause();
           });
           $("listenPrev").addEventListener("click", function () {
-            if (listenState.surah > 1) playSurah(listenState.reader, listenState.surah - 1);
+            var pv = nextAvailableSurah(listenState.reader, listenState.surah || 2, -1);
+            if (pv) playSurah(listenState.reader, pv);
           });
           $("listenNext").addEventListener("click", function () {
-            if (listenState.surah >= 1 && listenState.surah < 114) playSurah(listenState.reader, listenState.surah + 1);
+            var nx = nextAvailableSurah(listenState.reader, listenState.surah || 0, 1);
+            if (nx) playSurah(listenState.reader, nx);
           });
           $("listenSpeed").addEventListener("click", function () {
             var speeds = [1, 1.25, 1.5, 0.75];
