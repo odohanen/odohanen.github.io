@@ -29,7 +29,7 @@ self.addEventListener('fetch',function(e){
    that fires at the exact prayer time after the app has been closed. */
 "use strict";
 
-var CACHE = "zad-sw-v60";
+var CACHE = "zad-sw-v61";
 var CORE = [
   /* The app page itself — resolved against the worker script URL, this
      is the index.html one level up. Without it, a page-level-scope
@@ -81,6 +81,13 @@ self.addEventListener("activate", function (e) {
 
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
+  /* v1.4.18 zadAutoNext1418: never intercept cross-origin or range/media
+     requests (surah streaming) — answering them from the worker breaks
+     playback and the `ended` event that drives auto-next. */
+  if (e.request.headers.has("range") || e.request.destination === "audio") return;
+  try {
+    if (new URL(e.request.url).origin !== self.location.origin) return;
+  } catch (err) { return; }
   e.respondWith(
     fetch(e.request).then(function (res) {
       /* Cache only successful responses — an error page or a failed

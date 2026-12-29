@@ -2439,7 +2439,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.17" /* zadListenMerge1417 */;
+        var APP_VERSION = "1.4.18" /* zadAutoNext1418 */ /* zadListenMerge1417 */;
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -9551,9 +9551,24 @@
             audio.src = src;
             audio.playbackRate = listenState.speed;
             listenStatus(offline ? T("♪ بتشغّل من النسخة المنزّلة — من غير نت ✓") : T("♪ بث مباشر — جاري التحميل…"));
-            audio.play().catch(function () {
-              listenStatus(T("⚠️ معرفناش نشغّل — تأكد من النت وحاول تاني، أو نزّل السورة واسمعها من غير نت."));
-            });
+            /* v1.4.18 zadAutoNext1418: the play() that follows `ended`
+               (auto-next, often screen-off/background) can be rejected
+               once by the WebView/browser; retry a few times before
+               giving up so the chain never dies silently. */
+            var playToken = (listenState.playToken = (listenState.playToken || 0) + 1);
+            var tryPlay = function (left) {
+              audio.play().catch(function () {
+                if (playToken !== listenState.playToken) return;
+                if (left > 0) {
+                  setTimeout(function () {
+                    if (playToken === listenState.playToken && audio.paused) tryPlay(left - 1);
+                  }, 1200);
+                  return;
+                }
+                listenStatus(T("⚠️ معرفناش نشغّل — تأكد من النت وحاول تاني، أو نزّل السورة واسمعها من غير نت."));
+              });
+            };
+            tryPlay(3);
           };
           if (listenDlKeys[key]) {
             idbOp("readonly", function (st) { return st.get(key); }).then(function (rec) {
@@ -9849,18 +9864,48 @@
             $(id).addEventListener("change", syncLearnBounds);
             $(id).addEventListener("blur", syncLearnBounds);
           });
-          var lp = wirePlayer("listenAudio", "listen", function () {
+          /* v1.4.18 zadAutoNext1418: auto-next must survive the phone
+             being backgrounded/screen-off, where the `ended` event can
+             be missed or delayed and a single rejected play() used to
+             stop the chain. Same behaviour otherwise: last available
+             surah stops; learn mode untouched. */
+          var autoNextBox = $("listenAutoNext");
+          if (autoNextBox) {
+            autoNextBox.checked = store.get("listenAutoNext", true) !== false;
+            autoNextBox.addEventListener("change", function () {
+              store.set("listenAutoNext", !!autoNextBox.checked);
+            });
+          }
+          var lastAdvanceKey = "", lastAdvanceAt = 0;
+          var advanceAfterEnd = function () {
             if (learnState.active && learnState.reader && learnState.reader.id === "minshawi-muallim") {
               learnState.ayah++;
               playLearnAyah();
               return;
             }
             if (learnState.active) return;
-            if ($("listenAutoNext").checked && listenState.surah >= 1) {
-              var nx = nextAvailableSurah(listenState.reader, listenState.surah, 1);
-              if (nx) playSurah(listenState.reader, nx);
-            }
+            if (!autoNextBox || !autoNextBox.checked || listenState.surah < 1) return;
+            var key = listenState.surah + "|" + $("listenAudio").src;
+            var now = Date.now();
+            if (key === lastAdvanceKey && now - lastAdvanceAt < 3000) return;
+            var nx = nextAvailableSurah(listenState.reader, listenState.surah, 1);
+            if (!nx) return;
+            lastAdvanceKey = key; lastAdvanceAt = now;
+            playSurah(listenState.reader, nx);
+          };
+          var lp = wirePlayer("listenAudio", "listen", advanceAfterEnd);
+          var autoNextWatch = function () {
+            var a = lp.audio;
+            if (learnState.active || !a.src || listenState.surah < 1) return;
+            if (a.ended || (!a.paused && isFinite(a.duration) && a.duration > 1 &&
+                a.currentTime > 1 && a.duration - a.currentTime <= 0.2))
+              advanceAfterEnd();
+          };
+          setInterval(autoNextWatch, 500);
+          document.addEventListener("visibilitychange", function () {
+            if (!document.hidden) autoNextWatch();
           });
+          window.addEventListener("focus", autoNextWatch);
           var lf = store.get("learnFrom", 1), lt = store.get("learnTo", 5), lr = store.get("learnRepeat", 3);
           if (lf >= 1) $("learnFrom").value = lf;
           if (lt >= 1) $("learnTo").value = lt;
