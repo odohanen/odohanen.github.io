@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>فذكر — تنزيل التطبيق</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    background:linear-gradient(180deg,#0a1f38,#030b16);color:#f3e9d2;min-height:100dvh;
+    display:grid;place-items:center;padding:24px 16px;text-align:center}
+  .card{max-width:520px;width:100%}
+  .bell{font-size:4.5rem;line-height:1}
+  h1{font-size:3rem;margin:8px 0 4px;color:#e8b64c}
+  p{color:#a9bccd;font-weight:600;line-height:1.9}
+  button{font:inherit;font-size:1.3rem;font-weight:900;min-height:64px;width:100%;
+    border:none;border-radius:18px;cursor:pointer;color:#231603;
+    background:linear-gradient(135deg,#f6d488,#b97f14);margin-top:18px}
+  button:disabled{opacity:.6}
+  .ver{margin-top:14px;color:#a9bccd;font-weight:700}
+  ol{text-align:right;color:#d8e4ee;font-weight:600;line-height:2}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="bell" aria-hidden="true">🔔</div>
+  <h1>فَذَكِّر</h1>
+  <p>منبّهك بالصوت أو الكتابة: سجّل رسالة بصوتك، اختار من ٩ نغمات منها نغمات منبه مشهورة وقوية،
+     ويرن في معاده حتى لو الشاشة مقفولة، ويبدأ بدعاء الشفاء لحد ما تدوس «خلاص خدته».</p>
+  <button id="dl">نزّل تطبيق فذكر ⬇</button>
+  <div class="ver" id="ver"></div>
+  <ol>
+    <li>دوس «نزّل تطبيق فذكر» واستنى التنزيل يخلص.</li>
+    <li>افتح ملف <b>fadhkur-v1.0.apk</b> من التنزيلات ودوس «تثبيت».</li>
+    <li>لو ظهر تحذير «تثبيت من مصدر غير معروف»، اسمح للمتصفح بالتثبيت مرة واحدة.</li>
+    <li>افتح «فذكر» واسمح بالإشعارات والميكروفون لما يطلبهم.</li>
+  </ol>
+</div>
+<script>
+var btn = document.getElementById("dl");
+fetch("version.json", {cache:"no-store"}).then(function(r){ return r.json(); })
+  .then(function(v){
+    document.getElementById("ver").textContent =
+      "الإصدار " + v.versionName + " — " + Math.round(v.size/1024) + " كيلوبايت";
+  }).catch(function(){});
+btn.addEventListener("click", function(){
+  btn.disabled = true; btn.textContent = "بيتنزّل… استنى لحظة";
+  fetch("fadhkur.apk.b64").then(function(r){ return r.text(); }).then(function(b64){
+    var bin = atob(b64.replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([bytes],
+      {type:"application/vnd.android.package-archive"}));
+    var a = document.createElement("a");
+    a.href = url; a.download = "fadhkur-v1.0.apk";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    btn.disabled = false; btn.textContent = "نزّل تطبيق فذكر ⬇";
+  }).catch(function(){
+    btn.disabled = false; btn.textContent = "حصلت مشكلة، دوس تاني";
+  });
+});
+</script>
+</body>
+</html>
