@@ -2,7 +2,7 @@
   "versionCode": 25,
   "versionName": "1.21",
   "size": 2936154,
-  "sha256": "90aca5d4f24ccb096231d8f64d7dfa5772b8be9c85074a74830e7efcccad1303",
+  "sha256": "33831c3b4d982c9d7be1e4f7d335a14b44e5965dac8dd23df4f7025757dd1104",
   "notes": "الكلمات المقترحة تظهر عند الكتابة فقط، 3 كلمات نصية بلا دوائر، مع حفظ الأكثر استخدامًا محليًا و5 خطوط عربية للاختيار.",
   "apkUrl": "https://odohanen.github.io/faseeh-keyboard/",
   "apkB64Url": "https://odohanen.github.io/faseeh-keyboard/faseeh-keyboard.apk.b64"
