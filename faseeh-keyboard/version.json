@@ -1,1 +1,8 @@
-{"apkB64Url": "https://odohanen.github.io/faseeh-keyboard/faseeh-keyboard.apk.b64", "apkUrl": "https://odohanen.github.io/faseeh-keyboard/", "notes": "جديد 1.20 كلمات مقترحة حقيقية في الفراغ بين النسخ واللصق: قبل الكتابة كلمات شائعة، وأثناء الكتابة إكمال من أول حرف، وبعد كلمة اقتراح تالٍ لها، والضغط يدرج الكلمة ومسافة. الحقول الحساسة بلا اقتراحات. إصلاح إنستا باي كما هو: لا خدمة وصول أصلًا. اختبار شامل 2422 فحص ناجح منها 8 فحوص اقتراحات.", "sha256": "85ac77554b0cf1b8e88c14d1a0f13ba7a4679c5066dc57acfcc8adf74138614b", "size": 2198121, "versionCode": 24, "versionName": "1.20"}
+{
+  "versionCode": 25,
+  "versionName": "1.21",
+  "size": 2936154,
+  "sha256": "90aca5d4f24ccb096231d8f64d7dfa5772b8be9c85074a74830e7efcccad1303",
+  "notes": "الكلمات المقترحة تظهر عند الكتابة فقط، 3 كلمات نصية بلا دوائر، مع حفظ الأكثر استخدامًا محليًا و5 خطوط عربية للاختيار.",
+  "apkUrl": "https://odohanen.github.io/faseeh-keyboard/"
+}
