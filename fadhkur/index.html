@@ -13,9 +13,12 @@
   .bell{font-size:4.5rem;line-height:1}
   h1{font-size:3rem;margin:8px 0 4px;color:#e8b64c}
   p{color:#a9bccd;font-weight:600;line-height:1.9}
-  button{font:inherit;font-size:1.3rem;font-weight:900;min-height:64px;width:100%;
+  button,a.dl{font:inherit;font-size:1.3rem;font-weight:900;min-height:64px;width:100%;
     border:none;border-radius:18px;cursor:pointer;color:#231603;
     background:linear-gradient(135deg,#f6d488,#b97f14);margin-top:18px}
+  a.dl{display:flex;align-items:center;justify-content:center;text-decoration:none}
+  button.alt{background:transparent;color:#e8b64c;border:2px solid #b97f14;
+    font-size:1.05rem;min-height:52px}
   button:disabled{opacity:.6}
   .ver{margin-top:14px;color:#a9bccd;font-weight:700}
   ol{text-align:right;color:#d8e4ee;font-weight:600;line-height:2}
@@ -27,11 +30,12 @@
   <h1>فَذَكِّر</h1>
   <p>منبّهك بالصوت أو الكتابة: سجّل رسالة بصوتك، اختار من ٩ نغمات منها نغمات منبه مشهورة وقوية،
      ويرن في معاده حتى لو الشاشة مقفولة، ويبدأ بدعاء الشفاء لحد ما تدوس «خلاص خدته».</p>
-  <button id="dl">نزّل تطبيق فذكر ⬇</button>
+  <a class="dl" href="https://drive.usercontent.google.com/download?id=1hPK0NAjk6cbQSAIvPdDyZ6_xRwYANMfe&amp;export=download&amp;confirm=t">نزّل تطبيق فذكر ⬇</a>
+  <button id="dl" class="alt">تنزيل احتياطي من نفس الصفحة</button>
   <div class="ver" id="ver"></div>
   <ol>
-    <li>دوس «نزّل تطبيق فذكر» واستنى التنزيل يخلص.</li>
-    <li>افتح ملف <b>fadhkur-v1.7.apk</b> من التنزيلات ودوس «تثبيت».</li>
+    <li>دوس «نزّل تطبيق فذكر» واستنى التنزيل يخلص (الملف بينزل من Google Drive زي زاد المؤمن).</li>
+    <li>افتح ملف <b>fadhkur-v1.7.apk</b> من مدير الملفات/التنزيلات — مش من الشات — ودوس «تثبيت».</li>
     <li>لو ظهر تحذير «تثبيت من مصدر غير معروف»، اسمح للمتصفح بالتثبيت مرة واحدة.</li>
     <li>افتح «فذكر» واسمح بالإشعارات والميكروفون لما يطلبهم.</li>
     <li>لو أيقونة «فذكر» مش على الشاشة الرئيسية: اسحب لفوق لدرج التطبيقات، ابحث عن «فذكر»، ودوس مطولًا على أيقونتها واختار إضافتها للشاشة الرئيسية.</li>
@@ -56,7 +60,7 @@ btn.addEventListener("click", function(){
     a.href = url; a.download = "fadhkur-v1.7.apk";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-    btn.disabled = false; btn.textContent = "نزّل تطبيق فذكر ⬇";
+    btn.disabled = false; btn.textContent = "تنزيل احتياطي من نفس الصفحة";
   }).catch(function(){
     btn.disabled = false; btn.textContent = "حصلت مشكلة، دوس تاني";
   });
