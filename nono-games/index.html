@@ -33,7 +33,7 @@
   <div class="ver" id="ver"></div>
   <ol>
     <li>دوس «نزّل تطبيق ألعاب نونو» واستنى التنزيل يخلص.</li>
-    <li>افتح ملف <b>nono-games-v1.1.apk</b> من التنزيلات ودوس «تثبيت».</li>
+    <li>افتح ملف <b>nono-games-v1.2.apk</b> من التنزيلات ودوس «تثبيت».</li>
     <li>لو ظهر تحذير «تثبيت من مصدر غير معروف»، اسمح للمتصفح بالتثبيت مرة واحدة.</li>
     <li>هتلاقي أيقونة «ألعاب نونو» في درج التطبيقات؛ دوس عليها مطولاً واسحبها
         للشاشة الرئيسية عشان تبقى قدام نونو على طول.</li>
@@ -55,7 +55,7 @@ btn.addEventListener("click", function(){
     var url = URL.createObjectURL(new Blob([bytes],
       {type:"application/vnd.android.package-archive"}));
     var a = document.createElement("a");
-    a.href = url; a.download = "nono-games-v1.1.apk";
+    a.href = url; a.download = "nono-games-v1.2.apk";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
     btn.disabled = false; btn.textContent = "نزّل تطبيق ألعاب نونو ⬇";
