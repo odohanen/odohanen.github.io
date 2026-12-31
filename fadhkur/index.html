@@ -35,7 +35,7 @@
   <div class="ver" id="ver"></div>
   <ol>
     <li>دوس «نزّل تطبيق فذكر» واستنى التنزيل يخلص (الملف بينزل من Google Drive زي زاد المؤمن).</li>
-    <li>افتح ملف <b>fadhkur-v1.11.apk</b> من مدير الملفات/التنزيلات — مش من الشات — ودوس «تثبيت».</li>
+    <li>افتح ملف <b>fadhkur-v1.12.apk</b> من مدير الملفات/التنزيلات — مش من الشات — ودوس «تثبيت».</li>
     <li>لو ظهر تحذير «تثبيت من مصدر غير معروف»، اسمح للمتصفح بالتثبيت مرة واحدة.</li>
     <li>افتح «فذكر» واسمح بالإشعارات والميكروفون لما يطلبهم.</li>
     <li>لو أيقونة «فذكر» مش على الشاشة الرئيسية: اسحب لفوق لدرج التطبيقات، ابحث عن «فذكر»، ودوس مطولًا على أيقونتها واختار إضافتها للشاشة الرئيسية.</li>
@@ -57,7 +57,7 @@ btn.addEventListener("click", function(){
     var url = URL.createObjectURL(new Blob([bytes],
       {type:"application/vnd.android.package-archive"}));
     var a = document.createElement("a");
-    a.href = url; a.download = "fadhkur-v1.11.apk";
+    a.href = url; a.download = "fadhkur-v1.12.apk";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
     btn.disabled = false; btn.textContent = "تنزيل احتياطي من نفس الصفحة";
