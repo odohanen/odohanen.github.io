@@ -2240,7 +2240,7 @@
       <!-- ================= RUQYA (v1.1.27): offline, bundled in the app ================= -->
       <section class="tab-page" id="page-ruqya">
         <h2 class="sec-title" data-i18n>🛡️ الرقية الشرعية</h2>
-        <p class="sec-sub" data-i18n>رقية شرعية وسورة البقرة بصوت الشيخ أحمد بن علي العجمي — محفوظة داخل التطبيق وتشتغل من غير نت خالص.</p>
+        <p class="sec-sub" data-i18n>رقية شرعية بأصوات مشاهير القراء: العجمي والعفاسي والمعيقلي والغامدي والدوسري والقطامي، وسورة البقرة بالعجمي — رقية العجمي والبقرة محفوظين داخل التطبيق من غير نت، وباقي الرقى بتشتغل بالنت.</p>
         <div class="player-card" id="ruqyaPlayer">
           <p class="pl-title" id="ruqyaTitle">اختر الرقية أو سورة البقرة</p>
           <p class="pl-sub" id="ruqyaSub"></p>
@@ -2270,9 +2270,34 @@
           <p class="rt-s" data-i18n>نحو ١١٢ دقيقة — «أخذها بركة وتركها حسرة»، محفوظة داخل التطبيق.</p>
           <button class="btn-soft" id="baqarahPlayTrack" type="button" data-i18n>▶️ شغّل سورة البقرة من غير نت</button>
         </div>
+                <div class="ruqya-track">
+          <p class="rt-t" data-i18n>الرقية الشرعية — مشاري راشد العفاسي</p>
+          <p class="rt-s" data-i18n>نحو ٧٤ دقيقة — الرقية المشهورة بصوت الشيخ مشاري راشد العفاسي، بتشتغل بالنت.</p>
+          <button class="btn-soft" type="button" data-ruqya-track="alafasy" data-i18n>▶️ شغّل رقية العفاسي</button>
+        </div>
+        <div class="ruqya-track">
+          <p class="rt-t" data-i18n>الرقية الشرعية — ماهر المعيقلي</p>
+          <p class="rt-s" data-i18n>نحو ٤٠ دقيقة — رقية الشيخ ماهر المعيقلي إمام الحرم، بتشتغل بالنت.</p>
+          <button class="btn-soft" type="button" data-ruqya-track="maher" data-i18n>▶️ شغّل رقية المعيقلي</button>
+        </div>
+        <div class="ruqya-track">
+          <p class="rt-t" data-i18n>الرقية الشرعية — سعد الغامدي</p>
+          <p class="rt-s" data-i18n>نحو ٦٢ دقيقة — رقية الشيخ سعد الغامدي، بتشتغل بالنت.</p>
+          <button class="btn-soft" type="button" data-ruqya-track="ghamdi" data-i18n>▶️ شغّل رقية الغامدي</button>
+        </div>
+        <div class="ruqya-track">
+          <p class="rt-t" data-i18n>الرقية الشرعية — ياسر الدوسري</p>
+          <p class="rt-s" data-i18n>نحو ٥٢ دقيقة — رقية الشيخ ياسر الدوسري إمام الحرم، بتشتغل بالنت.</p>
+          <button class="btn-soft" type="button" data-ruqya-track="dosari" data-i18n>▶️ شغّل رقية الدوسري</button>
+        </div>
+        <div class="ruqya-track">
+          <p class="rt-t" data-i18n>الرقية الشرعية — ناصر القطامي</p>
+          <p class="rt-s" data-i18n>نحو ٥١ دقيقة — رقية الشيخ ناصر القطامي، بتشتغل بالنت.</p>
+          <button class="btn-soft" type="button" data-ruqya-track="qatami" data-i18n>▶️ شغّل رقية القطامي</button>
+        </div>
         <p class="dl-head" data-i18n>📖 آيات وأدعية الرقية مكتوبة</p>
         <div id="ruqyaTexts"><p class="loading" data-i18n>جاري تحميل النصوص…</p></div>
-        <p class="src-note" data-i18n>مصدر الصوت: رقية الشيخ أحمد بن علي العجمي (أرشيف الإنترنت archive.org)، وسورة البقرة بصوته من mp3quran.net — والاتنين محفوظين داخل التطبيق. النصوص من المصحف وحصن المسلم، وكل دعاء مكتوب مصدره تحته.</p>
+        <p class="src-note" data-i18n>مصدر الصوت: أرشيف الإنترنت archive.org — مجموعة «الرقية الشرعية لأشهر القراء» (العفاسي والمعيقلي والغامدي والدوسري والقطامي) ورقية العجمي، وسورة البقرة بالعجمي من mp3quran.net. رقية العجمي والبقرة محفوظين داخل التطبيق، ولو النسخة المحلية ما اشتغلتش بيتبدّل تلقائيًا للبث. النصوص من المصحف وحصن المسلم، وكل دعاء مكتوب مصدره تحته.</p>
         <audio id="ruqyaAudio" preload="none"></audio>
       </section>
 
@@ -2439,7 +2464,7 @@
            if later boot code fails. RELEASE RULE: when a new APK is
            published, bump APP_VERSION here AND ZAD_LATEST_VERSION in
            assets/version.js to the new version. */
-        var APP_VERSION = "1.4.18" /* zadAutoNext1418 */ /* zadListenMerge1417 */;
+        var APP_VERSION = "1.4.19" /* zadAutoNext1418 */ /* zadListenMerge1417 */;
         try { if (window.Android && typeof window.Android.bundleOk === "function") window.Android.bundleOk(APP_VERSION); } catch (e) {}
         var KAABA = { lat: 21.422487, lon: 39.826206 };
         var state = {
@@ -2553,6 +2578,30 @@
           "⚠️ حصلت مشكلة في التشغيل — تأكد من النت وحاول تاني.": "⚠️ Playback problem — check your connection and retry.",
           "✓ اتنزّلت السورة — تشتغل من غير نت.": "✓ Surah downloaded — works offline.",
           "اختر الرقية أو سورة البقرة": "Pick the ruqya or Al-Baqarah",
+          "رقية شرعية بأصوات مشاهير القراء: العجمي والعفاسي والمعيقلي والغامدي والدوسري والقطامي، وسورة البقرة بالعجمي — رقية العجمي والبقرة محفوظين داخل التطبيق من غير نت، وباقي الرقى بتشتغل بالنت.": "Ruqya by famous reciters: Al-Ajmi, Alafasy, Al-Muaiqly, Al-Ghamdi, Al-Dosari and Al-Qatami, plus Al-Baqarah by Al-Ajmi — Al-Ajmi's ruqya and Al-Baqarah are stored in the app offline; the other ruqyas stream online.",
+          "الرقية الشرعية — مشاري راشد العفاسي": "Ruqya — Mishary Rashid Alafasy",
+          "نحو ٧٤ دقيقة — الرقية المشهورة بصوت الشيخ مشاري راشد العفاسي، بتشتغل بالنت.": "About 74 minutes — the famous ruqya by Sheikh Mishary Rashid Alafasy, streams online.",
+          "▶️ شغّل رقية العفاسي": "▶️ Play Alafasy's ruqya",
+          "الرقية الشرعية — ماهر المعيقلي": "Ruqya — Maher Al-Muaiqly",
+          "نحو ٤٠ دقيقة — رقية الشيخ ماهر المعيقلي إمام الحرم، بتشتغل بالنت.": "About 40 minutes — ruqya by Sheikh Maher Al-Muaiqly, streams online.",
+          "▶️ شغّل رقية المعيقلي": "▶️ Play Al-Muaiqly's ruqya",
+          "الرقية الشرعية — سعد الغامدي": "Ruqya — Saad Al-Ghamdi",
+          "نحو ٦٢ دقيقة — رقية الشيخ سعد الغامدي، بتشتغل بالنت.": "About 62 minutes — ruqya by Sheikh Saad Al-Ghamdi, streams online.",
+          "▶️ شغّل رقية الغامدي": "▶️ Play Al-Ghamdi's ruqya",
+          "الرقية الشرعية — ياسر الدوسري": "Ruqya — Yasser Al-Dosari",
+          "نحو ٥٢ دقيقة — رقية الشيخ ياسر الدوسري إمام الحرم، بتشتغل بالنت.": "About 52 minutes — ruqya by Sheikh Yasser Al-Dosari, streams online.",
+          "▶️ شغّل رقية الدوسري": "▶️ Play Al-Dosari's ruqya",
+          "الرقية الشرعية — ناصر القطامي": "Ruqya — Nasser Al-Qatami",
+          "نحو ٥١ دقيقة — رقية الشيخ ناصر القطامي، بتشتغل بالنت.": "About 51 minutes — ruqya by Sheikh Nasser Al-Qatami, streams online.",
+          "▶️ شغّل رقية القطامي": "▶️ Play Al-Qatami's ruqya",
+          "نحو ٧٤ دقيقة • بتشتغل بالنت": "About 74 minutes • streams online",
+          "نحو ٤٠ دقيقة • بتشتغل بالنت": "About 40 minutes • streams online",
+          "نحو ٦٢ دقيقة • بتشتغل بالنت": "About 62 minutes • streams online",
+          "نحو ٥٢ دقيقة • بتشتغل بالنت": "About 52 minutes • streams online",
+          "نحو ٥١ دقيقة • بتشتغل بالنت": "About 51 minutes • streams online",
+          "▶️ جاري التشغيل بالنت…": "▶️ Streaming online…",
+          "⚠️ معرفناش نشغّل التسجيل — اتأكد من النت وحاول تاني.": "⚠️ Could not play the recording — check your connection and try again.",
+          "مصدر الصوت: أرشيف الإنترنت archive.org — مجموعة «الرقية الشرعية لأشهر القراء» (العفاسي والمعيقلي والغامدي والدوسري والقطامي) ورقية العجمي، وسورة البقرة بالعجمي من mp3quran.net. رقية العجمي والبقرة محفوظين داخل التطبيق، ولو النسخة المحلية ما اشتغلتش بيتبدّل تلقائيًا للبث. النصوص من المصحف وحصن المسلم، وكل دعاء مكتوب مصدره تحته.": "Audio source: archive.org — the «Ruqya by famous reciters» collection (Alafasy, Al-Muaiqly, Al-Ghamdi, Al-Dosari, Al-Qatami) and Al-Ajmi's ruqya; Al-Baqarah by Al-Ajmi from mp3quran.net. Al-Ajmi's ruqya and Al-Baqarah are stored in the app and fall back to streaming automatically if the local copy fails. Texts from the Mushaf and Hisn al-Muslim, each supplication with its source.",
           "نحو ٦٢ دقيقة • محفوظة داخل التطبيق — من غير نت ✓": "About 62 minutes • stored in the app — offline ✓",
           "نحو ١١٢ دقيقة • محفوظة داخل التطبيق — من غير نت ✓": "About 112 minutes • stored in the app — offline ✓",
           "▶️ جاري التشغيل من داخل التطبيق — من غير نت ✓": "▶️ Playing from inside the app — offline ✓",
@@ -9949,9 +9998,20 @@
            and the player says so honestly. Verse texts are read
            from the bundled Uthmani Quran data — never retyped. */
         var ruqyaState = { inited: false, track: null };
+        /* v1.4.19 zadRuqyaFamous1419: famous ruqya recordings +
+           documented remote stream for every track (archive.org
+           «الرقية الشرعية لأشهر القراء» Quran2y_roqiah_mp3 /
+           roqya-shar2ya, Baqarah mp3quran CDN — Range+CORS verified).
+           Bundled Ajmi/Baqarah play offline first; on any local
+           failure the player switches to the stream automatically. */
         var RUQYA_TRACKS = {
-          ruqya: { src: "assets/ruqya-ajmee.mp3", title: "الرقية الشرعية — أحمد بن علي العجمي", sub: "نحو ٦٢ دقيقة • محفوظة داخل التطبيق — من غير نت ✓" },
-          baqarah: { src: "assets/baqarah-ajmee.mp3", title: "سورة البقرة كاملة — أحمد بن علي العجمي", sub: "نحو ١١٢ دقيقة • محفوظة داخل التطبيق — من غير نت ✓" }
+          ruqya: { src: "assets/ruqya-ajmee.mp3", remote: "https://archive.org/download/roqya-shar2ya/05-ajmee.mp3", title: "الرقية الشرعية — أحمد بن علي العجمي", sub: "نحو ٦٢ دقيقة • محفوظة داخل التطبيق — من غير نت ✓" },
+          baqarah: { src: "assets/baqarah-ajmee.mp3", remote: "https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/002-64k.mp3", title: "سورة البقرة كاملة — أحمد بن علي العجمي", sub: "نحو ١١٢ دقيقة • محفوظة داخل التطبيق — من غير نت ✓" },
+          alafasy: { remote: "https://archive.org/download/Quran2y_roqiah_mp3/02-roqyah_Mshary.mp3", title: "الرقية الشرعية — مشاري راشد العفاسي", sub: "نحو ٧٤ دقيقة • بتشتغل بالنت" },
+          maher: { remote: "https://archive.org/download/Quran2y_roqiah_mp3/05-roqyah_Maher.mp3", title: "الرقية الشرعية — ماهر المعيقلي", sub: "نحو ٤٠ دقيقة • بتشتغل بالنت" },
+          ghamdi: { remote: "https://archive.org/download/Quran2y_roqiah_mp3/03-roqyah_Alqamdy.mp3", title: "الرقية الشرعية — سعد الغامدي", sub: "نحو ٦٢ دقيقة • بتشتغل بالنت" },
+          dosari: { remote: "https://archive.org/download/Quran2y_roqiah_mp3/04-ruqyah_AlDosary.mp3", title: "الرقية الشرعية — ياسر الدوسري", sub: "نحو ٥٢ دقيقة • بتشتغل بالنت" },
+          qatami: { remote: "https://archive.org/download/Quran2y_roqiah_mp3/11-roqyah_AlQatami.mp3", title: "الرقية الشرعية — ناصر القطامي", sub: "نحو ٥١ دقيقة • بتشتغل بالنت" }
         };
         function ruqyaStatus(msg) { var el = $("ruqyaStatus"); if (el) el.textContent = msg || ""; }
         function playRuqyaTrack(id) {
@@ -9962,12 +10022,29 @@
             return;
           }
           ruqyaState.track = id;
+          ruqyaState.remoteTried = false;
           $("ruqyaTitle").textContent = T(t.title);
           $("ruqyaSub").textContent = T(t.sub);
-          audio.src = t.src;
-          ruqyaStatus(T("▶️ جاري التشغيل من داخل التطبيق — من غير نت ✓"));
+          audio.src = t.src || t.remote;
+          ruqyaStatus(T(t.src ? "▶️ جاري التشغيل من داخل التطبيق — من غير نت ✓" : "▶️ جاري التشغيل بالنت…"));
+          audio.play().catch(function () { ruqyaRemoteFallback(); });
+        }
+
+        /* v1.4.19 zadRuqyaFamous1419: local copy failed -> documented
+           remote stream, once; honest status either way. */
+        function ruqyaRemoteFallback() {
+          var t = RUQYA_TRACKS[ruqyaState.track];
+          var audio = $("ruqyaAudio");
+          if (ruqyaState.remoteTried && audio.src === t.remote) return; /* late local error */
+          if (!t || !t.remote || ruqyaState.remoteTried) {
+            ruqyaStatus(T("⚠️ معرفناش نشغّل التسجيل — اتأكد من النت وحاول تاني."));
+            return;
+          }
+          ruqyaState.remoteTried = true;
+          audio.src = t.remote;
+          ruqyaStatus(T("▶️ جاري التشغيل بالنت…"));
           audio.play().catch(function () {
-            ruqyaStatus(T("⚠️ الصوت ده محفوظ داخل نسخة التطبيق المثبّت — افتح «زاد المؤمن» من التطبيق نفسه واسمعه من غير نت."));
+            ruqyaStatus(T("⚠️ معرفناش نشغّل التسجيل — اتأكد من النت وحاول تاني."));
           });
         }
         function ruqyaCard(title, body, src) {
@@ -10024,8 +10101,13 @@
           $("ruqyaPlayTrack").addEventListener("click", function () { playRuqyaTrack("ruqya"); });
           $("baqarahPlayTrack").addEventListener("click", function () { playRuqyaTrack("baqarah"); });
           rp.audio.addEventListener("error", function () {
-            if (rp.audio.src) ruqyaStatus(T("⚠️ الصوت ده محفوظ داخل نسخة التطبيق المثبّت — افتح «زاد المؤمن» من التطبيق نفسه واسمعه من غير نت."));
+            if (rp.audio.src) ruqyaRemoteFallback();
           });
+          /* v1.4.19 zadRuqyaFamous1419: famous-track buttons */
+          var rbtns = document.querySelectorAll("[data-ruqya-track]");
+          for (var ri = 0; ri < rbtns.length; ri++) {
+            (function (b) { b.addEventListener("click", function () { playRuqyaTrack(b.dataset.ruqyaTrack); }); })(rbtns[ri]);
+          }
           /* v1.4.13 zadListenRuqya1413: repeat + sleep timer + share */
           var rqLeft=0, rqTimer=null;
           rp.audio.addEventListener("ended",function(){
